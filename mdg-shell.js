@@ -56,6 +56,9 @@
     'etk-4': { t: 'Uzay & Gezegenler', back: E, bg: ['#312e81', '#4c1d95', '#1e3a8a'], main: '🚀', em: ['🪐', '🌍', '☄️', '🌙'],
       d: 'Güneş sistemi hakkındaki sorulara cevap vererek uzay bilgini sına. Gezegenleri tanı, doğru cevaplarla puan topla.',
       k: ['Fen bilgisi', 'Merak', 'Genel kültür'] },
+    'etk-5': { t: 'Blok Kodlama', back: E, bg: ['#a7f3d0', '#fbcfe8', '#fde68a'], main: '🧩', em: ['🤖', '🔁', '❓', '⭐'],
+      d: 'Blokları sürükleyip birleştirerek Rover robotun labirentten çıkmasını sağla. 15 bölümde sıralama, döngü ve koşulları öğren. Ne kadar hızlı çözersen o kadar çok ödül kazanırsın!',
+      k: ['Algoritma ve sıralama', 'Döngü (tekrar)', 'Koşul (eğer / değilse)'] },
     'yilan': { t: 'Yılan Macerası', back: E, bg: ['#99f6e4', '#bbf7d0', '#fde68a'], main: '🐍', em: ['🍎', '🍇', '🐇', '🌿'],
       d: 'Yılan Macerası’nda turkuaz yılanı yönlendirerek bahçedeki meyveleri ve hayvanları yakala. Büyüdükçe dikkatli ol, kendine çarpma!',
       k: ['Yön bulma', 'Refleks', 'Planlama'] }
