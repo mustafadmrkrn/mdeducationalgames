@@ -62,7 +62,7 @@
     'sinif9-1': { t: 'Yazı Ustası', back: 'lise-oyunlari.html', bg: ['#fde68a', '#fbcfe8', '#a5f3fc'], main: '⌨️', em: ['✍️', '📖', 'ş', '🏆'],
       d: 'Ana sıra (home row) tuşlarıyla başla; harflerden kelimelere, cümlelere ve paragraflara 100 bölümde ilerle. Hızını (KDK), doğruluğunu ve seviyeni takip et!',
       k: ['On parmak klavye kullanımı', 'Hız ve doğruluk', 'Doğru yazım ve noktalama'] },
-    'puz-1': { t: 'Bilgi Puzzle', back: 'puzzle-oyunlari.html', bg: ['#ddd6fe', '#fbcfe8', '#a5f3fc'], main: '🧩', em: ['🐾', '🪐', '🍂', '🔺'],
+    'puz-1': { t: 'Bilgi Puzzle', back: 'lise-oyunlari.html', bg: ['#ddd6fe', '#fbcfe8', '#a5f3fc'], main: '🧩', em: ['🐾', '🪐', '🍂', '🔺'],
       d: 'Kartları doğru bilgi parçalarıyla tamamla! Hayvanlar, gezegenler, mevsimler, şekiller ve daha fazlası: 8 bulmacada parçaları sürükleyip yerine yerleştir, Kontrol Et’e bas. Az denemeyle ve hızlı çözersen daha çok puan kazanırsın.',
       k: ['Eşleştirme ve sınıflandırma', 'Genel kültür', 'Dikkat ve mantık'] },
     'yilan': { t: 'Yılan Macerası', back: E, bg: ['#99f6e4', '#bbf7d0', '#fde68a'], main: '🐍', em: ['🍎', '🍇', '🐇', '🌿'],
