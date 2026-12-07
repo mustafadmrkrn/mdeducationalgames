@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Yazı Ustası | MD Education Games</title>
+<meta name="description" content="Yazı Ustası: 9. sınıf Türkçe klavye yazma oyunu. Kelime, cümle ve paragraflarla hızını ve doğruluğunu geliştir.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#11131e;--pnl:#191c2b;--pnl2:#222640;--pk:#ff2a70;--mt:#34d399;--am:#fbbf24;--bl:#4be3ff;--tx:#e6e8f5;--mu:#9aa0c0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);font-family:'Nunito Sans',system-ui,sans-serif;color:var(--tx);-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#stage{position:fixed;inset:0;height:100vh;height:100dvh;overflow:hidden;background:radial-gradient(900px 500px at 10% 0%,rgba(255,42,112,.15),transparent 60%),radial-gradient(800px 500px at 100% 100%,rgba(52,211,153,.12),transparent 60%),var(--bg)}
+.tab{position:absolute;top:0;z-index:20;display:grid;place-items:center;width:58px;height:58px;background:rgba(255,255,255,.94);color:#11131e;border:0;text-decoration:none;box-shadow:0 8px 22px rgba(0,0,0,.4);transition:transform .15s}
+.tab:hover{transform:scale(1.05)}
+.tab.back{left:0;border-radius:0 0 22px 0}.tab.menu{right:0;border-radius:0 0 0 22px}
+.tab svg{width:26px;height:26px}
+#top{position:absolute;top:8px;left:66px;right:66px;z-index:15;display:flex;flex-direction:column;align-items:center;gap:6px}
+#lname{font-weight:900;font-size:clamp(15px,2.4vw,20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#lname small{color:var(--mu);font-weight:800;margin-right:6px}
+#dots{display:flex;gap:6px}
+#dots button{width:15px;height:15px;border-radius:50%;border:2px solid #3a4070;background:#232848;padding:0}
+#dots button.done{background:var(--mt);border-color:var(--mt)}
+#dots button.s3{background:var(--am);border-color:var(--am);box-shadow:0 0 8px var(--am)}
+#dots button.cur{outline:2px solid #fff;outline-offset:2px}
+#dots button.lock{opacity:.4;cursor:not-allowed}
+#app{position:absolute;inset:0;padding:max(70px,calc(env(safe-area-inset-top) + 62px)) 14px max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:12px;overflow:hidden}
+#stats{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--pnl2);border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:6px 14px;font-weight:900;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chip.good{color:var(--mt);border-color:rgba(52,211,153,.5)}
+.chip.mid{color:var(--am);border-color:rgba(251,191,36,.5)}
+.chip.bad{color:#ff8fb0;border-color:rgba(255,42,112,.5)}
+#prog{width:min(920px,100%);height:8px;background:#232848;border-radius:99px;overflow:hidden}
+#prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pk),var(--mt));border-radius:99px;transition:width .15s}
+#card{position:relative;width:min(920px,100%);flex:0 1 auto;min-height:150px;max-height:46vh;overflow:auto;background:var(--pnl);border:1px solid rgba(255,255,255,.08);border-radius:24px;padding:22px 26px;box-shadow:0 10px 30px rgba(0,0,0,.35);cursor:text;scrollbar-width:thin}
+#card.focus{border-color:rgba(255,42,112,.6);box-shadow:0 0 0 3px rgba(255,42,112,.15),0 10px 30px rgba(0,0,0,.35)}
+#txt{font-weight:700;font-size:clamp(18px,2.6vw,27px);line-height:1.85;letter-spacing:.01em;word-break:normal}
+.w{display:inline-block;white-space:nowrap}
+.c{color:#6c7399;border-radius:4px;position:relative;white-space:pre}
+.c.ok{color:var(--mt)}
+.c.bad{color:#fff;background:rgba(255,42,112,.55)}
+.c.sp.bad{background:rgba(255,42,112,.6)}
+.c.cur::before{content:"";position:absolute;left:-1px;top:12%;bottom:12%;width:3px;border-radius:2px;background:var(--pk);box-shadow:0 0 10px var(--pk);animation:bl 1s steps(2) infinite}
+@keyframes bl{50%{opacity:0}}
+#hintline{min-height:22px;font-weight:800;font-size:14px;color:var(--mu);text-align:center}
+#hintline b{color:var(--am)}
+#kb{display:flex;flex-direction:column;gap:5px;align-items:center;margin-top:2px}
+.kr{display:flex;gap:5px}
+.k{width:clamp(28px,3.6vw,44px);height:clamp(28px,4.4vh,40px);display:grid;place-items:center;border-radius:9px;background:var(--pnl2);border:1px solid rgba(255,255,255,.08);font-weight:800;font-size:clamp(11px,1.4vw,15px);color:var(--mu);text-transform:uppercase;transition:.1s}
+.k.sh{width:clamp(48px,6vw,72px);font-size:11px}
+.k.spc{width:clamp(180px,26vw,320px)}
+.k.next{background:linear-gradient(135deg,var(--pk),#ff6a3d);color:#fff;border-color:transparent;box-shadow:0 0 16px rgba(255,42,112,.7);transform:translateY(-2px)}
+.k.hit{background:var(--mt);color:#06231a}
+.btn{border:0;border-radius:999px;padding:10px 20px;font-weight:900;font-size:15px;color:#fff;background:#2c3263;transition:transform .12s,filter .12s;text-decoration:none;display:inline-block}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.15)}
+.btn.run{background:linear-gradient(135deg,var(--pk),#ff6a3d);box-shadow:0 6px 18px rgba(255,42,112,.4)}
+.btn.ok{background:linear-gradient(135deg,#10b981,#34d399);color:#06231a}
+.btn.ghost{background:transparent;border:2px solid rgba(255,255,255,.25)}
+.brow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#inp{position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;border:0;padding:0;font-size:16px;resize:none;pointer-events:none}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(20px);background:#fff;color:#11131e;padding:10px 18px;border-radius:999px;font-weight:900;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:300}
+#toast.on{opacity:1;transform:translateX(-50%)}
+.ov{position:absolute;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:rgba(6,8,18,.8);backdrop-filter:blur(4px);overflow:auto}
+.card{background:var(--pnl);border:2px solid rgba(255,42,112,.55);border-radius:30px;padding:26px 24px 22px;max-width:520px;width:100%;text-align:center;box-shadow:0 0 40px rgba(255,42,112,.25),0 30px 70px rgba(0,0,0,.6);animation:pop .25s ease-out;margin:auto}
+@keyframes pop{from{transform:scale(.92);opacity:0}}
+.card h2{margin:0 0 6px;font-size:clamp(22px,4vw,30px);font-weight:900}
+.card .sub{color:var(--mu);font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
+.card p{margin:8px 0;line-height:1.5;font-weight:600}
+.facts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.newb{background:var(--pnl2);border-radius:16px;padding:10px 14px;margin:10px 0;font-weight:700;font-size:14px;text-align:left;line-height:1.5}
+.newb b{color:var(--am)}
+.stars{display:flex;justify-content:center;gap:6px;margin:6px 0 4px}
+.stars svg{width:54px;height:54px;transform:scale(0);animation:sp .5s cubic-bezier(.3,1.6,.5,1) forwards}
+.stars svg:nth-child(2){animation-delay:.18s}.stars svg:nth-child(3){animation-delay:.36s}
+.stars svg.off path{fill:#2d3253;stroke:#3a4070}
+@keyframes sp{to{transform:scale(1)}}
+.bd{display:grid;gap:6px;margin:12px 0;text-align:left}
+.bd div{display:flex;justify-content:space-between;gap:10px;background:var(--pnl2);border-radius:12px;padding:8px 12px;font-weight:800;font-size:14px}
+.bd .pos b{color:var(--mt)}.bd .neg b{color:#ff8fb0}
+.bd .tot{background:linear-gradient(135deg,rgba(255,42,112,.3),rgba(52,211,153,.25));font-size:16px}
+.gain{background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.35);border-radius:14px;padding:10px 12px;margin:10px 0;text-align:left;font-size:14px;font-weight:700;line-height:1.45}
+.gain b{color:var(--mt)}
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.mgrid button{border-radius:16px;border:2px solid #3a4070;background:var(--pnl2);font-weight:900;font-size:15px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.mgrid button small{font-size:11px;color:var(--mu);font-weight:700}
+.mgrid button em{font-style:normal;color:var(--am);font-size:12px;min-height:14px}
+.mgrid button.cur{border-color:#fff}.mgrid button.done{border-color:var(--mt)}.mgrid button.lock{opacity:.35;cursor:not-allowed}
+.rule{background:var(--pnl2);border-radius:14px;padding:10px 12px;text-align:left;font-size:13px;font-weight:700;line-height:1.5;color:var(--mu);margin-top:8px}
+.rule b{color:var(--tx)}
+@media (max-width:900px),(max-height:700px){#kb{display:none}#card{max-height:44vh;max-height:44dvh}}
+@media (max-width:600px){#sc{display:none}#dots button{width:12px;height:12px}#dots{gap:4px}.tab{width:50px;height:50px}.tab svg{width:22px;height:22px}#top{left:54px;right:54px}#card{padding:16px}.chip{font-size:13px;padding:5px 10px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <a class="tab back" href="9-sinif-oyunlari.html" aria-label="Oyunlara dön"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"/></svg></a>
+  <button class="tab menu" id="menuBtn" aria-label="Bölümler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <div id="top"><div id="lname"></div><div id="dots"></div></div>
+
+  <div id="app">
+    <div id="stats">
+      <span class="chip" id="tm">⏱ 0:00</span>
+      <span class="chip" id="wp">⚡ 0 KDK</span>
+      <span class="chip" id="ac">🎯 %100</span>
+      <span class="chip" id="sc">⭐ 0</span>
+    </div>
+    <div id="prog"><i></i></div>
+    <div id="card" tabindex="-1"><div id="txt" aria-label="Yazılacak metin"></div></div>
+    <div id="hintline"></div>
+    <div id="kb" aria-hidden="true"></div>
+    <div class="brow"><button class="btn ghost" id="again">↺ Baştan başla</button></div>
+  </div>
+  <textarea id="inp" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Yazma alanı"></textarea>
+
+  <div class="ov" id="ovIntro" hidden><div class="card" id="introCard"></div></div>
+  <div class="ov" id="ovWin" hidden><div class="card" id="winCard"></div></div>
+  <div class="ov" id="ovMenu" hidden><div class="card" id="menuCard"></div></div>
+  <div class="ov" id="ovEnd" hidden><div class="card" id="endCard"></div></div>
+</div>
+<div id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+var $=function(s){return document.querySelector(s)};
+var store={get:function(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+var KEY='mdg_yazi_ustasi_v1';
+
+/* KDK = dakikada kelime (5 karakter = 1 kelime) */
+var LV=[
+{n:'Edebiyat Terimleri',tw:15,g:'Edebiyat ve dil bilgisi terimlerini doğru yaz.',nw:'Türkçe karakterlere dikkat: ş, ı, ğ, ü, ö, ç. Parmaklarını klavyenin orta sırasına yerleştir.',
+ t:['şiir kafiye redif nesir imge ahenk betimleme anlatıcı olay kahraman','özne yüklem nesne zarf sıfat edat bağlaç ünlem cümle sözcük anlam']},
+{n:'Atasözleri',tw:20,g:'Atasözlerini noktalarına kadar eksiksiz yaz.',nw:'Cümle başındaki büyük harfler için Shift tuşunu kullan; nokta ile cümleyi bitir.',
+ t:['Damlaya damlaya göl olur. Sakla samanı gelir zamanı. Ak akçe kara gün içindir.','Bir elin nesi var, iki elin sesi var. Görünen köy kılavuz istemez. Ağaç yaşken eğilir.']},
+{n:'Kısa Paragraf',tw:22,g:'Kısa bir paragrafı akıcı bir ritimle yaz.',nw:'Gözün metinde olsun, klavyeye bakma. Ritmini bozmadan, tutarlı hızla ilerle.',
+ t:['Teknoloji hayatımızı her gün biraz daha kolaylaştırıyor. Ancak bilinçli kullanılmadığında zamanımızı çalabilir. Dengeyi kurmak, bizim elimizde.','Kütüphaneler yalnızca kitap saklanan yerler değildir. Orada sessizlik, merak ve yeni fikirler birlikte yaşar. Bir kitap açmak, yeni bir kapı açmaktır.']},
+{n:'Noktalama',tw:22,g:'Virgül, iki nokta, tırnak, soru ve ünlem işaretlerini doğru kullan.',nw:'Noktalama işaretleri anlamı değiştirir. Tırnak için Shift+2, ünlem için Shift+1 tuşlarını kullan.',
+ t:['Öğretmen sordu: "Bu şiirin ana duygusu nedir?" Ela, düşündü ve cevapladı: "Özlem!" Sınıf, bir an sessiz kaldı; sonra herkes alkışladı.','Dün; kitap, defter ve kalem aldım. Eve gelince şunu fark ettim: en çok sevdiğim şey, yeni bir defterin ilk sayfasıydı. Sen de öyle misin?']},
+{n:'Edebiyat Paragrafı',tw:25,g:'Uzun bir paragrafı baştan sona hatasız yaz.',nw:'Uzun metinlerde dikkat dağılabilir. Hata yaparsan Backspace ile düzelt ve devam et.',
+ t:['Edebiyat, insanın duygularını ve düşüncelerini söz yoluyla güzelleştirerek anlatma sanatıdır. Bir şair, birkaç dizede koca bir dünyayı anlatabilir. Bir roman yazarı ise okuyucuyu başka hayatların içine götürür. Okudukça kelime hazinemiz genişler, hayal gücümüz gelişir ve başkalarının yerine kendimizi koymayı öğreniriz. Bu yüzden iyi bir okuyucu, aynı zamanda iyi bir dinleyicidir.','Şiirde ahenk, dizelerin ses ve ritim bakımından uyumlu olmasıdır. Kafiye ve redif, bu uyumu sağlayan en önemli araçlardandır. Ölçü, durak ve ses tekrarları da şiire müzikal bir hava katar. Bir şiiri yüksek sesle okuduğumuzda, bu uyumu kulağımızla da duyarız. İşte bu yüzden şiir, hem okunur hem de dinlenir.']},
+{n:'Usta Meydan Okuması',tw:28,g:'Sayılar ve noktalamalarla dolu son metni hızlı ve doğru yaz.',nw:'Rakamlar ve işaretler hızını düşürebilir. Doğruluğu önce, hızı sonra düşün.',
+ t:['9. sınıfta haftada 4 saat Türk Dili ve Edebiyatı dersi vardır. Bu derste hikaye, şiir ve tiyatro türlerini tanırız; 2 yazılı ve 1 sunum yaparız. Hedefimiz, metni anlamak ve yorumlamaktır. Başarı, düzenli çalışmadan geçer: her gün 20 dakika okumak, yıl sonunda 70 saatten fazla okuma demektir!','Yazı yazmak bir beceridir; tıpkı bisiklete binmek gibi. İlk denemelerde 10 kelime yazarsın, 30 günün sonunda 25 kelime. Önemli olan, "hızlı" değil "doğru" yazmaktır. Çünkü doğru yazan kişi, hızlanmak için zaman kaybetmez; hatasız ilerler. Gözün metinde, parmakların tuşlarda olsun!']}
+];
+var GAIN=['Türkçe karakterleri ve terimleri doğru yazma','Büyük harf ve nokta kullanımı','Akıcı yazma ritmi','Noktalama işaretlerini doğru kullanma','Uzun metinlerde dikkati sürdürme','Hızlı ve hatasız yazma'];
+
+var save=store.get(KEY,null)||{l:[]};for(var i=0;i<LV.length;i++)if(!save.l[i])save.l[i]=null;
+var S={lv:0,text:'',val:'',keys:0,err:0,elapsed:0,timing:false,done:false,last:0,spans:[]};
+function unlocked(i){return i===0||!!save.l[i-1]}
+function totalScore(){return save.l.reduce(function(a,r){return a+(r?r.p:0)},0)}
+function fmt(ms){var s=Math.floor(ms/1000);return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2)}
+function toast(t){var e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.remove('on')},1800)}
+var AC=null;function beep(f,d,t,v){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain();o.type=t||'sine';o.frequency.value=f;g.gain.value=v||.03;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}}
+var STAR='<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.3 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z" fill="#ff2a70" stroke="#ffd0e0" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+function starsHTML(n){var s='';for(var i=0;i<3;i++)s+=STAR.replace('<svg','<svg class="'+(i<n?'':'off')+'"');return '<div class="stars">'+s+'</div>'}
+
+/* ekran klavyesi (Türkçe Q) */
+var ROWS=[['1','2','3','4','5','6','7','8','9','0'],['q','w','e','r','t','y','u','ı','o','p','ğ','ü'],['a','s','d','f','g','h','j','k','l','ş','i'],['⇧','z','x','c','v','b','n','m','ö','ç',',','.','⇧']];
+function buildKb(){
+  var kb=$('#kb');kb.innerHTML='';
+  ROWS.forEach(function(r){var d=document.createElement('div');d.className='kr';r.forEach(function(k){var e=document.createElement('div');e.className='k'+(k==='⇧'?' sh':'');e.textContent=k;e.dataset.k=k;d.appendChild(e)});kb.appendChild(d)});
+  var d=document.createElement('div');d.className='kr';var sp=document.createElement('div');sp.className='k spc';sp.dataset.k=' ';sp.textContent='boşluk';d.appendChild(sp);kb.appendChild(d);
+}
+var SHIFTED={'"':'2','!':'1',':':'.',';':','};
+function keyFor(ch){
+  var lo=ch.toLocaleLowerCase('tr'),shift=ch!==lo||ch==='I';
+  if(ch==='I')return{k:'ı',shift:true};
+  if(ch==='İ')return{k:'i',shift:true};
+  if(SHIFTED[ch])return{k:SHIFTED[ch],shift:true};
+  if(/[a-zığüşöç0-9,. ]/.test(lo))return{k:lo,shift:shift};
+  return{k:null,shift:false};
+}
+function hlKey(){
+  document.querySelectorAll('.k.next').forEach(function(e){e.classList.remove('next')});
+  var ch=S.text[S.val.length];if(!ch){$('#hintline').textContent='';return}
+  var m=keyFor(ch);
+  document.querySelectorAll('.k').forEach(function(e){if((m.k!==null&&e.dataset.k===m.k)||(m.shift&&e.dataset.k==='⇧'))e.classList.add('next')});
+  $('#hintline').innerHTML=m.k===null?'Sıradaki: <b>'+ch+'</b> (noktalama işareti)':(m.shift&&ch!==' '?'Sıradaki: <b>'+ch+'</b> — Shift ile':'');
+}
+
+/* metin */
+function buildText(){
+  var L=LV[S.lv],arr=L.t,pick=arr[Math.floor(Math.random()*arr.length)];
+  if(S._last===pick&&arr.length>1)pick=arr.filter(function(x){return x!==pick})[0];
+  S._last=pick;S.text=pick;S.val='';S.keys=0;S.err=0;S.elapsed=0;S.timing=false;S.done=false;
+  var t=$('#txt');t.innerHTML='';S.spans=[];var idx=0;
+  pick.split(' ').forEach(function(w,wi,all){
+    var ws=document.createElement('span');ws.className='w';
+    for(var i=0;i<w.length;i++){var c=document.createElement('span');c.className='c';c.textContent=w[i];ws.appendChild(c);S.spans.push(c)}
+    var last=wi===all.length-1;
+    if(!last){var sp=document.createElement('span');sp.className='c sp';sp.textContent=' ';ws.appendChild(sp);S.spans.push(sp)}
+    t.appendChild(ws);
+  });
+  $('#inp').value='';render();updStats();$('#card').scrollTop=0;
+}
+function render(){
+  var v=S.val,sp=S.spans;
+  for(var i=0;i<sp.length;i++){
+    var c=sp[i],cl='c'+(S.text[i]===' '?' sp':'');
+    if(i<v.length)cl+=v[i]===S.text[i]?' ok':' bad';
+    if(i===v.length&&!S.done)cl+=' cur';
+    if(c.className!==cl)c.className=cl;
+  }
+  var cur=sp[v.length]||sp[sp.length-1];if(cur&&cur.scrollIntoView&&!S.done)cur.scrollIntoView({block:'nearest',inline:'nearest'});
+  $('#prog i').style.width=Math.round(100*v.length/S.text.length)+'%';
+  hlKey();
+}
+function correctCount(){var n=0;for(var i=0;i<S.val.length;i++)if(S.val[i]===S.text[i])n++;return n}
+function acc(){return S.keys?Math.max(0,Math.round(1000*(S.keys-S.err)/S.keys)/10):100}
+function liveWpm(){var m=S.elapsed/60000;return m>0.03?Math.round((correctCount()/5)/m):0}
+function updStats(){
+  var L=LV[S.lv],w=liveWpm(),a=acc();
+  $('#tm').textContent='⏱ '+fmt(S.elapsed);
+  var wp=$('#wp');wp.textContent='⚡ '+w+' KDK / hedef '+L.tw;wp.className='chip '+(w>=L.tw?'good':w>=L.tw*.7?'mid':'');
+  var ac=$('#ac');ac.textContent='🎯 %'+a;ac.className='chip '+(a>=95?'good':a>=90?'mid':'bad');
+  $('#sc').textContent='⭐ '+totalScore();
+}
+
+/* giriş */
+var inp=$('#inp');
+function focusInp(){if(!ovOpen()){inp.focus({preventScroll:true});$('#card').classList.add('focus')}}
+$('#card').addEventListener('pointerdown',function(){focusInp()});
+inp.addEventListener('blur',function(){$('#card').classList.remove('focus')});
+inp.addEventListener('paste',function(e){e.preventDefault();toast('Yapıştırma kapalı 😉')});
+inp.addEventListener('drop',function(e){e.preventDefault()});
+inp.addEventListener('keydown',function(e){
+  if(e.key==='Enter'||e.key==='ArrowLeft'||e.key==='ArrowRight'||e.key==='ArrowUp'||e.key==='ArrowDown'||e.key==='Home'||e.key==='End')e.preventDefault();
+  var m=keyFor(e.key.length===1?e.key:'');if(m.k!==null){var el=document.querySelector('.k[data-k="'+(m.k===' '?' ':m.k)+'"]');if(el){el.classList.add('hit');setTimeout(function(){el.classList.remove('hit')},120)}}
+});
+inp.addEventListener('input',function(){
+  if(S.done||ovOpen()){inp.value=S.val;return}
+  var v=inp.value.replace(/\n/g,'');
+  if(v.length>S.text.length)v=v.slice(0,S.text.length);
+  if(v.length>S.val.length){
+    if(!S.timing){S.timing=true;S.last=performance.now()}
+    var bad=false;
+    for(var i=S.val.length;i<v.length;i++){S.keys++;if(v[i]!==S.text[i]){S.err++;bad=true}}
+    beep(bad?150:480+Math.min(300,v.length*2),bad?.12:.04,bad?'sawtooth':'triangle',bad?.04:.02);
+  }
+  S.val=v;inp.value=v;render();updStats();
+  if(v===S.text)finish();
+});
+
+function ovOpen(){return ['#ovIntro','#ovWin','#ovMenu','#ovEnd'].some(function(s){return !$(s).hidden})}
+function paused(){var x=document.getElementById('mdgExit');return ovOpen()||document.hidden||(x&&!x.hidden)}
+setInterval(function(){var n=performance.now();if(S.timing&&!S.done&&!paused()){S.elapsed+=n-S.last;updStats()}S.last=n},200);
+
+/* puan */
+function calc(){
+  var L=LV[S.lv],min=Math.max(S.elapsed,1000)/60000,w=Math.round((S.text.length/5)/min*10)/10,a=acc();
+  var sp=w>=L.tw?50:w>=L.tw/2?Math.round(50*(w-L.tw/2)/(L.tw/2)):0;
+  var ab=a>=98?30:a>=95?20:a>=90?10:0,pen=Math.min(30,S.err);
+  var tot=Math.max(0,100+sp+ab-pen);
+  var st=(w>=L.tw&&a>=95)?3:(w>=L.tw*.7&&a>=90)?2:1;
+  return{w:w,a:a,sp:sp,ab:ab,pen:pen,tot:tot,st:st,t:S.elapsed};
+}
+function finish(){
+  S.done=true;S.timing=false;render();var r=calc(),L=LV[S.lv];
+  beep(523,.15,'sine',.05);setTimeout(function(){beep(659,.15,'sine',.05)},130);setTimeout(function(){beep(784,.3,'sine',.05)},260);
+  var old=save.l[S.lv];
+  if(!old||r.tot>old.p)save.l[S.lv]={s:Math.max(r.st,old?old.s:0),p:r.tot,w:r.w,a:r.a};else if(r.st>old.s)old.s=r.st;
+  store.set(KEY,save);buildDots();updStats();inp.blur();
+  var last=S.lv===LV.length-1;
+  var note=r.a<90?'Doğruluğun biraz düşük. Hızlanmadan önce hatasız yazmaya odaklan.':r.w<L.tw?'Doğru yazıyorsun! Biraz daha pratikle hedef hıza ulaşabilirsin.':'Harika! Hem hızlı hem doğru yazdın.';
+  setTimeout(function(){
+    $('#winCard').innerHTML='<div class="sub">Bölüm '+(S.lv+1)+' tamamlandı</div><h2>'+L.n+'</h2>'+starsHTML(r.st)+
+    '<div class="bd"><div><span>Temel puan</span><b>100</b></div>'+
+    '<div class="pos"><span>⚡ Hız '+r.w+' KDK (hedef '+L.tw+')</span><b>+'+r.sp+'</b></div>'+
+    '<div class="pos"><span>🎯 Doğruluk %'+r.a+'</span><b>+'+r.ab+'</b></div>'+
+    (r.pen?'<div class="neg"><span>Hatalı tuş ×'+S.err+'</span><b>−'+r.pen+'</b></div>':'')+
+    '<div><span>⏱ Süre</span><b>'+fmt(r.t)+'</b></div>'+
+    '<div class="tot"><span>Bölüm puanı</span><b>'+r.tot+'</b></div></div>'+
+    '<div class="gain"><b>Kazanım:</b> '+GAIN[S.lv]+'. '+note+'</div>'+
+    '<div class="brow"><button class="btn ghost" id="wRe">↺ Tekrar oyna</button><button class="btn ok" id="wNext">'+(last?'🏆 Sonuçları gör':'Sonraki bölüm ▶')+'</button></div>';
+    $('#ovWin').hidden=false;
+    $('#wRe').onclick=function(){$('#ovWin').hidden=true;buildText();focusInp()};
+    $('#wNext').onclick=function(){$('#ovWin').hidden=true;if(last)showEnd();else loadLevel(S.lv+1)};
+  },700);
+}
+
+/* bölümler */
+function buildDots(){
+  var d=$('#dots');d.innerHTML='';
+  LV.forEach(function(l,i){var b=document.createElement('button'),r=save.l[i];b.className=(r?'done':'')+(r&&r.s===3?' s3':'')+(i===S.lv?' cur':'')+(unlocked(i)?'':' lock');b.setAttribute('aria-label','Bölüm '+(i+1));
+    b.onclick=function(){if(!unlocked(i)){toast('Önce önceki bölümü bitir 🔒');return}if(i!==S.lv)loadLevel(i)};d.appendChild(b)});
+}
+function loadLevel(i){
+  S.lv=i;var L=LV[i];$('#lname').innerHTML='<small>Bölüm '+(i+1)+'/'+LV.length+'</small>'+L.n;
+  buildDots();buildText();showIntro();
+}
+function showIntro(){
+  var L=LV[S.lv],r=save.l[S.lv];
+  $('#introCard').innerHTML='<div class="sub">Bölüm '+(S.lv+1)+' / '+LV.length+'</div><h2>'+L.n+'</h2><p>'+L.g+'</p>'+
+  '<div class="newb"><b>'+(S.lv===0?'Nasıl oynanır?':'İpucu:')+'</b> '+(S.lv===0?'Metni ekrandaki gibi yaz. Doğru harfler yeşil, yanlışlar kırmızı olur; hatayı Backspace ile düzelt. İlk harfi yazınca süre başlar.<br><br>':'')+L.nw+'</div>'+
+  '<div class="facts"><span class="chip">⚡ Hedef '+L.tw+' KDK</span><span class="chip">🔤 '+Math.round(L.t[0].length)+' karakter</span></div>'+
+  '<div class="rule"><b>Puanlama:</b> Hedef hıza ulaşırsan +50, doğruluğun %98 ve üzerindeyse +30 puan. Her hatalı tuş −1 puan. Geri sayım yok, kendi hızında yaz!</div>'+
+  (r?'<p style="color:var(--mu);font-size:13px">En iyi: '+r.p+' puan · '+r.w+' KDK</p>':'')+
+  '<div class="brow" style="margin-top:14px"><button class="btn run" id="iGo">Başla ▶</button></div>';
+  $('#ovIntro').hidden=false;$('#iGo').onclick=function(){$('#ovIntro').hidden=true;setTimeout(focusInp,50)};
+}
+function showMenu(){
+  var h='<div class="sub">Bölümler</div><h2>Toplam: '+totalScore()+' puan</h2><div class="mgrid">';
+  LV.forEach(function(l,i){var r=save.l[i],u=unlocked(i);h+='<button data-i="'+i+'" class="'+(i===S.lv?'cur ':'')+(r?'done ':'')+(u?'':'lock')+'">'+(u?(i+1)+'. '+l.n:'🔒 '+(i+1))+'<small>'+(r?r.w+' KDK':'')+'</small><em>'+(r?'★'.repeat(r.s):'')+'</em></button>'});
+  h+='</div><div class="brow"><button class="btn ghost" id="mClose">Devam et</button></div>';
+  $('#menuCard').innerHTML=h;$('#ovMenu').hidden=false;
+  $('#mClose').onclick=function(){$('#ovMenu').hidden=true;setTimeout(focusInp,50)};
+  document.querySelectorAll('.mgrid button').forEach(function(b){b.onclick=function(){var i=+b.dataset.i;if(!unlocked(i))return;$('#ovMenu').hidden=true;loadLevel(i)}});
+}
+function showEnd(){
+  var stars=save.l.reduce(function(a,r){return a+(r?r.s:0)},0),tot=totalScore();
+  var avg=Math.round(save.l.reduce(function(a,r){return a+(r?r.w:0)},0)/LV.length);
+  var note=stars>=16?'Mükemmel! Hızlı ve hatasız yazıyorsun, ödev ve sınavlarda büyük avantaj.':stars>=12?'Çok iyi! Biraz daha pratikle tüm bölümlerde üç yıldıza ulaşabilirsin.':'Güzel başlangıç! Her gün 10 dakika pratik yaparak hızını ve doğruluğunu artırabilirsin.';
+  $('#endCard').innerHTML='<div class="sub">Tebrikler!</div><h2>Tüm bölümler tamam 🎉</h2>'+starsHTML(stars>=16?3:stars>=12?2:1)+
+  '<div class="bd"><div><span>Toplam puan</span><b>'+tot+'</b></div><div><span>Yıldız</span><b>'+stars+' / '+LV.length*3+'</b></div><div><span>Ortalama hız</span><b>'+avg+' KDK</b></div></div>'+
+  '<div class="gain"><b>Kazanımlar:</b> Türkçe karakterleri, büyük harf ve noktalamayı doğru kullanarak hızlı ve hatasız yazma becerisi kazandın.</div>'+
+  '<div class="gain"><b>Gelişim notu:</b> '+note+'</div>'+
+  '<div class="brow"><button class="btn ghost" id="eMenu">Bölümler</button><a class="btn ok" href="9-sinif-oyunlari.html">Oyunlara dön</a></div>';
+  $('#ovEnd').hidden=false;$('#eMenu').onclick=function(){$('#ovEnd').hidden=true;showMenu()};
+}
+$('#again').onclick=function(){if(ovOpen())return;buildText();focusInp()};
+$('#menuBtn').onclick=showMenu;
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('#ovMenu').hidden){$('#ovMenu').hidden=true;focusInp()}if(e.key==='Enter'&&!$('#ovIntro').hidden){$('#iGo').click()}if(e.key==='Enter'&&!$('#ovWin').hidden){$('#wNext').click()}});
+document.addEventListener('pointerdown',function(e){if(!ovOpen()&&!e.target.closest('button,a,#menuBtn')&&document.activeElement!==inp)focusInp()});
+
+function start(){buildKb();var i=0;while(i<LV.length-1&&save.l[i])i++;loadLevel(i)}
+window.__yz={S:S,LV:LV,save:function(){return save}};
+window.addEventListener('load',function(){if(window.MDG&&!window.MDG.started){document.addEventListener('mdg:continue',start,{once:true})}else start()});
+})();
+</script>
+<script data-game="sinif9-1">
+/* MD Education Games – ortak oyun kabuğu
+   1) Her oyuna girişte bilgilendirme (tanıtım) ekranı
+   2) Oyundan çıkarken "Emin misiniz?" onay ekranı
+   Kullanım: <script src="mdg-shell.js" data-game="mouse-1"><\/script> (oyun.html'de ?g= parametresinden okunur) */
+(function () {
+  'use strict';
+  var SCR = document.currentScript;
+  var KEY = (SCR && SCR.getAttribute('data-game')) || new URLSearchParams(location.search).get('g') || '';
+  var M = 'mouse-oyunlari.html', K = 'klavye-oyunlari.html', E = 'etkilesimli-oyunlar.html';
+  var INFO = {
+    'mouse-1': { t: 'Renkli Kareler', back: M, bg: ['#fde68a', '#f9a8d4', '#a5b4fc'], main: '🎨', em: ['🟥', '🟦', '🟨', '🟩'],
+      d: 'Renkli Kareler, çocukların renkleri tanıması ve ayırt etmesi için hazırlanmış eğlenceli bir mouse oyunudur. İstenen rengi bulup tıklarsın; doğru cevaplarda puan kazanır, yanlışlarda puan kaybedersin. Seviyeler ilerledikçe renkler zorlaşır ve süre devreye girer.',
+      k: ['Renk tanıma', 'Dikkat', 'Hızlı karar verme'] },
+    'mouse-2': { t: 'Küçük Ressam', back: M, bg: ['#bbf7d0', '#fef9c3', '#fbcfe8'], main: '🧒', em: ['🖌️', '🎨', '🖍️', '🌈'],
+      d: 'Küçük Ressam, çocukların dijital ortamda özgürce hayal kurup resim yapabilecekleri yaratıcı bir sanat oyunudur. İzini sür, boya atölyesinde renkleri doğru yerlere uygula, noktaları birleştir ve sonunda serbest atölyede kendi resmini çiz. Oyun renk uyumu, şekil tanıma ve motor becerilerini geliştirir.',
+      k: ['Yaratıcılık', 'Şekil tanıma', 'El-göz koordinasyonu'] },
+    'mouse-3': { t: 'Balon Şenliği', back: M, bg: ['#bae6fd', '#e0f2fe', '#fbcfe8'], main: '🎈', em: ['🎈', '☁️', '🎉', '⭐'],
+      d: 'Balon Şenliği’nde gökyüzüne yükselen renkli balonları fareyle patlatırsın. 30 saniye içinde olabildiğince çok balon patlat ve puanını yükselt. Hızlı ol, hiçbir balonu kaçırma!',
+      k: ['Hız', 'Fare kontrolü', 'Dikkat'] },
+    'mouse-4': { t: 'Puzzle Bahçesi', back: M, bg: ['#bbf7d0', '#86efac', '#fde68a'], main: '🧩', em: ['🌸', '🦋', '🌻', '🍀'],
+      d: 'Puzzle Bahçesi’nde örnek resme bakarak karışık parçaları sürükleyip yapboz alanındaki doğru yerlere bırakırsın. Her seviyede farklı bir resim seni bekler. Süreni tut: ne kadar hızlı ve hatasız tamamlarsan o kadar çok puan ve yıldız kazanırsın.',
+      k: ['Parça-bütün ilişkisi', 'Görsel dikkat', 'Problem çözme'] },
+    'mouse-5': { t: 'Tavşancık Koş!', back: M, bg: ['#d9f99d', '#bef264', '#fde68a'], main: '🐰', em: ['🥕', '🦊', '🌿', '🕳️'],
+      d: 'Tavşancık Koş!’ta deliklerden çıkan tavşanlara hızlıca tıklarsın ama tilkilere dokunmamaya dikkat et! Süre dolmadan en yüksek puanı topla.',
+      k: ['Refleks', 'Ayırt etme', 'Dikkat'] },
+    'mouse-6': { t: 'Hafıza Kartları', back: M, bg: ['#fecdd3', '#fed7aa', '#fef08a'], main: '🃏', em: ['🍎', '🍊', '🍇', '🍓'],
+      d: 'Hafıza Kartları’nda kartları çevirip aynı meyve çiftlerini bulursun. Kartların yerini aklında tut, en az hamlede tüm çiftleri eşleştir.',
+      k: ['Hafıza', 'Dikkat', 'Eşleştirme'] },
+    'klavye-1': { t: 'Meyve Sepeti', back: K, bg: ['#fed7aa', '#fde68a', '#bbf7d0'], main: '🧺', em: ['🍎', '🍌', '🍇', '🍓'],
+      d: 'Meyve Sepeti, on parmak klavye yazmayı eğlenerek öğretir. Parmaklarını ana sıraya yerleştir (sol el A S D F, sağ el J K L Ş) ve düşen meyvenin harfine kendi parmağınla bas. Harfler on parmak düzenine göre sırayla gelir: önce ana sıra, sonra üst sıra, sonra alt sıra.',
+      k: ['On parmak yazma', 'Harf tanıma', 'Hız ve doğruluk'] },
+    'klavye-2': { t: 'Harf Yağmuru', back: K, bg: ['#c7d2fe', '#bfdbfe', '#99f6e4'], main: '🐸', em: ['💧', '☔', '🌧️', '🪷'],
+      d: 'Harf Yağmuru’nda gökten yağan damlaların üzerindeki harfi klavyede bul; Kurbi kurbağa dilini uzatıp damlayı yakalasın. On parmak yazma düzenine göre ilerlersin: parmaklarını ana sıraya (sol el A S D F, sağ el J K L Ş) koy, harfleri sırayla öğren: ana sıra, üst sıra, alt sıra.',
+      k: ['On parmak yazma', 'Hız', 'Konsantrasyon'] },
+    'klavye-3': { t: 'Labirentten Kaçış', back: K, bg: ['#fde68a', '#fcd34d', '#fdba74'], main: '🐭', em: ['🧀', '🧱', '➡️', '⭐'],
+      d: 'Ok tuşları veya W A S D ile minik fareyi labirentte yürüt ve peynire ulaştır. Duvarlara çarpmadan en kısa yolu bul.',
+      k: ['Yön bulma', 'Planlama', 'Klavye kontrolü'] },
+    'klavye-4': { t: 'Kelimelerin Gücü', back: K, bg: ['#e9d5ff', '#fbcfe8', '#fde68a'], main: '🎼', em: ['🎸', '🎹', '🥁', '🎻'],
+      d: 'Müzik aletlerinin adlarındaki eksik harfi klavyeden yazarak kelimeyi tamamla. Doğru yazdıkça puan kazan ve yeni kelimelere geç.',
+      k: ['Kelime bilgisi', 'Yazım', 'Klavye kullanımı'] },
+    'klavye-5': { t: 'Kayıp Harfler', back: K, bg: ['#a7f3d0', '#bae6fd', '#fef08a'], main: '🔤', em: ['📚', '✏️', '🐟', '🌼'],
+      d: 'Karışık verilen harfleri doğru sıraya dizip kelimeyi klavyeden yaz. Resim ve harf ipuçlarından yararlan, kelimeyi çöz.',
+      k: ['Sözcük kurma', 'Yazım', 'Dikkat'] },
+    'klavye-6': { t: 'Kayıp Semboller', back: K, bg: ['#c7d2fe', '#ddd6fe', '#fbcfe8'], main: '🤖', em: ['#️⃣', '❓', '➕', '＠'],
+      d: 'Kayıp Semboller, klavyedeki noktalama ve özel işaretleri tanımanı sağlar. Hologramda beliren sembolün adını öğren, Shift ve AltGr tuşlarıyla doğru kombinasyonu bul. Önce noktalama, sonra işlem işaretleri, özel işaretler ve parantezler gelir.',
+      k: ['Sembol tanıma', 'Shift / AltGr kullanımı', 'Klavye bilgisi'] },
+    'etk-1': { t: 'Think Steps', back: E, bg: ['#fef08a', '#bbf7d0', '#a5f3fc'], main: '🧠', em: ['➕', '➖', '✖️', '➗'],
+      d: 'Think Steps’te işlemleri adım adım düşünerek çözersin. Her adımda doğru sonuca ulaş, mantıksal düşünme becerini geliştir.',
+      k: ['Mantık', 'İşlem becerisi', 'Adım adım düşünme'] },
+    'etk-2': { t: 'Bilim Kaşifleri', back: E, bg: ['#a7f3d0', '#99f6e4', '#c7d2fe'], main: '🧪', em: ['⚗️', '🔬', '💧', '🧫'],
+      d: 'Bilim Kaşifleri’nde iki sıvıyı karıştırarak hedef rengi elde etmeye çalışırsın. Denemeler yap, renklerin nasıl karıştığını keşfet.',
+      k: ['Deney yapma', 'Renk karışımı', 'Merak'] },
+    'etk-3': { t: 'Kodlama Macerası', back: E, bg: ['#bfdbfe', '#ddd6fe', '#fbcfe8'], main: '🤖', em: ['⭐', '➡️', '⬆️', '🧩'],
+      d: 'Komutları doğru sıraya dizerek robotu yıldıza ulaştır. Algoritmik düşünmeyi eğlenerek öğren.',
+      k: ['Algoritma', 'Sıralama', 'Problem çözme'] },
+    'etk-4': { t: 'Uzay & Gezegenler', back: E, bg: ['#312e81', '#4c1d95', '#1e3a8a'], main: '🚀', em: ['🪐', '🌍', '☄️', '🌙'],
+      d: 'Güneş sistemi hakkındaki sorulara cevap vererek uzay bilgini sına. Gezegenleri tanı, doğru cevaplarla puan topla.',
+      k: ['Fen bilgisi', 'Merak', 'Genel kültür'] },
+    'etk-5': { t: 'Blok Kodlama', back: E, bg: ['#a7f3d0', '#fbcfe8', '#fde68a'], main: '🧩', em: ['🤖', '🔁', '❓', '⭐'],
+      d: 'Blokları sürükleyip birleştirerek Rover robotun labirentten çıkmasını sağla. 15 bölümde sıralama, döngü ve koşulları öğren. Ne kadar hızlı çözersen o kadar çok ödül kazanırsın!',
+      k: ['Algoritma ve sıralama', 'Döngü (tekrar)', 'Koşul (eğer / değilse)'] },
+    'sinif9-1': { t: 'Yazı Ustası', back: '9-sinif-oyunlari.html', bg: ['#fde68a', '#fbcfe8', '#a5f3fc'], main: '⌨️', em: ['✍️', '📖', 'ş', '🏆'],
+      d: 'Edebiyat terimlerinden paragraflara kadar 6 bölümde metinleri hızlı ve hatasız yazmaya çalış. Hız ve doğruluğuna göre puan ve yıldız kazan!',
+      k: ['Hızlı klavye kullanımı', 'Doğru yazım ve noktalama', 'Dikkat ve odaklanma'] },
+    'yilan': { t: 'Yılan Macerası', back: E, bg: ['#99f6e4', '#bbf7d0', '#fde68a'], main: '🐍', em: ['🍎', '🍇', '🐇', '🌿'],
+      d: 'Yılan Macerası’nda turkuaz yılanı yönlendirerek bahçedeki meyveleri ve hayvanları yakala. Büyüdükçe dikkatli ol, kendine çarpma!',
+      k: ['Yön bulma', 'Refleks', 'Planlama'] }
+  };
+  KEY = KEY || (/yilan/.test(location.pathname) ? 'yilan' : '');
+  var I = INFO[KEY];
+  if (!I) return;
+
+  var css = [
+    '#mdgIntro,#mdgExit{font-family:"Nunito Sans","Segoe UI",system-ui,sans-serif}',
+    '#mdgIntro{position:fixed;inset:0;z-index:10000;overflow:hidden;display:flex;align-items:center;justify-content:flex-end;padding:4vh 4vw}',
+    '#mdgIntro .m_art{position:absolute;inset:0;background:linear-gradient(135deg,var(--a),var(--b) 55%,var(--c))}',
+    '#mdgIntro .m_blob{position:absolute;border-radius:50%;filter:blur(30px);opacity:.55;background:#fff}',
+    '#mdgIntro .m_tbl{position:absolute;left:0;right:0;bottom:0;height:20vh;background:linear-gradient(#e2a867,#b97b3c);box-shadow:inset 0 10px 24px rgba(0,0,0,.18)}',
+    '#mdgIntro .m_main{position:absolute;left:8vw;bottom:12vh;font-size:min(46vh,34vw);line-height:1;filter:drop-shadow(0 24px 24px rgba(0,0,0,.28));animation:mdgBob 3.4s ease-in-out infinite}',
+    '#mdgIntro .m_fl{position:absolute;font-size:min(11vh,9vw);filter:drop-shadow(0 8px 10px rgba(0,0,0,.25));animation:mdgBob 4s ease-in-out infinite}',
+    '@keyframes mdgBob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-14px) rotate(2deg)}}',
+    '#mdgIntro .m_bk{position:absolute;top:4vh;left:3vw;width:64px;height:64px;border-radius:50%;background:#d6285a;display:grid;place-items:center;text-decoration:none;box-shadow:0 8px 22px rgba(0,0,0,.35);transition:transform .15s}',
+    '#mdgIntro .m_bk:hover{transform:scale(1.08)}#mdgIntro .m_bk svg{width:34px;height:34px}',
+    '#mdgIntro .m_card{position:relative;width:min(520px,46vw);max-height:92vh;overflow:auto;background:rgba(32,34,40,.82);backdrop-filter:blur(8px);color:#fff;border-radius:28px;padding:30px 34px 28px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.4)}',
+    '#mdgIntro .m_br{font-weight:900;font-size:28px;letter-spacing:-.01em;background:linear-gradient(90deg,#ff4e7d,#a855f7);-webkit-background-clip:text;background-clip:text;color:transparent;margin:0}',
+    '#mdgIntro h1{margin:2px 0 14px;font-size:clamp(28px,3.4vw,40px);font-weight:800;text-shadow:0 0 14px rgba(255,42,112,.55)}',
+    '#mdgIntro p{margin:0;font-size:clamp(15px,1.5vw,18px);line-height:1.7;color:#f3f4f6}',
+    '#mdgIntro .m_chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:18px 0 8px}',
+    '#mdgIntro .m_chips span{background:rgba(52,211,153,.18);color:#6ee7b7;border-radius:999px;padding:5px 14px;font-weight:800;font-size:13px}',
+    '#mdgIntro .m_go{display:inline-flex;align-items:center;gap:10px;margin-top:18px;border:0;cursor:pointer;font:inherit;font-weight:800;font-size:clamp(18px,2vw,24px);color:#fff;padding:14px 34px;border-radius:20px;background:linear-gradient(#6fdc8c,#4ccb6f);box-shadow:0 8px 20px rgba(52,211,153,.35);transition:transform .15s}',
+    '#mdgIntro .m_go:hover{transform:translateY(-2px) scale(1.03)}#mdgIntro .m_go svg{width:30px;height:30px}',
+    '#mdgIntro .m_go:focus-visible,#mdgIntro .m_bk:focus-visible{outline:4px solid #38bdf8;outline-offset:3px}',
+    '@media(max-width:820px){#mdgIntro{align-items:flex-end;justify-content:center;padding:3vh 4vw}#mdgIntro .m_card{width:100%;max-height:62vh;padding:22px}#mdgIntro .m_main{left:50%;transform:translateX(-50%);bottom:auto;top:12vh;font-size:30vw;animation:none}#mdgIntro .m_fl{display:none}#mdgIntro .m_bk{width:52px;height:52px}}',
+    /* çıkış penceresi */
+    '#mdgExit{position:fixed;inset:0;z-index:10001;display:grid;place-items:center;padding:20px;background:rgba(2,4,12,.72);backdrop-filter:blur(3px)}',
+    '#mdgExit[hidden]{display:none}',
+    '#mdgExit .m_box{background:#fff;border:5px solid #e8301f;border-radius:36px;padding:38px 34px 32px;max-width:640px;width:100%;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.55);animation:mdgPop .25s ease-out}',
+    '@keyframes mdgPop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}',
+    '#mdgExit h2{margin:0 0 16px;color:#e8301f;font-size:clamp(26px,4vw,40px);font-weight:700;line-height:1.3}',
+    '#mdgExit p{margin:0 0 28px;color:#2b2b2b;font-size:clamp(16px,2.2vw,22px);line-height:1.6}',
+    '#mdgExit .m_row{display:flex;gap:18px;justify-content:center;flex-wrap:wrap}',
+    '#mdgExit button{font:inherit;cursor:pointer;border:0;border-radius:999px;height:62px;color:#fff;font-size:clamp(17px,2vw,22px);transition:transform .15s}',
+    '#mdgExit button:hover{transform:translateY(-2px)}',
+    '#mdgExit .m_no{background:#6f7680;padding:0 42px;box-shadow:0 8px 18px rgba(0,0,0,.2)}',
+    '#mdgExit .m_yes{background:#e8301f;box-shadow:inset 0 0 0 4px #b3220f,0 8px 18px rgba(232,48,31,.4);display:flex;align-items:center;gap:14px;padding:0 30px 0 4px;font-weight:700}',
+    '#mdgExit .m_yes i{width:54px;height:54px;border-radius:50%;background:#f27474;border:3px solid #111;display:grid;place-items:center;font-style:normal}',
+    '#mdgExit .m_yes i svg{width:30px;height:30px}',
+    '#mdgExit button:focus-visible{outline:4px solid #38bdf8;outline-offset:3px}',
+    '@media(prefers-reduced-motion:reduce){#mdgIntro *,#mdgExit *{animation:none!important;transition:none!important}}'
+  ].join('\n');
+  var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+
+  var ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>';
+  var BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M9 4 3 10l6 6V12c5 0 9 1 12 8-1-8-5-13-12-13z"/></svg>';
+  var XSVG = '<svg viewBox="0 0 24 24" stroke-linecap="round" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="#111" stroke-width="7"/><path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="4"/></svg>';
+
+  /* ---- tanıtım ekranı ---- */
+  var flPos = [[38, 10], [42, 52], [18, 8], [44, 31]];
+  var intro = document.createElement('div');
+  intro.id = 'mdgIntro'; intro.setAttribute('role', 'dialog'); intro.setAttribute('aria-modal', 'true'); intro.setAttribute('aria-label', I.t + ' tanıtım');
+  intro.innerHTML =
+    '<div class="m_art" style="--a:' + I.bg[0] + ';--b:' + I.bg[1] + ';--c:' + I.bg[2] + '">' +
+      '<span class="m_blob" style="width:34vw;height:34vw;left:-8vw;top:-10vw"></span>' +
+      '<span class="m_blob" style="width:22vw;height:22vw;left:36vw;top:8vh;opacity:.35"></span>' +
+      '<div class="m_tbl"></div>' +
+      '<div class="m_main" aria-hidden="true">' + I.main + '</div>' +
+      I.em.map(function (e, i) { return '<span class="m_fl" aria-hidden="true" style="left:' + flPos[i][0] + 'vw;top:' + flPos[i][1] + 'vh;animation-delay:-' + (i * .9) + 's">' + e + '</span>'; }).join('') +
+    '</div>' +
+    '<a class="m_bk" data-noconfirm href="' + I.back + '" aria-label="Oyunlara dön">' + BACK + '</a>' +
+    '<div class="m_card"><p class="m_br">MD Education Games</p><h1>' + I.t + '</h1><p>' + I.d + '</p>' +
+    '<div class="m_chips" aria-label="Kazanımlar">' + I.k.map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</div>' +
+    '<button class="m_go" type="button">Devam Et ' + ARROW + '</button></div>';
+  document.body.appendChild(intro);
+  var prevOv = document.body.style.overflow; document.body.style.overflow = 'hidden';
+  var go = intro.querySelector('.m_go');
+  function begin() {
+    if (!intro.parentNode) return;
+    intro.remove(); document.body.style.overflow = prevOv;
+    window.MDG.started = true;
+    document.dispatchEvent(new Event('mdg:continue'));
+  }
+  go.addEventListener('click', begin);
+  setTimeout(function () { go.focus({ preventScroll: true }); }, 50);
+  document.addEventListener('keydown', function (e) {
+    if (intro.parentNode && (e.key === 'Enter' || e.key === ' ') && document.activeElement !== intro.querySelector('.m_bk')) { e.preventDefault(); e.stopPropagation(); begin(); }
+  }, true);
+
+  /* ---- çıkış onayı ---- */
+  var ex = document.createElement('div'); ex.id = 'mdgExit'; ex.hidden = true;
+  ex.setAttribute('role', 'alertdialog'); ex.setAttribute('aria-modal', 'true'); ex.setAttribute('aria-labelledby', 'mdgExT');
+  ex.innerHTML = '<div class="m_box"><h2 id="mdgExT"></h2><p id="mdgExP"></p><div class="m_row"><button class="m_no" type="button"></button><button class="m_yes" type="button"><i>' + XSVG + '</i><span></span></button></div></div>';
+  document.body.appendChild(ex);
+  var onOk = null, onNo = null, lastFocus = null;
+  function close(cancel) { ex.hidden = true; var n = onNo; onOk = null; onNo = null; if (cancel === true && n) n(); if (lastFocus && lastFocus.focus) try { lastFocus.focus({ preventScroll: true }); } catch (e) {} }
+  ex.querySelector('.m_no').addEventListener('click', function () { close(true); });
+  ex.querySelector('.m_yes').addEventListener('click', function () { var f = onOk; close(); if (f) f(); });
+  ex.addEventListener('click', function (e) { if (e.target === ex) close(true); });
+  document.addEventListener('keydown', function (e) {
+    if (!ex.hidden) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); }
+      else if (e.key === 'Tab') { var b = [ex.querySelector('.m_no'), ex.querySelector('.m_yes')], i = b.indexOf(document.activeElement); e.preventDefault(); b[(i + (e.shiftKey ? -1 : 1) + 2) % 2].focus(); }
+      else e.stopPropagation();
+    }
+  }, true);
+  function ask(o) {
+    o = o || {}; lastFocus = document.activeElement;
+    ex.querySelector('h2').textContent = o.title || 'Oyundan Çıkmak İstediğinizden Emin misiniz?';
+    ex.querySelector('p').textContent = o.text || 'Oyundan çıktığınızda tüm ilerlemeniz sıfırlanacak.';
+    ex.querySelector('.m_no').textContent = o.cancel || 'Vazgeç';
+    ex.querySelector('.m_yes span').textContent = o.ok || 'Oyundan Çık';
+    onOk = o.onOk || null; onNo = o.onNo || null; ex.hidden = false; ex.querySelector('.m_no').focus();
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a || a.hasAttribute('data-noconfirm') || a.target === '_blank' || a.hasAttribute('download')) return;
+    var h = a.getAttribute('href'); if (!h || h.charAt(0) === '#' || /^(javascript|mailto|tel):/i.test(h)) return;
+    e.preventDefault(); e.stopPropagation();
+    ask({ onOk: function () { location.href = a.href; } });
+  }, true);
+
+  window.MDG = { ask: ask, started: false, info: I, key: KEY, begin: begin };
+})();
+
+</script>
+</body>
+</html>

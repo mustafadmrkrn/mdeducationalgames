@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="tr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>9. Sınıf Oyunları | MD Education Games</title>
+<!-- Google Fonts: Nunito Sans -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,400;0,6..12,500;0,6..12,700;0,6..12,800;1,6..12,700&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS CDN -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Theme Configuration -->
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "primary-container": "#ff4e7d",
+            "inverse-on-surface": "#2e303c",
+            "on-background": "#e1e1f1",
+            "on-primary": "#660026",
+            "secondary-fixed": "#68fcbf",
+            "on-secondary": "#003825",
+            "secondary": "#45dfa4",
+            "outline": "#ab888d",
+            "surface-tint": "#ffb2be",
+            "on-tertiary-fixed-variant": "#004c69",
+            "tertiary-fixed-dim": "#7bd0ff",
+            "on-surface-variant": "#e5bdc2",
+            "on-secondary-fixed-variant": "#005137",
+            "inverse-primary": "#bc004c",
+            "on-secondary-fixed": "#002114",
+            "surface-bright": "#373845",
+            "on-primary-fixed-variant": "#900038",
+            "surface-container-low": "#191b26",
+            "surface-container-highest": "#323440",
+            "primary-fixed-dim": "#ffb2be",
+            "on-primary-container": "#5a0020",
+            "tertiary": "#7bd0ff",
+            "background": "#11131e",
+            "tertiary-fixed": "#c4e7ff",
+            "secondary-container": "#00bd85",
+            "on-error-container": "#ffdad6",
+            "on-tertiary-fixed": "#001e2c",
+            "surface-container-lowest": "#0b0e18",
+            "primary": "#ffb2be",
+            "inverse-surface": "#e1e1f1",
+            "secondary-fixed-dim": "#45dfa4",
+            "surface-dim": "#11131e",
+            "primary-fixed": "#ffd9de",
+            "on-surface": "#e1e1f1",
+            "on-secondary-container": "#00452e",
+            "on-tertiary": "#00354a",
+            "surface-container-high": "#272935",
+            "error-container": "#93000a",
+            "surface": "#11131e",
+            "surface-container": "#1d1f2a",
+            "on-error": "#690005",
+            "on-primary-fixed": "#400014",
+            "error": "#ffb4ab",
+            "tertiary-container": "#009bd1",
+            "surface-variant": "#323440",
+            "outline-variant": "#5c3f44",
+            "on-tertiary-container": "#002d40"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gutter": "1.5rem",
+            "space-lg": "2rem",
+            "space-xl": "3rem",
+            "margin": "2.5rem",
+            "space-sm": "0.75rem",
+            "space-xs": "0.375rem",
+            "margin-mobile": "1.25rem",
+            "space-md": "1.25rem",
+            "gutter-mobile": "1rem"
+          },
+          "fontFamily": {
+            "body-md": ["Nunito Sans"],
+            "label-lg": ["Nunito Sans"],
+            "headline-md": ["Nunito Sans"],
+            "display-lg": ["Nunito Sans"],
+            "headline-lg": ["Nunito Sans"],
+            "body-lg": ["Nunito Sans"],
+            "label-md": ["Nunito Sans"],
+            "headline-lg-mobile": ["Nunito Sans"],
+            "display-lg-mobile": ["Nunito Sans"],
+            "headline-sm": ["Nunito Sans"]
+          },
+          "fontSize": {
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-lg": ["14px", { "lineHeight": "18px", "letterSpacing": "0.02em", "fontWeight": "700" }],
+            "headline-md": ["22px", { "lineHeight": "28px", "fontWeight": "700" }],
+            "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "800" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "500" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "700" }],
+            "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "700" }],
+            "display-lg-mobile": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "800" }],
+            "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "700" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    /* Arcade Neon Glow Utilities */
+    .neon-title-pink {
+      color: #ffffff;
+      text-shadow: 0 0 10px rgba(255, 78, 125, 0.9), 0 0 22px rgba(255, 42, 112, 0.65), 0 0 35px rgba(255, 42, 112, 0.4);
+    }
+    .neon-glow-primary {
+      box-shadow: 0 0 28px rgba(255, 78, 125, 0.45);
+    }
+    .neon-glow-mint {
+      box-shadow: 0 8px 24px rgba(69, 223, 164, 0.4);
+    }
+    .neon-glow-coral {
+      box-shadow: 0 8px 24px rgba(255, 138, 101, 0.45);
+    }
+    .neon-glow-purple {
+      box-shadow: 0 8px 24px rgba(168, 85, 247, 0.45);
+    }
+    .neon-glow-cyan {
+      box-shadow: 0 8px 24px rgba(56, 189, 248, 0.45);
+    }
+    .neon-glow-rose {
+      box-shadow: 0 8px 24px rgba(244, 63, 94, 0.45);
+    }
+    
+    /* Inverted Corner Cutout Effect for Action Discs */
+    .cutout-badge-slot {
+      position: absolute;
+      bottom: -1px;
+      right: -1px;
+      padding: 6px;
+      background-color: #11131e;
+      border-top-left-radius: 2rem;
+      z-index: 20;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body-md antialiased min-h-screen flex flex-col selection:bg-primary-container selection:text-white">
+<!-- TOP NAVIGATION BAR (Derived directly from Shared Components JSON) -->
+<header class="bg-surface dark:bg-surface border-b border-surface-variant/30 docked full-width top-0 sticky z-50 shadow-sm dark:shadow-none">
+<div class="flex items-center justify-between px-6 lg:px-10 py-4 max-w-7xl mx-auto w-full">
+<!-- Brand Logo Anchor -->
+<a class="flex items-center gap-3" href="#">
+<div class="w-10 h-10 rounded-xl bg-primary-container flex items-center justify-center text-white shadow-lg shadow-primary-container/30">
+<span class="material-symbols-outlined text-2xl" data-icon="sports_esports" style="font-variation-settings: 'FILL' 1;">sports_esports</span>
+</div>
+<span class="text-headline-md font-headline-md font-extrabold text-primary-fixed dark:text-primary-fixed tracking-tight">MD Education Games</span>
+</a>
+<!-- Desktop Navigation Links (Intent: 'Oyunlar' Active) -->
+<nav class="hidden md:flex items-center space-x-8">
+<a class="text-on-surface-variant dark:text-on-surface-variant font-medium hover:text-primary dark:hover:text-primary transition-colors duration-200" href="index.html">Anasayfa</a>
+<a class="text-on-surface-variant dark:text-on-surface-variant font-medium hover:text-primary dark:hover:text-primary transition-colors duration-200" href="index.html">Hakkımızda</a>
+<a class="text-primary dark:text-primary font-bold border-b-2 border-primary-container pb-1 transition-colors duration-200" href="index.html">Oyunlar</a>
+<a class="text-on-surface-variant dark:text-on-surface-variant font-medium hover:text-primary dark:hover:text-primary transition-colors duration-200" href="index.html">İletişim</a>
+</nav>
+<!-- Trailing Action Cluster -->
+<div class="flex items-center space-x-4">
+<button aria-label="Bildirimler" class="w-10 h-10 rounded-full flex items-center justify-center bg-surface-container-high text-on-surface-variant hover:text-primary hover:bg-surface-container-highest transition-colors duration-150 active:scale-95" type="button">
+<span class="material-symbols-outlined text-xl" data-icon="notifications">notifications</span>
+</button>
+<button class="hidden sm:inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-primary-container text-white font-label-lg text-label-lg shadow-md hover:bg-opacity-90 transition-transform duration-150 active:scale-95" type="button">
+          Giriş Yap
+        </button>
+</div>
+</div>
+</header>
+<!-- MAIN CANVAS -->
+<main class="flex-1 max-w-7xl mx-auto w-full px-6 lg:px-10 py-8 space-y-10">
+<section class="space-y-6">
+<div class="flex items-center gap-4">
+<a class="inline-flex items-center gap-2 text-on-surface-variant hover:text-primary font-label-lg text-label-lg transition-colors group" href="index.html">
+<span class="material-symbols-outlined text-lg transition-transform group-hover:-translate-x-1" data-icon="arrow_back">arrow_back</span>
+<span>Tüm Kategoriler</span>
+</a>
+<span class="text-outline-variant">•</span>
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-high border border-primary-container/30 text-primary-fixed text-label-md font-label-md">
+<span class="w-2 h-2 rounded-full bg-primary-container animate-pulse"></span>
+          9. Sınıf
+        </span>
+</div>
+<div>
+<h1 class="text-display-lg font-display-lg neon-title-pink tracking-tight">9. Sınıf Oyunları</h1>
+<p class="text-body-lg font-body-lg text-on-surface-variant mt-2 max-w-2xl">Lise yolculuğuna hazırlık: hız, doğruluk ve dikkat becerilerini geliştiren oyunlar.</p>
+</div>
+</section>
+<section class="space-y-6">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+<!-- CARD 1: Yazı Ustası -->
+<article style="cursor:pointer" onclick="location.href='yazi-ustasi.html'" class="bg-surface-container-low border border-white/5 rounded-3xl p-5 hover:border-primary-container/40 transition-all duration-300 group flex flex-col justify-between">
+<div class="relative overflow-hidden rounded-2xl aspect-[16/10]" style="background:radial-gradient(500px 220px at 15% 15%,rgba(255,42,112,.35),transparent 60%),radial-gradient(420px 220px at 95% 95%,rgba(52,211,153,.3),transparent 60%),#161a30">
+<svg viewBox="0 0 640 400" class="w-full h-full group-hover:scale-105 transition-transform duration-500 ease-out" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<rect x="60" y="50" width="520" height="130" rx="22" fill="#191c2b" stroke="rgba(255,255,255,.12)"/>
+<g font-family="Nunito Sans,sans-serif" font-weight="800" font-size="30"><text x="90" y="105" fill="#34d399">Damlaya damlaya </text><text x="355" y="105" fill="#ff2a70" text-decoration="underline">g</text><text x="372" y="105" fill="#6c7399">öl olur.</text><text x="90" y="150" fill="#6c7399">Sakla samanı gelir zamanı.</text></g>
+<rect x="354" y="78" width="3" height="34" rx="2" fill="#ff2a70"/>
+<g fill="#222640" stroke="rgba(255,255,255,.1)"><rect x="90" y="215" width="40" height="40" rx="9"/><rect x="136" y="215" width="40" height="40" rx="9"/><rect x="182" y="215" width="40" height="40" rx="9"/><rect x="228" y="215" width="40" height="40" rx="9"/><rect x="274" y="215" width="40" height="40" rx="9"/><rect x="320" y="215" width="40" height="40" rx="9"/><rect x="366" y="215" width="40" height="40" rx="9"/><rect x="412" y="215" width="40" height="40" rx="9"/><rect x="458" y="215" width="40" height="40" rx="9"/><rect x="110" y="261" width="40" height="40" rx="9"/><rect x="156" y="261" width="40" height="40" rx="9"/><rect x="202" y="261" width="40" height="40" rx="9"/><rect x="248" y="261" width="40" height="40" rx="9"/><rect x="294" y="261" width="40" height="40" rx="9"/><rect x="340" y="261" width="40" height="40" rx="9"/><rect x="386" y="261" width="40" height="40" rx="9"/><rect x="432" y="261" width="40" height="40" rx="9"/><rect x="170" y="307" width="300" height="40" rx="9"/></g>
+<rect x="294" y="261" width="40" height="40" rx="9" fill="#ff2a70" style="filter:drop-shadow(0 0 10px #ff2a70)"/>
+</svg>
+<div class="absolute top-4 left-4 z-10">
+<span class="px-3 py-1 rounded-full bg-surface-container-lowest/80 backdrop-blur-md border border-white/10 text-tertiary text-label-md font-label-md">Klavye</span>
+</div>
+<div class="cutout-badge-slot">
+<a aria-label="Yazı Ustası oyununu başlat" class="w-14 h-14 rounded-full bg-[#ff4e7d] text-white flex items-center justify-center transition-transform hover:scale-110 active:scale-95 shadow-xl" href="yazi-ustasi.html">
+<span class="material-symbols-outlined text-2xl font-black" data-icon="north_east">north_east</span>
+</a>
+</div>
+</div>
+<div class="pt-5 space-y-2">
+<h4 class="text-headline-md font-headline-md neon-title-pink">Yazı Ustası</h4>
+<p class="text-body-md font-body-md text-on-surface-variant line-clamp-2">Edebiyat terimlerinden paragraflara 6 bölümde Türkçe metinleri hızlı ve hatasız yazmayı öğren. Hızına ve doğruluğuna göre yıldız kazan!</p>
+<div class="flex items-center gap-3 pt-2 text-label-md font-label-md text-outline">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span> 6 Bölüm</span>
+<span>•</span><span>9. Sınıf</span>
+</div>
+</div>
+</article>
+<!-- CARD 2: Yakında -->
+<article class="border-2 border-dashed border-white/10 rounded-3xl p-5 flex flex-col items-center justify-center text-center gap-3 min-h-[260px]">
+<span class="material-symbols-outlined text-5xl text-outline">hourglass_top</span>
+<h4 class="text-headline-md font-headline-md text-white">Yeni oyunlar yolda</h4>
+<p class="text-body-md font-body-md text-on-surface-variant max-w-xs">9. sınıf için yeni oyunlar çok yakında burada olacak.</p>
+</article>
+</div>
+</section>
+</main>
+<!-- FOOTER (Derived directly from Shared Components JSON) -->
+<footer class="bg-surface-container-lowest dark:bg-surface-container-lowest border-t border-surface-variant/20 docked full-width bottom-0 flat no shadows mt-16">
+<div class="flex flex-col md:flex-row justify-between items-center px-6 lg:px-10 py-8 max-w-7xl mx-auto w-full gap-4">
+<!-- Brand & Copyright -->
+<div class="flex flex-col sm:flex-row items-center gap-3 text-center sm:text-left">
+<span class="text-headline-sm font-headline-sm font-bold text-primary dark:text-primary">MD Education Games</span>
+<span class="hidden sm:inline text-surface-variant">|</span>
+<span class="text-body-md font-body-md text-on-surface-variant dark:text-on-surface-variant">© 2025 MD Education Games. Tüm hakları saklıdır.</span>
+</div>
+<!-- Footer Navigation Links -->
+<div class="flex flex-wrap items-center justify-center gap-6">
+<a class="text-on-surface-variant dark:text-on-surface-variant hover:text-secondary dark:hover:text-secondary transition-colors duration-200 text-label-md font-label-md" href="#">Gizlilik Politikası</a>
+<a class="text-on-surface-variant dark:text-on-surface-variant hover:text-secondary dark:hover:text-secondary transition-colors duration-200 text-label-md font-label-md" href="#">Kullanım Şartları</a>
+<a class="text-on-surface-variant dark:text-on-surface-variant hover:text-secondary dark:hover:text-secondary transition-colors duration-200 text-label-md font-label-md" href="#">Ebeveyn Rehberi</a>
+<a class="text-on-surface-variant dark:text-on-surface-variant hover:text-secondary dark:hover:text-secondary transition-colors duration-200 text-label-md font-label-md" href="#">Destek</a>
+</div>
+</div>
+</footer>
+</body></html>

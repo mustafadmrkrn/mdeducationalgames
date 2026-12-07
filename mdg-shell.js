@@ -59,6 +59,9 @@
     'etk-5': { t: 'Blok Kodlama', back: E, bg: ['#a7f3d0', '#fbcfe8', '#fde68a'], main: '🧩', em: ['🤖', '🔁', '❓', '⭐'],
       d: 'Blokları sürükleyip birleştirerek Rover robotun labirentten çıkmasını sağla. 15 bölümde sıralama, döngü ve koşulları öğren. Ne kadar hızlı çözersen o kadar çok ödül kazanırsın!',
       k: ['Algoritma ve sıralama', 'Döngü (tekrar)', 'Koşul (eğer / değilse)'] },
+    'sinif9-1': { t: 'Yazı Ustası', back: '9-sinif-oyunlari.html', bg: ['#fde68a', '#fbcfe8', '#a5f3fc'], main: '⌨️', em: ['✍️', '📖', 'ş', '🏆'],
+      d: 'Edebiyat terimlerinden paragraflara kadar 6 bölümde metinleri hızlı ve hatasız yazmaya çalış. Hız ve doğruluğuna göre puan ve yıldız kazan!',
+      k: ['Hızlı klavye kullanımı', 'Doğru yazım ve noktalama', 'Dikkat ve odaklanma'] },
     'yilan': { t: 'Yılan Macerası', back: E, bg: ['#99f6e4', '#bbf7d0', '#fde68a'], main: '🐍', em: ['🍎', '🍇', '🐇', '🌿'],
       d: 'Yılan Macerası’nda turkuaz yılanı yönlendirerek bahçedeki meyveleri ve hayvanları yakala. Büyüdükçe dikkatli ol, kendine çarpma!',
       k: ['Yön bulma', 'Refleks', 'Planlama'] }
