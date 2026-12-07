@@ -7,7 +7,7 @@
 <meta name="description" content="Yazı Ustası: 100 bölümlük Türkçe klavye yazma oyunu. Ana sıradan paragraflara adım adım hızını ve doğruluğunu geliştir.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#11131e;--pnl:#191c2b;--pnl2:#222640;--pk:#ff2a70;--mt:#34d399;--am:#fbbf24;--bl:#4be3ff;--vi:#a78bfa;--tx:#e6e8f5;--mu:#9aa0c0;--ln:rgba(255,255,255,.08)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -174,6 +174,31 @@ button{font:inherit;color:inherit;cursor:pointer}
 }
 @media (max-width:600px){.lg2{grid-template-columns:repeat(5,1fr)}.tab{width:50px;height:50px}.tab svg{width:22px;height:22px}#top{left:54px;right:54px}#card{padding:20px 18px}#txt{font-size:25px}#app{gap:10px;padding-left:10px;padding-right:10px}.card{padding:20px 16px}#lessonCard,#guideCard{padding:20px 16px 16px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---- v3: açık yazı alanı + üstüne binen eller ---- */
+#hud{width:min(1060px,100%);gap:10px}
+.tile{padding:8px 14px 10px;border-radius:16px}
+.tile b{font-size:clamp(24px,2.6vw,30px)}
+#prog{width:min(1060px,100%)}
+#card{width:min(1060px,100%);background:none;border:0;border-radius:0;box-shadow:none;padding:0;min-height:0;max-height:none;overflow:visible;display:flex;gap:28px;align-items:flex-start;cursor:text}
+#card.focus{border:0;box-shadow:none}
+#startTag{position:static;float:none;margin:-10px 0 0;flex:none;width:98px;min-height:118px;padding:0 10px 16px;display:flex;align-items:flex-end;justify-content:center;text-align:center;font-size:14px;line-height:1.25;letter-spacing:.08em;border-radius:0 0 18px 18px;background:linear-gradient(180deg,#ff2a70,#ff6a3d);box-shadow:0 12px 30px rgba(255,42,112,.4);animation:none}
+#card:not(.idle) #startTag{display:flex;visibility:hidden}
+#txt{flex:1;min-width:0;font-family:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;font-weight:700;font-size:clamp(22px,2.9vw,36px);line-height:1.7;letter-spacing:0;max-height:calc(5.1em + 16px);overflow:auto;scrollbar-width:none;padding:6px 0 10px;border-bottom:2px solid var(--ln);transition:border-color .2s}
+#txt::-webkit-scrollbar{display:none}
+#card.focus #txt{border-color:rgba(255,42,112,.7)}
+#hintrow{margin-top:4px;display:flex;align-items:center;justify-content:space-between;gap:12px;width:min(1060px,100%);flex:none;padding-left:126px}
+#hintrow #hintline{text-align:left;flex:1;min-width:0}
+#kbwrap{position:relative;flex:none}
+#kbwrap .kbx{--ks:clamp(24px,min(4.1vw,6vh),56px)}
+#hands{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible;margin:0;-webkit-mask-image:linear-gradient(180deg,#000 70%,transparent 100%);mask-image:linear-gradient(180deg,#000 70%,transparent 100%)}
+#hands .hn-o{stroke:rgba(255,255,255,.22);stroke-linecap:round;fill:none}
+#hands .hn-f{--fc:#4be3ff;stroke:#323869;stroke-opacity:.62;stroke-linecap:round;fill:none;transition:stroke .12s}
+#hands .hn-f.sec{stroke:var(--fc);stroke-opacity:.5}
+#hands .hn-f.on{stroke:var(--fc);stroke-opacity:.92;filter:drop-shadow(0 0 12px var(--fc))}
+#hands .pm3{fill:#2a2f5e;fill-opacity:.42;stroke:rgba(255,255,255,.16);stroke-width:1.5}
+@media (max-width:900px),(max-height:700px){#kbwrap{display:none}#hintrow{padding-left:0}#startTag{width:70px;min-height:84px;font-size:11px;padding:0 6px 12px}#card{gap:16px}#txt{max-height:calc(5.1em + 16px)}}
+@media (max-width:900px),(max-height:700px){#card{flex-direction:column;gap:6px}#startTag{width:auto;min-height:0;align-self:flex-start;margin:-10px 0 0 4px;padding:9px 18px;border-radius:0 0 14px 14px;font-size:12px}#card:not(.idle) #startTag{display:none}#txt{font-size:clamp(24px,6.4vw,34px)}#hintrow{flex-direction:column;align-items:stretch;gap:10px}#hintrow .brow{justify-content:center}#hintrow #hintline{text-align:center}}
 </style>
 </head>
 <body>
@@ -190,11 +215,11 @@ button{font:inherit;color:inherit;cursor:pointer}
       <div class="tile" id="tR"><label>SEVİYE</label><b id="vR">1</b><small id="vP">0 puan</small><i class="meter"><u id="mR"></u></i></div>
     </div>
     <div id="prog"><i></i></div>
-    <div id="card" tabindex="-1"><div id="startTag">▶ YAZMAYA BAŞLA</div><div id="txt" aria-label="Yazılacak metin"></div></div>
-    <div id="hintline"></div>
-    <div id="kbwrap"><div class="kbx" id="kb" aria-hidden="true"></div><svg class="hands" id="hands" viewBox="0 0 760 190" aria-hidden="true"></svg></div>
-    <div class="brow"><button class="btn ghost sm" id="again">↺ Baştan başla</button><button class="btn ghost sm" id="guideBtn">📖 Yazma kuralları</button></div>
-  </div>
+    <div id="card" tabindex="-1"><div id="startTag">YAZMAYA BAŞLA</div><div id="txt" aria-label="Yazılacak metin"></div></div>
+        <div id="hintrow"><div id="hintline"></div><div class="brow"><button class="btn ghost sm" id="again">↺ Baştan başla</button><button class="btn ghost sm" id="guideBtn">📖 Yazma kuralları</button></div></div>
+    <div id="kbwrap"><div class="kbx" id="kb" aria-hidden="true"></div><svg id="hands" aria-hidden="true"></svg></div>
+    
+    </div>
   <textarea id="inp" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Yazma alanı"></textarea>
 
   <div class="ov" id="ovGuide" hidden><div class="card" id="guideCard"></div></div>
@@ -335,6 +360,59 @@ function buildHands(svg){
 function setFingers(svg,main,sec){
   svg.querySelectorAll('.fg').forEach(function(e){var id=e.dataset.f;var on=id===main,sc=id===sec;e.classList.toggle('on',on);e.classList.toggle('sec',sc);e.style.fill=on?e.style.getPropertyValue('--fc'):sc?'color-mix(in srgb,'+e.style.getPropertyValue('--fc')+' 55%,#262b52)':''})
 }
+
+/* ---------- üstüne binen eller ---------- */
+var HD=null,HRAF=0;
+function buildOverlay(){
+  var svg=$('#hands'),NS='http://www.w3.org/2000/svg';svg.innerHTML='';
+  function el(n,c){var e=document.createElementNS(NS,n);if(c)e.setAttribute('class',c);svg.appendChild(e);return e}
+  HD={pl:el('rect','pm3'),pr:el('rect','pm3'),f:{},cur:{},tgt:{},home:{},base:{},w:0,act:null,sec:null};
+  [['lp','p'],['lr','r'],['lm','m'],['li','i'],['ri','i'],['rm','m'],['rr','r'],['rp','p'],['lt','t'],['rt','t']].forEach(function(a){
+    var o=el('line','hn-o'),f=el('line','hn-f');f.style.setProperty('--fc',FC[a[1]]);HD.f[a[0]]={o:o,f:f};
+  });
+  layoutHands();
+}
+function keyPos(k){var kb=$('#kb'),wr=$('#kbwrap').getBoundingClientRect();var e=kb.querySelector('.k[data-k="'+k+'"]');if(!e)return null;var r=e.getBoundingClientRect();return{x:r.left+r.width/2-wr.left,y:r.top+r.height/2-wr.top,w:r.width}}
+function layoutHands(){
+  var wrap=$('#kbwrap');if(!HD||!wrap.offsetWidth)return;
+  var f=keyPos('f');if(!f)return;var ks=f.w;
+  wrap.style.paddingBottom=Math.round(ks*2.6)+'px';
+  var r=wrap.getBoundingClientRect(),svg=$('#hands');svg.setAttribute('viewBox','0 0 '+r.width+' '+r.height);
+  var w=ks*.74;HD.w=w;
+  var hands=[['lp','lr','lm','li',['a','s','d','f']],['ri','rm','rr','rp',['j','k','l','ş']]];
+  hands.forEach(function(h,hi){
+    var pts=h[4].map(keyPos),cx=(pts[0].x+pts[3].x)/2,by=pts[0].y+ks*3.5;
+    for(var i=0;i<4;i++){var id=h[i];HD.home[id]={x:pts[i].x,y:pts[i].y+ks*.32};HD.base[id]={x:cx+(pts[i].x-cx)*.8,y:by}}
+    var xs=h.slice(0,4).map(function(id){return HD.base[id].x}),x0=Math.min.apply(0,xs)-w*.62,x1=Math.max.apply(0,xs)+w*.62;
+    var pe=hi?HD.pr:HD.pl;pe.setAttribute('x',x0);pe.setAttribute('y',by-ks*1.1);pe.setAttribute('width',x1-x0);pe.setAttribute('height',ks*4);pe.setAttribute('rx',ks*.9);
+  });
+  var sp=keyPos(' ');
+  if(sp){
+    HD.home.lt={x:sp.x-ks*1.25,y:sp.y};HD.home.rt={x:sp.x+ks*1.25,y:sp.y};
+    HD.base.lt={x:HD.base.li.x+ks*.2,y:HD.base.li.y-ks*.2};HD.base.rt={x:HD.base.ri.x-ks*.2,y:HD.base.ri.y-ks*.2};
+  }
+  for(var id in HD.f){if(!HD.home[id])continue;if(!HD.cur[id])HD.cur[id]={x:HD.home[id].x,y:HD.home[id].y};if(!HD.tgt[id]||!HD.act||HD.act!==id)HD.tgt[id]=HD.home[id]}
+  if(HD.act&&HD.actKey){var p=keyPos(HD.actKey);if(p)HD.tgt[HD.act]={x:p.x,y:p.y+ks*.32}}
+  if(HD.sec&&HD.secKey){var q=keyPos(HD.secKey);if(q)HD.tgt[HD.sec]={x:q.x,y:q.y+ks*.32}}
+  drawHands(true);
+}
+function drawHands(go){
+  if(!HD)return;var busy=false;
+  for(var id in HD.f){
+    var c=HD.cur[id],t=HD.tgt[id],b=HD.base[id];if(!c||!t||!b)continue;
+    c.x+=(t.x-c.x)*.35;c.y+=(t.y-c.y)*.35;if(Math.abs(t.x-c.x)>.4||Math.abs(t.y-c.y)>.4)busy=true;else{c.x=t.x;c.y=t.y}
+    var th=id.charAt(1)==='t',lw=HD.w*(th?1.1:1),F=HD.f[id];
+    [F.o,F.f].forEach(function(l,n){l.setAttribute('x1',b.x);l.setAttribute('y1',b.y);l.setAttribute('x2',c.x);l.setAttribute('y2',c.y);l.setAttribute('stroke-width',n?lw:lw+3)});
+  }
+  if(busy&&!HRAF)HRAF=requestAnimationFrame(function(){HRAF=0;drawHands()})
+}
+function setHands(main,sec,mk,sk){
+  if(!HD)return;HD.act=main;HD.sec=sec;HD.actKey=mk;HD.secKey=sk;
+  for(var id in HD.f){var F=HD.f[id].f;F.classList.toggle('on',id===main);F.classList.toggle('sec',id===sec&&id!==main);HD.tgt[id]=HD.home[id]||HD.tgt[id]}
+  if(main&&HD.f[main]){var e=HD.f[main].o,g=HD.f[main].f;e.parentNode.appendChild(e);g.parentNode.appendChild(g)}
+  layoutHands();
+}
+window.addEventListener('resize',function(){layoutHands()});
 var SHIFTED={'"':'2','!':'1'};
 function keyFor(ch){
   if(!ch)return{k:null,sh:null};
@@ -349,11 +427,11 @@ function keyFor(ch){
 function hlKey(){
   var kb=$('#kb');kb.querySelectorAll('.k.next').forEach(function(e){e.classList.remove('next')});
   var ch=S.text[S.val.length];
-  if(!ch){$('#hintline').textContent='';setFingers($('#hands'));return}
+  if(!ch){$('#hintline').textContent='';setHands();return}
   var m=keyFor(ch),mainF=null,secF=null;
   if(m.k!==null){var el=kb.querySelector('.k[data-k="'+m.k+'"]');if(el)el.classList.add('next');mainF=FM[m.k]}
   if(m.sh){var s=kb.querySelector('.k[data-k="'+m.sh+'"]');if(s)s.classList.add('next');secF=FM[m.sh]}
-  setFingers($('#hands'),mainF,secF);
+  setHands(mainF,secF,m.k===' '?null:m.k,m.sh);
   var nm=ch===' '?'boşluk':ch;
   $('#hintline').innerHTML=m.k===null?'Sıradaki: <b>'+nm+'</b> noktalama işareti':'Sıradaki: <b>'+nm+'</b> · '+FN[mainF]+(m.sh?' + '+FN[secF]+' (Shift)':'');
 }
@@ -565,7 +643,7 @@ $('#menuBtn').onclick=showMenu;
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('#ovMenu').hidden){$('#ovMenu').hidden=true;focusInp()}if(e.key==='Enter'&&!$('#ovIntro').hidden){$('#lGo').click()}if(e.key==='Enter'&&!$('#ovWin').hidden){$('#wNext').click()}});
 document.addEventListener('pointerdown',function(e){if(!ovOpen()&&!e.target.closest('button,a,#menuBtn')&&document.activeElement!==inp)focusInp()});
 
-function start(){buildKb($('#kb'));buildHands($('#hands'));var i=0;while(i<LV.length-1&&save.l[i])i++;loadLevel(i)}
+function start(){buildKb($('#kb'));buildOverlay();var i=0;while(i<LV.length-1&&save.l[i])i++;loadLevel(i)}
 window.__yz={gen:genText,S:S,LV:LV,save:function(){return save}};
 window.addEventListener('load',function(){if(window.MDG&&!window.MDG.started){document.addEventListener('mdg:continue',start,{once:true})}else start()});
 })();
