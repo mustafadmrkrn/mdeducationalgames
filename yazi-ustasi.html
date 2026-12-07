@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Yazı Ustası | MD Education Games</title>
-<meta name="description" content="Yazı Ustası: 9. sınıf Türkçe klavye yazma oyunu. Kelime, cümle ve paragraflarla hızını ve doğruluğunu geliştir.">
+<meta name="description" content="Yazı Ustası: 100 bölümlük Türkçe klavye yazma oyunu. Ana sıradan paragraflara adım adım hızını ve doğruluğunu geliştir.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -23,7 +23,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #top{position:absolute;top:8px;left:66px;right:66px;z-index:15;display:flex;flex-direction:column;align-items:center;gap:6px}
 #lname{font-weight:900;font-size:clamp(15px,2.4vw,20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 #lname small{color:var(--mu);font-weight:800;margin-right:6px}
-#dots{display:flex;gap:6px}
+#dots{display:flex;justify-content:center}
 #dots button{width:15px;height:15px;border-radius:50%;border:2px solid #3a4070;background:#232848;padding:0}
 #dots button.done{background:var(--mt);border-color:var(--mt)}
 #dots button.s3{background:var(--am);border-color:var(--am);box-shadow:0 0 8px var(--am)}
@@ -43,6 +43,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .w{display:inline-block;white-space:nowrap}
 .c{color:#6c7399;border-radius:4px;position:relative;white-space:pre}
 .c.ok{color:var(--mt)}
+.c.fx{color:var(--am)}
 .c.bad{color:#fff;background:rgba(255,42,112,.55)}
 .c.sp.bad{background:rgba(255,42,112,.6)}
 .c.cur::before{content:"";position:absolute;left:-1px;top:12%;bottom:12%;width:3px;border-radius:2px;background:var(--pk);box-shadow:0 0 10px var(--pk);animation:bl 1s steps(2) infinite}
@@ -90,10 +91,22 @@ button{font:inherit;color:inherit;cursor:pointer}
 .mgrid button small{font-size:11px;color:var(--mu);font-weight:700}
 .mgrid button em{font-style:normal;color:var(--am);font-size:12px;min-height:14px}
 .mgrid button.cur{border-color:#fff}.mgrid button.done{border-color:var(--mt)}.mgrid button.lock{opacity:.35;cursor:not-allowed}
+#stg{display:flex;flex-direction:column;align-items:center;gap:4px;width:min(300px,100%)}
+#stg span{font-size:12px;font-weight:800;color:var(--mu);white-space:nowrap}
+#stg .bar{width:100%;height:6px;border-radius:99px;background:#232848;overflow:hidden}#stg .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--pk),var(--mt));border-radius:99px}
+#menuCard{max-width:680px;max-height:90vh;max-height:90dvh;overflow:auto}
+.sgh{display:flex;justify-content:space-between;align-items:center;text-align:left;font-weight:900;font-size:14px;margin:14px 0 6px}.sgh small{color:var(--mu);font-weight:800}
+.lg2{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.lg2 button{border-radius:12px;border:2px solid #3a4070;background:var(--pnl2);font-weight:900;font-size:14px;padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:0;line-height:1.15}
+.lg2 button em{font-style:normal;color:var(--am);font-size:9px;min-height:11px;letter-spacing:-1px}
+.lg2 button.cur{border-color:#fff}.lg2 button.done{border-color:var(--mt)}.lg2 button.lock{opacity:.35;cursor:not-allowed}
+.mst{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.mst div{background:var(--pnl2);border-radius:12px;padding:8px 4px;font-weight:900;font-size:16px}.mst small{display:block;color:var(--mu);font-size:11px;font-weight:700}
+.spark{width:100%;height:60px;background:var(--pnl2);border-radius:12px;margin-top:6px}
+.legend{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;font-size:12px;font-weight:800;color:var(--mu);margin:4px 0}.legend b{padding:0 5px;border-radius:4px}
 .rule{background:var(--pnl2);border-radius:14px;padding:10px 12px;text-align:left;font-size:13px;font-weight:700;line-height:1.5;color:var(--mu);margin-top:8px}
 .rule b{color:var(--tx)}
 @media (max-width:900px),(max-height:700px){#kb{display:none}#card{max-height:44vh;max-height:44dvh}}
-@media (max-width:600px){#sc{display:none}#dots button{width:12px;height:12px}#dots{gap:4px}.tab{width:50px;height:50px}.tab svg{width:22px;height:22px}#top{left:54px;right:54px}#card{padding:16px}.chip{font-size:13px;padding:5px 10px}}
+@media (max-width:600px){#sc{display:none}.lg2{grid-template-columns:repeat(5,1fr)}#dots button{width:12px;height:12px}#dots{gap:4px}.tab{width:50px;height:50px}.tab svg{width:22px;height:22px}#top{left:54px;right:54px}#card{padding:16px}.chip{font-size:13px;padding:5px 10px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -108,6 +121,7 @@ button{font:inherit;color:inherit;cursor:pointer}
       <span class="chip" id="tm">⏱ 0:00</span>
       <span class="chip" id="wp">⚡ 0 KDK</span>
       <span class="chip" id="ac">🎯 %100</span>
+      <span class="chip" id="rk">🏅 Seviye 1</span>
       <span class="chip" id="sc">⭐ 0</span>
     </div>
     <div id="prog"><i></i></div>
@@ -130,27 +144,96 @@ button{font:inherit;color:inherit;cursor:pointer}
 'use strict';
 var $=function(s){return document.querySelector(s)};
 var store={get:function(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-var KEY='mdg_yazi_ustasi_v1';
+var KEY='mdg_yazi_ustasi_v2';
 
 /* KDK = dakikada kelime (5 karakter = 1 kelime) */
-var LV=[
-{n:'Edebiyat Terimleri',tw:15,g:'Edebiyat ve dil bilgisi terimlerini doğru yaz.',nw:'Türkçe karakterlere dikkat: ş, ı, ğ, ü, ö, ç. Parmaklarını klavyenin orta sırasına yerleştir.',
- t:['şiir kafiye redif nesir imge ahenk betimleme anlatıcı olay kahraman','özne yüklem nesne zarf sıfat edat bağlaç ünlem cümle sözcük anlam']},
-{n:'Atasözleri',tw:20,g:'Atasözlerini noktalarına kadar eksiksiz yaz.',nw:'Cümle başındaki büyük harfler için Shift tuşunu kullan; nokta ile cümleyi bitir.',
- t:['Damlaya damlaya göl olur. Sakla samanı gelir zamanı. Ak akçe kara gün içindir.','Bir elin nesi var, iki elin sesi var. Görünen köy kılavuz istemez. Ağaç yaşken eğilir.']},
-{n:'Kısa Paragraf',tw:22,g:'Kısa bir paragrafı akıcı bir ritimle yaz.',nw:'Gözün metinde olsun, klavyeye bakma. Ritmini bozmadan, tutarlı hızla ilerle.',
- t:['Teknoloji hayatımızı her gün biraz daha kolaylaştırıyor. Ancak bilinçli kullanılmadığında zamanımızı çalabilir. Dengeyi kurmak, bizim elimizde.','Kütüphaneler yalnızca kitap saklanan yerler değildir. Orada sessizlik, merak ve yeni fikirler birlikte yaşar. Bir kitap açmak, yeni bir kapı açmaktır.']},
-{n:'Noktalama',tw:22,g:'Virgül, iki nokta, tırnak, soru ve ünlem işaretlerini doğru kullan.',nw:'Noktalama işaretleri anlamı değiştirir. Tırnak için Shift+2, ünlem için Shift+1 tuşlarını kullan.',
- t:['Öğretmen sordu: "Bu şiirin ana duygusu nedir?" Ela, düşündü ve cevapladı: "Özlem!" Sınıf, bir an sessiz kaldı; sonra herkes alkışladı.','Dün; kitap, defter ve kalem aldım. Eve gelince şunu fark ettim: en çok sevdiğim şey, yeni bir defterin ilk sayfasıydı. Sen de öyle misin?']},
-{n:'Edebiyat Paragrafı',tw:25,g:'Uzun bir paragrafı baştan sona hatasız yaz.',nw:'Uzun metinlerde dikkat dağılabilir. Hata yaparsan Backspace ile düzelt ve devam et.',
- t:['Edebiyat, insanın duygularını ve düşüncelerini söz yoluyla güzelleştirerek anlatma sanatıdır. Bir şair, birkaç dizede koca bir dünyayı anlatabilir. Bir roman yazarı ise okuyucuyu başka hayatların içine götürür. Okudukça kelime hazinemiz genişler, hayal gücümüz gelişir ve başkalarının yerine kendimizi koymayı öğreniriz. Bu yüzden iyi bir okuyucu, aynı zamanda iyi bir dinleyicidir.','Şiirde ahenk, dizelerin ses ve ritim bakımından uyumlu olmasıdır. Kafiye ve redif, bu uyumu sağlayan en önemli araçlardandır. Ölçü, durak ve ses tekrarları da şiire müzikal bir hava katar. Bir şiiri yüksek sesle okuduğumuzda, bu uyumu kulağımızla da duyarız. İşte bu yüzden şiir, hem okunur hem de dinlenir.']},
-{n:'Usta Meydan Okuması',tw:28,g:'Sayılar ve noktalamalarla dolu son metni hızlı ve doğru yaz.',nw:'Rakamlar ve işaretler hızını düşürebilir. Doğruluğu önce, hızı sonra düşün.',
- t:['9. sınıfta haftada 4 saat Türk Dili ve Edebiyatı dersi vardır. Bu derste hikaye, şiir ve tiyatro türlerini tanırız; 2 yazılı ve 1 sunum yaparız. Hedefimiz, metni anlamak ve yorumlamaktır. Başarı, düzenli çalışmadan geçer: her gün 20 dakika okumak, yıl sonunda 70 saatten fazla okuma demektir!','Yazı yazmak bir beceridir; tıpkı bisiklete binmek gibi. İlk denemelerde 10 kelime yazarsın, 30 günün sonunda 25 kelime. Önemli olan, "hızlı" değil "doğru" yazmaktır. Çünkü doğru yazan kişi, hızlanmak için zaman kaybetmez; hatasız ilerler. Gözün metinde, parmakların tuşlarda olsun!']}
-];
-var GAIN=['Türkçe karakterleri ve terimleri doğru yazma','Büyük harf ve nokta kullanımı','Akıcı yazma ritmi','Noktalama işaretlerini doğru kullanma','Uzun metinlerde dikkati sürdürme','Hızlı ve hatasız yazma'];
+var STG=['Ana Sıra','Üst Sıra','Alt Sıra','Kelimeler','Cümleler','Noktalama ve Sayılar','Paragraflar','Usta Seviyesi'];
+var GAIN=['Parmakları ana sıraya (a s d f g h j k l ş) yerleştirme','Üst sıra harflerini klavyeye bakmadan bulma','Alt sıra harflerini ve virgül/noktayı bulma','Kelimeleri akıcı ve hatasız yazma','Cümle başında büyük harf ve nokta kullanma','Noktalama işaretlerini ve rakamları doğru yazma','Uzun metinlerde dikkati ve ritmi koruma','Hızlı, hatasız ve uzun süre yazabilme'];
+var WORDS=('ad ada adak adım ağ ağaç ağız aile akşam ak aka al ala alan ana anne araba arka arkadaş aslan ateş at ay ayak ayna ayrı aşk baba bahçe bak balık baş başka bebek bel ben benim beyaz bil bilgi bilim bin bir biri bisiklet bu bugün bul bulut buz büyük can cam cevap çanta çay çiçek çocuk çok çorba dağ dal dalga dalış dans defter deniz dere ders dil dik dolap doğru dost dün dünya düş düz el elma emek en ev evet fabrika fal fark fil film fiyat fiş fotoğraf gece gel gelişim gemi genç gerçek gez gök göl göz gül gün güneş güzel hak hakkında hal halk halka hangi hava hayat hayal hız hoş ışık ip iş iyi kaç kağıt kal kalem kalk kalp kapı kar kardeş kasa kaş kedi kelime kent kış kitap kız koş koyun köpek köprü köy kuş kutu kuzu laf lak lal lamba limon mavi masa mevsim mektup meyve mutlu müzik nehir not oda okul oku olay on orman oyun ödev ölçü önce öğrenci öğretmen örnek pamuk para park pazar pembe peynir pil plan renk resim saat sabah saf sağ sak sakal sakin salak salon sal sarı sayı ses sevgi sınıf sınav sıcak sokak soru su süt şah şal şarkı şehir şekil şiir şimdi şirket tahta takvim tarih tatil tavşan taş ters tür uçak ulaşım umut un uzak uzun üç ürün üzüm var vakit vazo ver yaz yağmur yalnız yarın yaş yaşam yedi yeni yeşil yıl yıldız yol yüz yüzük zaman zeki zil zor arkadaşlık başarı çalışma düşünce eğitim gelecek güzellik hikaye kütüphane merak öğrenme sorumluluk teknoloji yardımlaşma yazılım klavye hızlı dikkat sabırlı çalışkan kahraman anlatıcı betimleme ahenk kafiye redif nesir imge özne yüklem nesne sıfat edat bağlaç ünlem cümle sözcük anlam').split(' ');
+var SENT=['Bugün hava çok güzel.','Kedi sessizce pencereye çıktı.','Okula yürüyerek gidiyorum.','Annem bana bir kitap aldı.','Sabah erkenden kalkmak güzeldir.','Dünya, hepimizin ortak evidir.','Sabırlı olan, hedefine mutlaka ulaşır.','Başarı küçük adımların birikmesiyle gelir.','Arkadaşlarımla parkta oyun oynadık.','Her gün biraz kitap okurum.','Yağmur yağınca bahçe kokusu yayıldı.','Öğretmenimiz bize yeni bir ödev verdi.','Takım çalışması, zor işleri kolaylaştırır.','Deniz kenarında yürümek çok huzur verir.','Merak eden insan, her gün yeni bir şey öğrenir.','Doğru yazmak, hızlı yazmaktan her zaman daha önemlidir.','Gökyüzünde yıldızlar bir bir parlamaya başladı.','Kütüphanede sessizce ders çalışmak çok verimlidir.','Yeni bir dil öğrenmek, yeni bir dünya keşfetmektir.','Müzik dinlerken ders çalışmak dikkatimizi dağıtabilir.','Bilgisayarda hızlı yazmak için düzenli pratik gerekir.','Bir şeyi iyi yapmanın yolu, onu her gün tekrar etmektir.'];
+var PUNCT=['Ali sordu: "Saat kaç?" Ayşe baktı ve dedi ki: "Üç buçuk!"','Alışveriş listem: ekmek, süt, peynir, elma ve 3 adet yumurta.','Toplantı 15 Mayıs günü, saat 14.30 da başlayacak; lütfen vaktinde gelin!','Sınıfta 28 öğrenci var; 15 kız, 13 erkek öğrenci.','Kitap 240 sayfa; her gün 20 sayfa okursam, 12 günde bitirebilirim.','Soru 1: 12 ile 8 toplanırsa kaç eder? Cevap: 20.','Bugün neler yaptın? Okula gittim, ödev yaptım, kitap okudum; akşam ise arkadaşlarımla buluştum!','Yarışma 3 turdan oluşuyor: ilk tur 10, ikinci tur 20, üçüncü tur 30 sorudur.','Öğretmen sordu: "Bu şiirin ana duygusu nedir?" Ela, düşündü ve cevapladı: "Özlem!" Sınıf, bir an sessiz kaldı; sonra herkes alkışladı.','Dün; kitap, defter ve kalem aldım. Eve gelince şunu fark ettim: en çok sevdiğim şey, yeni bir defterin ilk sayfasıydı. Sen de öyle misin?'];
+var PARA=['Teknoloji hayatımızı her gün biraz daha kolaylaştırıyor. Ancak bilinçli kullanılmadığında zamanımızı çalabilir. Dengeyi kurmak, bizim elimizde.','Kütüphaneler yalnızca kitap saklanan yerler değildir. Orada sessizlik, merak ve yeni fikirler birlikte yaşar. Bir kitap açmak, yeni bir kapı açmaktır.','Edebiyat, insanın duygularını ve düşüncelerini söz yoluyla güzelleştirerek anlatma sanatıdır. Bir şair, birkaç dizede koca bir dünyayı anlatabilir. Bir roman yazarı ise okuyucuyu başka hayatların içine götürür. Okudukça kelime hazinemiz genişler, hayal gücümüz gelişir ve başkalarının yerine kendimizi koymayı öğreniriz. Bu yüzden iyi bir okuyucu, aynı zamanda iyi bir dinleyicidir.','Şiirde ahenk, dizelerin ses ve ritim bakımından uyumlu olmasıdır. Kafiye ve redif, bu uyumu sağlayan en önemli araçlardandır. Ölçü, durak ve ses tekrarları da şiire müzikal bir hava katar. Bir şiiri yüksek sesle okuduğumuzda, bu uyumu kulağımızla da duyarız. İşte bu yüzden şiir, hem okunur hem de dinlenir.','9. sınıfta haftada 4 saat Türk Dili ve Edebiyatı dersi vardır. Bu derste hikaye, şiir ve tiyatro türlerini tanırız; 2 yazılı ve 1 sunum yaparız. Hedefimiz, metni anlamak ve yorumlamaktır. Başarı, düzenli çalışmadan geçer: her gün 20 dakika okumak, yıl sonunda 70 saatten fazla okuma demektir!','Yazı yazmak bir beceridir; tıpkı bisiklete binmek gibi. İlk denemelerde 10 kelime yazarsın, 30 günün sonunda 25 kelime. Önemli olan, "hızlı" değil "doğru" yazmaktır. Çünkü doğru yazan kişi, hızlanmak için zaman kaybetmez; hatasız ilerler. Gözün metinde, parmakların tuşlarda olsun!','Bilim, merakla başlar. Bir çocuk gökyüzüne bakıp yıldızların neden parladığını sorduğunda aslında ilk bilimsel adımını atmıştır. Soru sormak, cevap aramak ve bulduğumuz bilgiyi sınamak, bilimin temel yoludur. Hata yapmaktan korkmayan herkes, bu yolda ilerleyebilir.','Her insan farklı hızda öğrenir. Kimi görerek, kimi dinleyerek, kimi de yaparak öğrenir. Önemli olan, kendi yönteminizi bulmak ve pes etmemektir. Bugün zor gelen bir konu, düzenli çalışmayla birkaç hafta sonra kolay görünebilir.'];
+var HOMEP=['fj','dk','sl','aş','gh','i'],TOPP=['ru','eı','ty','op','ğü','qw'],BOTP=['vn','cm','bzx','öç'];
+var LV=(function(){
+  var out=[],allowed='',n=0;
+  function add(o){o.i=out.length;o.tw=Math.round(8+30*o.i/99);out.push(o)}
+  function up(x){return x.toLocaleUpperCase('tr').split('').join(' ve ').replace(/ ve  ve /g,' ')}
+  // Aşama 1
+  HOMEP.forEach(function(pp,k){allowed+=pp;add({st:0,kind:'drill',set:allowed,recent:pp,chars:45+k*5,n:'Ana Sıra · '+up(pp)})});
+  add({st:0,kind:'drill',set:allowed,recent:allowed,chars:70,n:'Ana Sıra · Tekrar'});
+  add({st:0,kind:'drill',set:allowed,recent:allowed,chars:100,n:'Ana Sıra · Uzun Tekrar'});
+  for(n=0;n<6;n++)add({st:0,kind:'words',set:allowed,recent:allowed,chars:50+n*10,n:'Ana Sıra · Kelimeler '+(n+1)});
+  // Aşama 2
+  TOPP.forEach(function(pp,k){allowed+=pp;add({st:1,kind:'drill',set:allowed,recent:pp,chars:55+k*5,n:'Üst Sıra · '+up(pp)})});
+  var topAll=TOPP.join('');
+  add({st:1,kind:'drill',set:allowed,recent:topAll,chars:80,n:'Üst Sıra · Tekrar'});
+  add({st:1,kind:'drill',set:allowed,recent:topAll,chars:110,n:'Üst Sıra · Uzun Tekrar'});
+  for(n=0;n<6;n++)add({st:1,kind:'words',set:allowed,recent:topAll,chars:70+n*10,n:'Üst Sıra · Kelimeler '+(n+1)});
+  // Aşama 3
+  BOTP.forEach(function(pp,k){allowed+=pp;add({st:2,kind:'drill',set:allowed,recent:pp,chars:60+k*5,n:'Alt Sıra · '+up(pp)})});
+  add({st:2,kind:'wpunct',set:allowed,recent:allowed,chars:90,n:'Alt Sıra · Virgül ve Nokta'});
+  var botAll=BOTP.join('');
+  add({st:2,kind:'drill',set:allowed,recent:botAll,chars:90,n:'Alt Sıra · Tekrar'});
+  add({st:2,kind:'drill',set:allowed,recent:allowed,chars:120,n:'Tüm Harfler · Karışık'});
+  for(n=0;n<7;n++)add({st:2,kind:'words',set:allowed,recent:botAll,chars:80+n*10,n:'Alt Sıra · Kelimeler '+(n+1)});
+  // Aşama 4-8
+  for(n=0;n<18;n++)add({st:3,kind:'words',set:allowed,recent:allowed,chars:100+n*9,minLen:3+Math.floor(n/4),n:'Kelimeler '+(n+1)});
+  for(n=0;n<15;n++)add({st:4,kind:'sent',chars:80+n*16,n:'Cümleler '+(n+1)});
+  for(n=0;n<10;n++)add({st:5,kind:'punct',chars:100+n*22,n:'Noktalama '+(n+1)});
+  for(n=0;n<10;n++)add({st:6,kind:'para',chars:200+n*28,n:'Paragraf '+(n+1)});
+  var un=['Usta I','Usta II','Usta III','Usta IV','Büyük Final'];
+  for(n=0;n<5;n++)add({st:7,kind:'mix',chars:450+n*50,n:un[n]});
+  return out;
+})();
+var GOAL={drill:'Harfleri ritmini bozmadan, klavyeye bakmadan yaz.',words:'Kelimeleri akıcı ve hatasız yaz.',wpunct:'Kelimelerin arasına virgül ve nokta geliyor: sağ yan parmakların alt sıradaki , ve . tuşlarına uzansın.',sent:'Cümleleri büyük harf ve noktayla doğru yaz.',punct:'Noktalama işaretlerini ve rakamları doğru yaz.',para:'Paragrafı baştan sona hatasız yazmaya çalış.',mix:'Usta seviyesi: karışık metinleri hızlı ve hatasız yaz.'};
+function tipFor(L){
+  if(L.i===0)return 'Sol işaret parmağını F, sağ işaret parmağını J tuşuna koy; tuşlardaki çıkıntıyı hisset. Diğer parmakların yanlarında dursun, başparmaklar boşlukta.';
+  if(L.i===1)return 'D tuşu sol orta, K tuşu sağ orta parmağın. Her parmak kendi tuşuna basar, ana sıraya geri döner.';
+  if(L.i===2)return 'S sol yüzük, L sağ yüzük parmağının görevi.';
+  if(L.i===3)return 'A sol serçe, Ş sağ serçe parmağının. Serçeler zayıftır: yavaş ve temiz bas.';
+  if(L.i===4)return 'G ve H tuşlarına işaret parmaklarını yana kaydırarak ulaş, sonra ana sıraya dön.';
+  if(L.i===5)return 'İ tuşu sağ orta sıraya aittir. Sağ yüzük ve serçe arasında dikkat.';
+  if(L.kind==='drill')return 'Yeni harflerin yerini parmaklarınla öğren. Hız önemli değil, doğruluk önemli!';
+  if(L.kind==='words')return 'Kelimeleri harf harf değil, tek parça olarak düşünmeye çalış.';
+  if(L.kind==='wpunct')return 'Virgül ve nokta, sağ orta ve sağ yüzük parmağının alt sıra tuşlarındadır.';
+  if(L.kind==='sent')return 'Cümle başındaki büyük harf için karşı elin Shift tuşunu kullan.';
+  if(L.kind==='punct')return 'Tırnak için Shift+2, ünlem için Shift+1, iki nokta için Shift+. tuşlarını kullan.';
+  if(L.kind==='para')return 'Uzun metinde ritmini koru. Hata yaparsan Backspace ile düzelt ve devam et.';
+  return 'Doğruluğu önce, hızı sonra düşün. Gözün metinde, parmakların tuşlarda!';
+}
+/* metin üretimi */
+function rnd(n){return Math.floor(Math.random()*n)}
+function pickW(arr){return arr[rnd(arr.length)]}
+function trimTo(txt){return txt.replace(/\s+$/,'')}
+function genText(i){
+  var L=LV[i],k=L.kind,parts=[],len=0,pool;
+  if(k==='drill'){
+    var al=(L.set||'').split(''),rc=(L.recent||'').split(''),bag=al.concat(rc,rc,rc);
+    while(len<L.chars){var g='',m=2+rnd(4);for(var j=0;j<m;j++)g+=pickW(bag);parts.push(g);len+=g.length+1}
+    return trimTo(parts.join(' '));
+  }
+  if(k==='words'||k==='wpunct'){
+    var allow=L.set.split('');
+    var ok=WORDS.filter(function(w){return w.length>=(L.minLen||1)&&w.split('').every(function(c){return allow.indexOf(c)>=0})});
+    var rec=ok.filter(function(w){return w.split('').some(function(c){return L.recent.indexOf(c)>=0})});
+    if(ok.length<5)return genText(Math.max(0,i-1));
+    var last='';
+    while(len<L.chars){var w=(rec.length&&Math.random()<.65)?pickW(rec):pickW(ok);if(w===last&&ok.length>1)continue;last=w;parts.push(w);len+=w.length+1}
+    var t=parts.join(' ');
+    if(k==='wpunct'){t=parts.map(function(w,j){return j===parts.length-1?w+'.':(j%3===2?w+(Math.random()<.5?',':'.'):w)}).join(' ')}
+    return trimTo(t);
+  }
+  if(k==='sent'){pool=SENT.slice().sort(function(a,b){return a.length-b.length});var lo=Math.min(pool.length-6,Math.floor(i-60)),use=pool.slice(Math.max(0,lo),Math.max(0,lo)+8);
+    while(len<L.chars){var s=pickW(use);if(parts[parts.length-1]===s)continue;parts.push(s);len+=s.length+1}return trimTo(parts.join(' '))}
+  if(k==='punct'){while(len<L.chars){var s=pickW(PUNCT);if(parts[parts.length-1]===s)continue;parts.push(s);len+=s.length+1}return trimTo(parts.join(' '))}
+  pool=k==='mix'?PARA.concat(PUNCT):PARA;
+  while(len<L.chars){var q=pickW(pool);if(parts[parts.length-1]===q)continue;parts.push(q);len+=q.length+1}
+  return trimTo(parts.join(' '));
+}
 
-var save=store.get(KEY,null)||{l:[]};for(var i=0;i<LV.length;i++)if(!save.l[i])save.l[i]=null;
-var S={lv:0,text:'',val:'',keys:0,err:0,elapsed:0,timing:false,done:false,last:0,spans:[]};
+var save=store.get(KEY,null)||{l:[],h:[]};save.h=save.h||[];for(var i=0;i<LV.length;i++)if(!save.l[i])save.l[i]=null;
+function rank(){return 1+Math.floor(totalScore()/500)}
+var S={fx:{},lv:0,text:'',val:'',keys:0,err:0,elapsed:0,timing:false,done:false,last:0,spans:[]};
 function unlocked(i){return i===0||!!save.l[i-1]}
 function totalScore(){return save.l.reduce(function(a,r){return a+(r?r.p:0)},0)}
 function fmt(ms){var s=Math.floor(ms/1000);return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2)}
@@ -185,15 +268,12 @@ function hlKey(){
 
 /* metin */
 function buildText(){
-  var L=LV[S.lv],arr=L.t,pick=arr[Math.floor(Math.random()*arr.length)];
-  if(S._last===pick&&arr.length>1)pick=arr.filter(function(x){return x!==pick})[0];
-  S._last=pick;S.text=pick;S.val='';S.keys=0;S.err=0;S.elapsed=0;S.timing=false;S.done=false;
-  var t=$('#txt');t.innerHTML='';S.spans=[];var idx=0;
-  pick.split(' ').forEach(function(w,wi,all){
+  S.text=genText(S.lv);S.val='';S.keys=0;S.err=0;S.elapsed=0;S.timing=false;S.done=false;S.fx={};
+  var t=$('#txt');t.innerHTML='';S.spans=[];
+  S.text.split(' ').forEach(function(w,wi,all){
     var ws=document.createElement('span');ws.className='w';
     for(var i=0;i<w.length;i++){var c=document.createElement('span');c.className='c';c.textContent=w[i];ws.appendChild(c);S.spans.push(c)}
-    var last=wi===all.length-1;
-    if(!last){var sp=document.createElement('span');sp.className='c sp';sp.textContent=' ';ws.appendChild(sp);S.spans.push(sp)}
+    if(wi!==all.length-1){var sp=document.createElement('span');sp.className='c sp';sp.textContent=' ';ws.appendChild(sp);S.spans.push(sp)}
     t.appendChild(ws);
   });
   $('#inp').value='';render();updStats();$('#card').scrollTop=0;
@@ -201,10 +281,10 @@ function buildText(){
 function render(){
   var v=S.val,sp=S.spans;
   for(var i=0;i<sp.length;i++){
-    var c=sp[i],cl='c'+(S.text[i]===' '?' sp':'');
-    if(i<v.length)cl+=v[i]===S.text[i]?' ok':' bad';
+    var cl='c'+(S.text[i]===' '?' sp':'');
+    if(i<v.length)cl+=v[i]===S.text[i]?(S.fx[i]?' ok fx':' ok'):' bad';
     if(i===v.length&&!S.done)cl+=' cur';
-    if(c.className!==cl)c.className=cl;
+    if(sp[i].className!==cl)sp[i].className=cl;
   }
   var cur=sp[v.length]||sp[sp.length-1];if(cur&&cur.scrollIntoView&&!S.done)cur.scrollIntoView({block:'nearest',inline:'nearest'});
   $('#prog i').style.width=Math.round(100*v.length/S.text.length)+'%';
@@ -218,7 +298,7 @@ function updStats(){
   $('#tm').textContent='⏱ '+fmt(S.elapsed);
   var wp=$('#wp');wp.textContent='⚡ '+w+' KDK / hedef '+L.tw;wp.className='chip '+(w>=L.tw?'good':w>=L.tw*.7?'mid':'');
   var ac=$('#ac');ac.textContent='🎯 %'+a;ac.className='chip '+(a>=95?'good':a>=90?'mid':'bad');
-  $('#sc').textContent='⭐ '+totalScore();
+  $('#sc').textContent='⭐ '+totalScore();$('#rk').textContent='🏅 Seviye '+rank();
 }
 
 /* giriş */
@@ -239,7 +319,7 @@ inp.addEventListener('input',function(){
   if(v.length>S.val.length){
     if(!S.timing){S.timing=true;S.last=performance.now()}
     var bad=false;
-    for(var i=S.val.length;i<v.length;i++){S.keys++;if(v[i]!==S.text[i]){S.err++;bad=true}}
+    for(var i=S.val.length;i<v.length;i++){S.keys++;if(v[i]!==S.text[i]){S.err++;bad=true;S.fx[i]=1}}
     beep(bad?150:480+Math.min(300,v.length*2),bad?.12:.04,bad?'sawtooth':'triangle',bad?.04:.02);
   }
   S.val=v;inp.value=v;render();updStats();
@@ -260,22 +340,24 @@ function calc(){
   return{w:w,a:a,sp:sp,ab:ab,pen:pen,tot:tot,st:st,t:S.elapsed};
 }
 function finish(){
-  S.done=true;S.timing=false;render();var r=calc(),L=LV[S.lv];
+  S.done=true;S.timing=false;render();var r=calc(),L=LV[S.lv],oldRank=rank();
   beep(523,.15,'sine',.05);setTimeout(function(){beep(659,.15,'sine',.05)},130);setTimeout(function(){beep(784,.3,'sine',.05)},260);
   var old=save.l[S.lv];
   if(!old||r.tot>old.p)save.l[S.lv]={s:Math.max(r.st,old?old.s:0),p:r.tot,w:r.w,a:r.a};else if(r.st>old.s)old.s=r.st;
+  save.h.push({l:S.lv,w:r.w,a:r.a});save.h=save.h.slice(-40);
   store.set(KEY,save);buildDots();updStats();inp.blur();
-  var last=S.lv===LV.length-1;
+  var newRank=rank(),last=S.lv===LV.length-1,firstOfStage=S.lv===LV.length-1||LV[S.lv+1].st!==L.st;
   var note=r.a<90?'Doğruluğun biraz düşük. Hızlanmadan önce hatasız yazmaya odaklan.':r.w<L.tw?'Doğru yazıyorsun! Biraz daha pratikle hedef hıza ulaşabilirsin.':'Harika! Hem hızlı hem doğru yazdın.';
   setTimeout(function(){
-    $('#winCard').innerHTML='<div class="sub">Bölüm '+(S.lv+1)+' tamamlandı</div><h2>'+L.n+'</h2>'+starsHTML(r.st)+
+    $('#winCard').innerHTML='<div class="sub">Bölüm '+(S.lv+1)+' / '+LV.length+' tamamlandı</div><h2>'+L.n+'</h2>'+starsHTML(r.st)+
     '<div class="bd"><div><span>Temel puan</span><b>100</b></div>'+
     '<div class="pos"><span>⚡ Hız '+r.w+' KDK (hedef '+L.tw+')</span><b>+'+r.sp+'</b></div>'+
     '<div class="pos"><span>🎯 Doğruluk %'+r.a+'</span><b>+'+r.ab+'</b></div>'+
     (r.pen?'<div class="neg"><span>Hatalı tuş ×'+S.err+'</span><b>−'+r.pen+'</b></div>':'')+
     '<div><span>⏱ Süre</span><b>'+fmt(r.t)+'</b></div>'+
     '<div class="tot"><span>Bölüm puanı</span><b>'+r.tot+'</b></div></div>'+
-    '<div class="gain"><b>Kazanım:</b> '+GAIN[S.lv]+'. '+note+'</div>'+
+    (newRank>oldRank?'<div class="gain"><b>🏅 Seviye atladın!</b> Yeni seviyen: '+newRank+'</div>':'')+
+    (firstOfStage&&!last?'<div class="gain"><b>🎉 Aşama tamamlandı:</b> '+STG[L.st]+' — '+GAIN[L.st]+'.</div>':'<div class="gain"><b>Kazanım:</b> '+GAIN[L.st]+'. '+note+'</div>')+
     '<div class="brow"><button class="btn ghost" id="wRe">↺ Tekrar oyna</button><button class="btn ok" id="wNext">'+(last?'🏆 Sonuçları gör':'Sonraki bölüm ▶')+'</button></div>';
     $('#ovWin').hidden=false;
     $('#wRe').onclick=function(){$('#ovWin').hidden=true;buildText();focusInp()};
@@ -284,40 +366,54 @@ function finish(){
 }
 
 /* bölümler */
+function doneCount(){return save.l.filter(Boolean).length}
 function buildDots(){
-  var d=$('#dots');d.innerHTML='';
-  LV.forEach(function(l,i){var b=document.createElement('button'),r=save.l[i];b.className=(r?'done':'')+(r&&r.s===3?' s3':'')+(i===S.lv?' cur':'')+(unlocked(i)?'':' lock');b.setAttribute('aria-label','Bölüm '+(i+1));
-    b.onclick=function(){if(!unlocked(i)){toast('Önce önceki bölümü bitir 🔒');return}if(i!==S.lv)loadLevel(i)};d.appendChild(b)});
+  var L=LV[S.lv];$('#dots').innerHTML='<div id="stg"><span>Aşama '+(L.st+1)+'/'+STG.length+' · '+STG[L.st]+' · '+doneCount()+'/'+LV.length+' bölüm</span><div class="bar"><i style="width:'+Math.round(100*doneCount()/LV.length)+'%"></i></div></div>';
 }
 function loadLevel(i){
   S.lv=i;var L=LV[i];$('#lname').innerHTML='<small>Bölüm '+(i+1)+'/'+LV.length+'</small>'+L.n;
-  buildDots();buildText();showIntro();
+  buildText();buildDots();showIntro();
 }
 function showIntro(){
   var L=LV[S.lv],r=save.l[S.lv];
-  $('#introCard').innerHTML='<div class="sub">Bölüm '+(S.lv+1)+' / '+LV.length+'</div><h2>'+L.n+'</h2><p>'+L.g+'</p>'+
-  '<div class="newb"><b>'+(S.lv===0?'Nasıl oynanır?':'İpucu:')+'</b> '+(S.lv===0?'Metni ekrandaki gibi yaz. Doğru harfler yeşil, yanlışlar kırmızı olur; hatayı Backspace ile düzelt. İlk harfi yazınca süre başlar.<br><br>':'')+L.nw+'</div>'+
-  '<div class="facts"><span class="chip">⚡ Hedef '+L.tw+' KDK</span><span class="chip">🔤 '+Math.round(L.t[0].length)+' karakter</span></div>'+
+  $('#introCard').innerHTML='<div class="sub">Aşama '+(L.st+1)+' · '+STG[L.st]+'</div><h2>'+L.n+'</h2><p>'+GOAL[L.kind]+'</p>'+
+  '<div class="newb"><b>'+(S.lv===0?'Nasıl oynanır?':'İpucu:')+'</b> '+(S.lv===0?'Metni ekrandaki gibi yaz. İlk harfi yazınca süre başlar. Doğru harf <b style="color:var(--mt)">yeşil</b>, yanlış harf <b style="color:#ff8fb0">kırmızı</b> olur. Hatayı Backspace ile silip düzeltirsen o harf <b style="color:var(--am)">sarı</b> görünür.<br><br>':'')+tipFor(L)+'</div>'+
+  '<div class="facts"><span class="chip">⚡ Hedef '+L.tw+' KDK</span><span class="chip">🔤 '+S.text.length+' karakter</span></div>'+
   '<div class="rule"><b>Puanlama:</b> Hedef hıza ulaşırsan +50, doğruluğun %98 ve üzerindeyse +30 puan. Her hatalı tuş −1 puan. Geri sayım yok, kendi hızında yaz!</div>'+
   (r?'<p style="color:var(--mu);font-size:13px">En iyi: '+r.p+' puan · '+r.w+' KDK</p>':'')+
   '<div class="brow" style="margin-top:14px"><button class="btn run" id="iGo">Başla ▶</button></div>';
   $('#ovIntro').hidden=false;$('#iGo').onclick=function(){$('#ovIntro').hidden=true;setTimeout(focusInp,50)};
 }
+function spark(){
+  var h=save.h.slice(-40);if(h.length<2)return '<div class="spark" style="display:grid;place-items:center;font-size:12px;color:var(--mu);font-weight:800">Gelişim grafiği için en az 2 bölüm oyna</div>';
+  var mx=Math.max.apply(null,h.map(function(x){return x.w}))||1,pts=h.map(function(x,i){return (8+i*(284/(h.length-1))).toFixed(1)+','+(52-44*x.w/mx).toFixed(1)}).join(' ');
+  return '<svg class="spark" viewBox="0 0 300 60" preserveAspectRatio="none"><polyline points="'+pts+'" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linejoin="round"/></svg>';
+}
 function showMenu(){
-  var h='<div class="sub">Bölümler</div><h2>Toplam: '+totalScore()+' puan</h2><div class="mgrid">';
-  LV.forEach(function(l,i){var r=save.l[i],u=unlocked(i);h+='<button data-i="'+i+'" class="'+(i===S.lv?'cur ':'')+(r?'done ':'')+(u?'':'lock')+'">'+(u?(i+1)+'. '+l.n:'🔒 '+(i+1))+'<small>'+(r?r.w+' KDK':'')+'</small><em>'+(r?'★'.repeat(r.s):'')+'</em></button>'});
-  h+='</div><div class="brow"><button class="btn ghost" id="mClose">Devam et</button></div>';
+  var ds=save.l.filter(Boolean),stars=ds.reduce(function(a,r){return a+r.s},0),bw=ds.reduce(function(a,r){return Math.max(a,r.w)},0);
+  var h5=save.h.slice(-10),aw=h5.length?Math.round(h5.reduce(function(a,x){return a+x.w},0)/h5.length):0,aa=h5.length?Math.round(10*h5.reduce(function(a,x){return a+x.a},0)/h5.length)/10:0;
+  var h='<div class="sub">🏅 Seviye '+rank()+'</div><h2>'+totalScore()+' puan</h2>'+
+   '<div class="mst"><div>'+doneCount()+'/'+LV.length+'<small>Bölüm</small></div><div>'+stars+'/'+LV.length*3+'<small>Yıldız</small></div><div>'+bw+'<small>En iyi KDK</small></div><div>'+aw+'<small>Son 10 ort. KDK</small></div><div>%'+aa+'<small>Son 10 doğruluk</small></div><div>'+STG[LV[Math.min(LV.length-1,doneCount())].st]+'<small>Aşama</small></div></div>'+
+   '<div style="text-align:left;font-size:12px;font-weight:800;color:var(--mu)">Hız gelişimi (son '+Math.min(40,save.h.length)+' bölüm)</div>'+spark();
+  STG.forEach(function(nm,si){
+    var idx=LV.filter(function(l){return l.st===si}),dn=idx.filter(function(l){return save.l[l.i]}).length;
+    h+='<div class="sgh"><span>Aşama '+(si+1)+' · '+nm+'</span><small>'+dn+'/'+idx.length+'</small></div><div class="lg2">';
+    idx.forEach(function(l){var r=save.l[l.i],u=unlocked(l.i);h+='<button data-i="'+l.i+'" class="'+(l.i===S.lv?'cur ':'')+(r?'done ':'')+(u?'':'lock')+'" title="'+l.n+'">'+(u?(l.i+1):'🔒')+'<em>'+(r?'★'.repeat(r.s):'')+'</em></button>'});
+    h+='</div>';
+  });
+  h+='<div class="brow" style="margin-top:16px"><button class="btn ghost" id="mClose">Devam et</button></div>';
   $('#menuCard').innerHTML=h;$('#ovMenu').hidden=false;
   $('#mClose').onclick=function(){$('#ovMenu').hidden=true;setTimeout(focusInp,50)};
-  document.querySelectorAll('.mgrid button').forEach(function(b){b.onclick=function(){var i=+b.dataset.i;if(!unlocked(i))return;$('#ovMenu').hidden=true;loadLevel(i)}});
+  document.querySelectorAll('.lg2 button').forEach(function(b){b.onclick=function(){var i=+b.dataset.i;if(!unlocked(i)){toast('Önce önceki bölümü bitir 🔒');return}$('#ovMenu').hidden=true;loadLevel(i)}});
+  var cur=document.querySelector('.lg2 button.cur');if(cur&&cur.scrollIntoView)setTimeout(function(){cur.scrollIntoView({block:'center'})},30);
 }
 function showEnd(){
-  var stars=save.l.reduce(function(a,r){return a+(r?r.s:0)},0),tot=totalScore();
-  var avg=Math.round(save.l.reduce(function(a,r){return a+(r?r.w:0)},0)/LV.length);
-  var note=stars>=16?'Mükemmel! Hızlı ve hatasız yazıyorsun, ödev ve sınavlarda büyük avantaj.':stars>=12?'Çok iyi! Biraz daha pratikle tüm bölümlerde üç yıldıza ulaşabilirsin.':'Güzel başlangıç! Her gün 10 dakika pratik yaparak hızını ve doğruluğunu artırabilirsin.';
-  $('#endCard').innerHTML='<div class="sub">Tebrikler!</div><h2>Tüm bölümler tamam 🎉</h2>'+starsHTML(stars>=16?3:stars>=12?2:1)+
-  '<div class="bd"><div><span>Toplam puan</span><b>'+tot+'</b></div><div><span>Yıldız</span><b>'+stars+' / '+LV.length*3+'</b></div><div><span>Ortalama hız</span><b>'+avg+' KDK</b></div></div>'+
-  '<div class="gain"><b>Kazanımlar:</b> Türkçe karakterleri, büyük harf ve noktalamayı doğru kullanarak hızlı ve hatasız yazma becerisi kazandın.</div>'+
+  var ds=save.l.filter(Boolean),stars=ds.reduce(function(a,r){return a+r.s},0),tot=totalScore();
+  var avg=Math.round(ds.reduce(function(a,r){return a+r.w},0)/Math.max(1,ds.length));
+  var note=stars>=240?'Mükemmel! Hızlı ve hatasız yazıyorsun, ödev ve sınavlarda büyük avantaj.':stars>=180?'Çok iyi! Zorlandığın bölümleri tekrar oynayarak üç yıldıza ulaşabilirsin.':'Güzel iş! Her gün 10 dakika pratik yaparak hızını ve doğruluğunu artırabilirsin.';
+  $('#endCard').innerHTML='<div class="sub">Tebrikler!</div><h2>100 bölüm tamam 🎉</h2>'+starsHTML(stars>=240?3:stars>=180?2:1)+
+  '<div class="bd"><div><span>Toplam puan</span><b>'+tot+'</b></div><div><span>Yıldız</span><b>'+stars+' / '+LV.length*3+'</b></div><div><span>Ortalama hız</span><b>'+avg+' KDK</b></div><div><span>Seviye</span><b>🏅 '+rank()+'</b></div></div>'+
+  '<div class="gain"><b>Kazanımlar:</b> Ana sıradan paragraflara kadar tüm klavyeyi öğrendin; hızlı, doğru ve noktalamalı yazma becerisi kazandın.</div>'+
   '<div class="gain"><b>Gelişim notu:</b> '+note+'</div>'+
   '<div class="brow"><button class="btn ghost" id="eMenu">Bölümler</button><a class="btn ok" href="9-sinif-oyunlari.html">Oyunlara dön</a></div>';
   $('#ovEnd').hidden=false;$('#eMenu').onclick=function(){$('#ovEnd').hidden=true;showMenu()};
@@ -328,7 +424,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('#ovMenu
 document.addEventListener('pointerdown',function(e){if(!ovOpen()&&!e.target.closest('button,a,#menuBtn')&&document.activeElement!==inp)focusInp()});
 
 function start(){buildKb();var i=0;while(i<LV.length-1&&save.l[i])i++;loadLevel(i)}
-window.__yz={S:S,LV:LV,save:function(){return save}};
+window.__yz={gen:genText,S:S,LV:LV,save:function(){return save}};
 window.addEventListener('load',function(){if(window.MDG&&!window.MDG.started){document.addEventListener('mdg:continue',start,{once:true})}else start()});
 })();
 </script>
@@ -395,8 +491,8 @@ window.addEventListener('load',function(){if(window.MDG&&!window.MDG.started){do
       d: 'Blokları sürükleyip birleştirerek Rover robotun labirentten çıkmasını sağla. 15 bölümde sıralama, döngü ve koşulları öğren. Ne kadar hızlı çözersen o kadar çok ödül kazanırsın!',
       k: ['Algoritma ve sıralama', 'Döngü (tekrar)', 'Koşul (eğer / değilse)'] },
     'sinif9-1': { t: 'Yazı Ustası', back: '9-sinif-oyunlari.html', bg: ['#fde68a', '#fbcfe8', '#a5f3fc'], main: '⌨️', em: ['✍️', '📖', 'ş', '🏆'],
-      d: 'Edebiyat terimlerinden paragraflara kadar 6 bölümde metinleri hızlı ve hatasız yazmaya çalış. Hız ve doğruluğuna göre puan ve yıldız kazan!',
-      k: ['Hızlı klavye kullanımı', 'Doğru yazım ve noktalama', 'Dikkat ve odaklanma'] },
+      d: 'Ana sıra (home row) tuşlarıyla başla; harflerden kelimelere, cümlelere ve paragraflara 100 bölümde ilerle. Hızını (KDK), doğruluğunu ve seviyeni takip et!',
+      k: ['On parmak klavye kullanımı', 'Hız ve doğruluk', 'Doğru yazım ve noktalama'] },
     'yilan': { t: 'Yılan Macerası', back: E, bg: ['#99f6e4', '#bbf7d0', '#fde68a'], main: '🐍', em: ['🍎', '🍇', '🐇', '🌿'],
       d: 'Yılan Macerası’nda turkuaz yılanı yönlendirerek bahçedeki meyveleri ve hayvanları yakala. Büyüdükçe dikkatli ol, kendine çarpma!',
       k: ['Yön bulma', 'Refleks', 'Planlama'] }
