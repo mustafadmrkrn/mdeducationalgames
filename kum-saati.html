@@ -77,7 +77,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 'use strict';
 function $(s){return document.querySelector(s)}
 var cv=$('#cv'),ctx=cv.getContext('2d'),off=document.createElement('canvas'),octx=off.getContext('2d');
-var CS=1,gw=0,gh=0,types,vel,out,img,dpr=1,W=0,H=0,dirty,nxt,chMin=1e9,chMax=-1,changed=true,MAXV=14;
+var G=1,CS=1,gw=0,gh=0,types,vel,out,img,dpr=1,W=0,H=0,dirty,nxt,chMin=1e9,chMax=-1,changed=true,MAXV=14,ACC=1;
 var COLORS=['#ff2a70','#fbbf24','#34d399','#4be3ff','#a78bfa','#ff6a3d','#f5f1e6'];
 var S={color:0,rb:false,tool:'sand',size:2,down:false,px:0,py:0,hue:0,grains:0,poured:false};
 function hex(h){return[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]}
@@ -91,9 +91,9 @@ function grain(c,spread){var j=(Math.random()-.5)*spread,k=Math.random()<.04?26:
 /* ---- ızgara (1 hücre ≈ 1 piksel: gerçek kum hissi) ---- */
 function resize(){
   var dk=$('#dock');W=window.innerWidth;H=Math.max(200,window.innerHeight-dk.offsetHeight-26);cv.style.height=H+'px';
-  CS=Math.max(1,Math.ceil(Math.sqrt(W*H/1000000)));dpr=Math.min(window.devicePixelRatio||1,2);
+  dpr=Math.min(window.devicePixelRatio||1,2);G=Math.min(dpr,Math.sqrt(2800000/(W*H)));if(G>.75&&G<1)G=1;G=Math.max(G,.5);CS=1/G;MAXV=Math.max(14,Math.round(14*G));ACC=Math.max(1,Math.round(G));
   cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
-  var nw=Math.ceil(W/CS),nh=Math.ceil(H/CS);
+  var nw=Math.ceil(W*G),nh=Math.ceil(H*G);
   var nt=new Uint8Array(nw*nh),nv=new Uint8Array(nw*nh);
   off.width=nw;off.height=nh;var nimg=octx.createImageData(nw,nh),no=new Uint32Array(nimg.data.buffer);
   if(types){var ow=gw,oh=gh,mw=Math.min(ow,nw),mh=Math.min(oh,nh);
@@ -110,7 +110,7 @@ function step(){
       if(types[i]!==1)continue;
       var b=i+gw;
       if(types[b]===0){
-        var v=vel[i]+1;if(v>MAXV)v=MAXV;var bi=b,ny=y+1,st=1;
+        var v=vel[i]+ACC;if(v>MAXV)v=MAXV;var bi=b,ny=y+1,st=1;
         while(st<v&&ny+1<gh&&types[bi+gw]===0){bi+=gw;ny++;st++}
         types[bi]=1;out[bi]=out[i];vel[bi]=v;types[i]=0;out[i]=0;vel[i]=0;mark(y-1,ny);
       }else{
@@ -127,9 +127,9 @@ var WALL=rgba(112,122,190);
 function brushPx(){return S.tool==='sand'?(S.size===1?5:S.size===2?10:18):(S.size===1?3:S.size===2?6:12)}
 function apply(){
   if(!S.down)return;
-  var cx=Math.floor(S.px/CS),cy=Math.floor(S.py/CS),r=Math.max(2,Math.round(brushPx()/CS));
+  var cx=Math.floor(S.px*G),cy=Math.floor(S.py*G),r=Math.max(2,Math.round(brushPx()*G));
   if(S.tool==='sand'){
-    var c=paintBase(),n=Math.round(r*r*.45);
+    var c=paintBase(),n=Math.round(r*r*.4);
     for(var k=0;k<n;k++){var a=Math.random()*6.283,rr=Math.sqrt(Math.random())*r,x=Math.round(cx+Math.cos(a)*rr),y=Math.round(cy+Math.sin(a)*rr),i=y*gw+x;
       if(x>=0&&x<gw&&y>=0&&y<gh&&types[i]===0){types[i]=1;out[i]=grain(c,46);vel[i]=2}}
     mark(cy-r-1,cy+r+1);
@@ -147,10 +147,10 @@ function apply(){
 function hourglass(){
   types.fill(0);out.fill(0);vel.fill(0);
   var cx=Math.floor(gw/2),y0=Math.floor(gh*.1),y1=Math.floor(gh*.86),ym=Math.floor((y0+y1)/2),half=(y1-y0)/2;
-  var hw=Math.min(gw*.22,half*.6),neck=Math.max(2,Math.round(2.5/CS));
+  var hw=Math.min(gw*.22,half*.6),neck=Math.max(2,Math.round(2.5*G));
   function iw(y){var t=Math.abs(y-ym)/half;return neck+(hw-neck)*Math.pow(t,1.15)}
   function wall(x,y){if(x>=0&&x<gw&&y>=0&&y<gh){types[y*gw+x]=2;out[y*gw+x]=WALL}}
-  var th=Math.max(2,Math.round(3/CS));
+  var th=Math.max(2,Math.round(3*G));
   for(var y=y0;y<=y1;y++){var w=iw(y),xl=Math.round(cx-w)-1,xr=Math.round(cx+w)+1;for(var d=0;d<th+2;d++){wall(xl-d,y);wall(xr+d,y)}}
   for(var x=Math.round(cx-hw)-th-3;x<=Math.round(cx+hw)+th+3;x++){for(var t=0;t<th+1;t++){wall(x,y0-t);wall(x,y1+t)}}
   var yTop=y0+2,yFill=ym-Math.floor(half*.06),band=Math.max(10,Math.floor((yFill-yTop)/6));
@@ -171,7 +171,7 @@ function frame(){
   apply();step();step();
   if(changed){
     var y0=Math.max(0,chMin),y1=Math.min(gh-1,chMax);
-    if(y1>=y0){octx.putImageData(img,0,0,0,y0,gw,y1-y0+1);ctx.clearRect(0,0,cv.width,cv.height);ctx.imageSmoothingEnabled=false;ctx.drawImage(off,0,0,gw*CS*dpr,gh*CS*dpr)}
+    if(y1>=y0){octx.putImageData(img,0,0,0,y0,gw,y1-y0+1);ctx.clearRect(0,0,cv.width,cv.height);ctx.imageSmoothingEnabled=false;ctx.drawImage(off,0,0,gw*dpr/G,gh*dpr/G)}
     chMin=1e9;chMax=-1;changed=false;
     if(++fc%12===0){var n=0,len=gw*gh;for(var i=0;i<len;i++)if(types[i]===1)n++;S.grains=n;$('#cnt').textContent=n.toLocaleString('tr-TR')}
   }
