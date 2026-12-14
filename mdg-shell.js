@@ -74,6 +74,9 @@
     'ang-1': { t: 'Açı Kuşu', back: 'lise-oyunlari.html', bg: ['#fed7aa', '#fbcfe8', '#c4b5fd'], main: '🐦', em: ['📐', '🧭', '🪱', '🪺'],
       d: 'Kuşu önce solucana, sonra yuvasına ulaştır! “yön” bloğuyla açıyı ayarla: 0° doğu, 90° kuzey, 180° batı, 270° güney. İletkiyle açı ölç, “eğer – değilse” ve x/y konumu koşullarıyla kuşa karar vermeyi öğret. 20 bölümde açıları, döngüleri ve koşulları adım adım keşfet.',
       k: ['Açı ve yön kavramı', 'Döngü (tekrarla)', 'Koşullar ve koordinatlar'] },
+    'mbot-1': { t: 'mBot Simülatör', back: 'lise-oyunlari.html', bg: ['#a5f3fc', '#c7d2fe', '#fbcfe8'], main: '🤖', em: ['🧩', '🐍', '📏', '🥋'],
+      d: 'mBot robotunu önce simülasyonda programla! Sürükle-bırak bloklarla ya da Python yazarak çizgi izleme, engelden kaçış ve sumo güreşi görevlerini çöz. Ultrasonik ve çizgi sensörlerini oku, kararlar ver, kodunu test et.',
+      k: ['Algoritma ve sensör mantığı', 'Blok ve Python kodlama', 'Problem çözme ve test etme'] },
     'yilan': { t: 'Yılan Macerası', back: E, bg: ['#99f6e4', '#bbf7d0', '#fde68a'], main: '🐍', em: ['🍎', '🍇', '🐇', '🌿'],
       d: 'Yılan Macerası’nda turkuaz yılanı yönlendirerek bahçedeki meyveleri ve hayvanları yakala. Büyüdükçe dikkatli ol, kendine çarpma!',
       k: ['Yön bulma', 'Refleks', 'Planlama'] }
