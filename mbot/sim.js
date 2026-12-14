@@ -359,8 +359,42 @@
       choice: function (arr) { return arr[Math.floor(Math.random() * arr.length)]; },
       uniform: function (a, bb) { return a + Math.random() * (bb - a); }
     };
-    [M, T, Mth, R].forEach(function (m) { for (var k in m) if (typeof m[k] === 'function') m[k].__fn = 1; });
-    return { mbot: M, time: T, math: Mth, random: R };
+    /* ---------- mBot2 / CyberPi uyumluluğu (cyberpi, mbot2, mbuild) ---------- */
+    var QL = ['L2', 'L1', 'R1', 'R2'], QS = [2.0, 0.7, -0.7, -2.0], QO = [60, 20, -20, -60], qc = { step: -1, q: [false, false, false, false] };
+    function quad() {
+      world.quadUsed = true;
+      if (qc.step !== world.steps) { qc.step = world.steps; for (var i = 0; i < 4; i++) qc.q[i] = world.lineSense(b, QS[i]); }
+      return qc.q;
+    }
+    function noop() { return null; } noop.__fn = 1;
+    function loose(name) { /* bilinmeyen her komut sessizce yok sayılır (ekran, LED, ses…) */
+      var o = { __mod: name };
+      return new Proxy(o, { get: function (t, k) { if (k in t) return t[k]; if (typeof k !== 'string') return undefined; return noop; } });
+    }
+    var mb2 = { __mod: 'mbot2' };
+    var pw = function (name, v) { if (typeof v !== 'number') throw new root.PyRun.PyError('Tür hatası', name + '() sayı ister'); return clamp(v, -100, 100); };
+    mb2.drive_power = function (l, r) { return drive(pw('drive_power', l), -pw('drive_power', r)); };
+    mb2.drive_speed = function (l, r) { return drive(clamp(l / 2, -100, 100), clamp(-r / 2, -100, 100)); };
+    mb2.forward = function (s, t) { s = pw('forward', s === undefined ? 50 : s); return drive(s, s, t === undefined ? undefined : t * 1000); };
+    mb2.backward = function (s, t) { s = pw('backward', s === undefined ? 50 : s); return drive(-s, -s, t === undefined ? undefined : t * 1000); };
+    mb2.turn_left = function (s, t) { s = pw('turn_left', s === undefined ? 50 : s); return drive(-s, s, t === undefined ? undefined : t * 1000); };
+    mb2.turn_right = function (s, t) { s = pw('turn_right', s === undefined ? 50 : s); return drive(s, -s, t === undefined ? undefined : t * 1000); };
+    mb2.turn = function (a) { return M.turn_angle(a); };
+    mb2.straight = function (cm, s) { s = Math.abs(pw('straight', s === undefined ? 50 : s)) || 50; var dir = cm < 0 ? -1 : 1; return drive(dir * s, dir * s, Math.abs(cm) / (s * BOT.speed) * 1000); };
+    mb2.EM_stop = mb2.motor_stop = mb2.stop = function () { world.setMotors(b, 0, 0); return null; };
+    var qs = { __mod: 'mbuild.quad_rgb_sensor' };
+    qs.get_line_sta = function () { var q = quad(); return (q[0] ? 8 : 0) + (q[1] ? 4 : 0) + (q[2] ? 2 : 0) + (q[3] ? 1 : 0); };
+    qs.get_offset_track = function () { var q = quad(), n = 0, sum = 0; for (var i = 0; i < 4; i++) if (q[i]) { n++; sum += QO[i]; } return n && n < 4 ? sum / n : 0; };
+    qs.is_line = function (name) { var i = QL.indexOf(String(name).toUpperCase()); if (i < 0) throw new root.PyRun.PyError('Değer hatası', "Sensör adı 'L2', 'L1', 'R1' ya da 'R2' olmalı"); return quad()[i]; };
+    var us2 = { __mod: 'mbuild.ultrasonic2' }; us2.get = function () { return world.sense().d; };
+    var mbd = { __mod: 'mbuild', quad_rgb_sensor: qs, ultrasonic2: us2 };
+    var ctl = { __mod: 'cyberpi.controller' }; ctl.is_press = function (n) { return String(n).toLowerCase() === 'b'; }; ctl.get_count = function () { return 0; };
+    var cons = { __mod: 'cyberpi.console' }; cons.print = cons.println = function () { var a = [].slice.call(arguments).map(function (x) { return String(x); }); if (hooks.print) hooks.print(a.join(' ')); return null; }; cons.clear = noop;
+    var tm = { __mod: 'cyberpi.timer' }; tm.get = function () { return world.t; }; tm.reset = noop;
+    var cp = { __mod: 'cyberpi', display: loose('cyberpi.display'), led: loose('cyberpi.led'), audio: loose('cyberpi.audio'), controller: ctl, console: cons, timer: tm, quad_rgb_sensor: qs, ultrasonic2: us2 };
+    cp.get_battery = function () { return 100; }; cp.reset_time = noop;
+    [M, T, Mth, R, mb2, qs, us2, ctl, cons, tm, cp, mbd].forEach(function (m) { for (var k in m) if (typeof m[k] === 'function') m[k].__fn = 1; });
+    return { mbot: M, time: T, math: Mth, random: R, mbot2: mb2, mbuild: mbd, cyberpi: cp };
   }
 
   /* ---------- Başsız çalıştırma (test için) ---------- */

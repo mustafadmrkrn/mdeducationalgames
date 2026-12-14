@@ -188,7 +188,7 @@
     if (running) { stopRun(); return; }
     var code = getCode();
     lastErr = null; moveErr();
-    var w = new S.World(curDef(), mode), mods = S.makeAPI(w, { beep: function (f, ms) { tone(f, ms / 1000, 'square', .04); } }), r;
+    var w = new S.World(curDef(), mode), mods = S.makeAPI(w, { beep: function (f, ms) { tone(f, ms / 1000, 'square', .04); }, print: function (t) { log(t, 'out'); } }), r;
     try { r = new PyRun.Runner(code, {}, { modules: mods, print: function (s) { log(s, 'out'); } }); }
     catch (e) { showError(e); return; }
     clearLog(); attempts++; world = w; runner = r; w.status = 'running'; running = true; acc = 0; idleT = 0; endHandled = false; setRunBtn(); sfx('go'); ac();
@@ -349,6 +349,7 @@
     }
     if (world.opp) drawBot(c, world.opp, PAL_OPP, world.opp.alive, world.opp.fall);
     drawBot(c, b, PAL_BOT, b.alive, b.fall);
+    if (world.quadUsed && b.alive) { var QSx = [2.0, 0.7, -0.7, -2.0]; QSx.forEach(function (sd) { var p = world.senPos(b, sd); c.fillStyle = world.floorBlack(p[0], p[1]) ? '#ff2a70' : '#34d399'; c.strokeStyle = '#fff'; c.lineWidth = 1; c.beginPath(); c.arc(X(p[0]), Y(p[1]), Math.max(1.6, sc * .55), 0, 7); c.fill(); c.stroke(); }); }
     // çizgi sensör noktaları
     if (b.alive) {
       var sn2 = world.sense(); [[1, sn2.l], [-1, sn2.r]].forEach(function (z) {
@@ -461,9 +462,13 @@
       ['mbot.drive(sol, sağ[, ms])', 'Motorları ayrı ayrı sür (−100…100).'], ['mbot.stop()', 'Motorları durdur.'],
       ['mbot.distance()', 'Ultrasonik: önündeki nesneye cm (yoksa 400).'], ['mbot.line_left()', 'Sol sensör siyah görüyor mu? (True/False)'], ['mbot.line_right()', 'Sağ sensör siyah görüyor mu?'],
       ['mbot.wait(ms)', 'ms kadar bekle (1000 = 1 sn).'], ['mbot.time()', 'Başlangıçtan beri geçen ms.'], ['mbot.led(r, g, b)', "LED: mbot.led(255,0,0) ya da mbot.led('green')."], ['mbot.beep(frekans, ms)', 'Buzzer sesi.'],
-      ['print(değer)', 'Konsola yaz.'], ['random.randint(a, b)', 'a ile b arası rastgele sayı.']
+      ['print(değer)', 'Konsola yaz.'], ['random.randint(a, b)', 'a ile b arası rastgele sayı.'],
+      ['try / except / finally', 'Hata yakalama desteklenir.'],
+      ['mbot2.drive_power(sol, sağ)', 'mBot2: gerçek robot gibi — sağ motor ters bağlı, ileri için negatif değer verilir.'], ['mbot2.forward / turn / straight', 'mBot2 komutları (süre saniye cinsinden).'],
+      ['mbuild.quad_rgb_sensor.get_line_sta(1)', '4’lü çizgi sensörü: 0–15 (hiçbiri / hepsi).'], ['…get_offset_track(1)', 'Çizginin ortaya göre sapması (−100…100, + sol).'], ['cyberpi.quad_rgb_sensor.is_line(\'L2\')', 'L2, L1, R1, R2 sensörleri.'],
+      ['cyberpi.controller.is_press(\'b\')', 'B düğmesi: ▶ ile başlatınca basılı sayılır.'], ['cyberpi.display / led / audio', 'Ekran, LED ve ses komutları yok sayılır (hata vermez).']
     ];
-    var h = '<div class="mcard"><h2>📘 Komut Rehberi</h2><p style="margin-top:0">Python sekmesinde bu komutları yazabilirsin. Bloklar da aynı komutları üretir.</p><div class="ref">' +
+    var h = '<div class="mcard"><h2>📘 Komut Rehberi</h2><p style="margin-top:0">Python sekmesinde bu komutları yazabilirsin. Bloklar da aynı komutları üretir. Gerçek mBot2 (<code>import cyberpi, mbot2, mbuild</code>) kodlarını da yapıştırıp deneyebilirsin.</p><div class="ref">' +
       rows.map(function (r) { return '<div><code>' + r[0] + '</code><span>' + r[1] + '</span></div>'; }).join('') + '</div>' +
       '<p><b style="color:#ffd166">Sensör rehberi:</b> Çizgi sensörü <b>siyah zeminde True</b>, beyazda False verir. Sumo’da zemin siyah, kenar beyazdır: kenarı görmek için <code>not mbot.line_left()</code> yaz.</p>' +
       '<div class="row"><button class="btn pri" id="mClose">Tamam</button></div></div>';

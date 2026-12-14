@@ -78,7 +78,7 @@
   }
 
   /* ------------------------------------------------------------------ PARSER */
-  var KW = { 'if': 1, 'elif': 1, 'else': 1, 'while': 1, 'for': 1, 'in': 1, 'def': 1, 'return': 1, 'pass': 1, 'break': 1, 'continue': 1, 'and': 1, 'or': 1, 'not': 1, 'import': 1, 'from': 1, 'global': 1, 'is': 1, 'as': 1, 'True': 1, 'False': 1, 'None': 1, 'lambda': 1, 'class': 1, 'try': 1, 'except': 1, 'with': 1, 'del': 1, 'nonlocal': 1 };
+  var KW = { 'if': 1, 'elif': 1, 'else': 1, 'while': 1, 'for': 1, 'in': 1, 'def': 1, 'return': 1, 'pass': 1, 'break': 1, 'continue': 1, 'and': 1, 'or': 1, 'not': 1, 'import': 1, 'from': 1, 'global': 1, 'is': 1, 'as': 1, 'True': 1, 'False': 1, 'None': 1, 'lambda': 1, 'class': 1, 'try': 1, 'except': 1, 'finally': 1, 'with': 1, 'del': 1, 'nonlocal': 1 };
   function parse(src) {
     var T = tokenize(src), p = 0;
     function pk() { return T[p]; }
@@ -119,7 +119,22 @@
             while (!isOp(')')) { var pn = name(), df = null; if (isOp('=')) { p++; df = expr(); } params.push({ n: pn, d: df }); if (isOp(',')) p++; else break; }
             eatOp(')'); return { k: 'def', name: nm, params: params, body: block(), line: t.line };
           }
-          case 'class': case 'try': case 'with': case 'lambda': err("'" + t.v + "' bu simülatörde desteklenmiyor");
+          case 'try': {
+            p++; var tbody = block(), handlers = [], orelse = null, fin = null;
+            for (;;) {
+              skipNl();
+              if (isKw('except')) {
+                p++; var asn = null;
+                if (!isOp(':')) { if (isOp('(')) { while (!isOp(')')) p++; p++; } else { name(); while (isOp('.')) { p++; name(); } } if (isKw('as')) { p++; asn = name(); } }
+                handlers.push({ as: asn, body: block() });
+              } else if (isKw('else')) { p++; orelse = block(); }
+              else if (isKw('finally')) { p++; fin = block(); }
+              else break;
+            }
+            if (!handlers.length && !fin) err("'try' için 'except' ya da 'finally' gerekli");
+            return { k: 'try', body: tbody, handlers: handlers, orelse: orelse, fin: fin, line: t.line };
+          }
+          case 'class': case 'with': case 'lambda': err("'" + t.v + "' bu simülatörde desteklenmiyor");
         }
       }
       return simpleStmt(true);
@@ -527,6 +542,21 @@
               if (f4) { if (f4.brk) break; if (f4.cnt) continue; return f4; }
               if (--R.budget < 0) { R.budget = R.maxBudget; yield TICK; }
             }
+            break;
+          }
+          case 'try': {
+            var tf;
+            try {
+              try {
+                tf = yield* execBlock(s.body, env);
+                if (!tf && s.orelse) tf = yield* execBlock(s.orelse, env);
+              } catch (ex) {
+                if (!(ex instanceof PyError) || !s.handlers.length) throw ex;
+                if (s.handlers[0].as) assign(s.handlers[0].as, ex.msg, env);
+                tf = yield* execBlock(s.handlers[0].body, env);
+              }
+            } finally { if (s.fin) yield* execBlock(s.fin, env); }
+            if (tf) return tf;
             break;
           }
           case 'def': {
