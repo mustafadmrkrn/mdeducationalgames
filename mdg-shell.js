@@ -68,6 +68,9 @@
     'puz-1': { t: 'Bilgi Puzzle', back: 'lise-oyunlari.html', bg: ['#ddd6fe', '#fbcfe8', '#a5f3fc'], main: '🧩', em: ['🐾', '🪐', '🍂', '🔺'],
       d: 'Kartları doğru bilgi parçalarıyla tamamla! Hayvanlar, gezegenler, mevsimler, şekiller ve daha fazlası: 8 bulmacada parçaları sürükleyip yerine yerleştir, Kontrol Et’e bas. Az denemeyle ve hızlı çözersen daha çok puan kazanırsın.',
       k: ['Eşleştirme ve sınıflandırma', 'Genel kültür', 'Dikkat ve mantık'] },
+    'lab-1': { t: 'Kod Labirenti', back: 'lise-oyunlari.html', bg: ['#c7d2fe', '#a5f3fc', '#fbcfe8'], main: '🤖', em: ['🧭', '🔁', '❓', '🪐'],
+      d: 'Blokları sürükleyip birleştirerek robotu uzay istasyonundaki labirentten portala ulaştır. 25 bölümde komutları sıralamayı, döngüleri ve “eğer – değilse” kararlarını öğren. Ne kadar az blokla çözersen o kadar çok yıldız kazanırsın.',
+      k: ['Algoritma ve sıralama', 'Döngü ve koşullar', 'Problem çözme ve hata ayıklama'] },
     'yilan': { t: 'Yılan Macerası', back: E, bg: ['#99f6e4', '#bbf7d0', '#fde68a'], main: '🐍', em: ['🍎', '🍇', '🐇', '🌿'],
       d: 'Yılan Macerası’nda turkuaz yılanı yönlendirerek bahçedeki meyveleri ve hayvanları yakala. Büyüdükçe dikkatli ol, kendine çarpma!',
       k: ['Yön bulma', 'Refleks', 'Planlama'] }
