@@ -103,7 +103,7 @@
     $('#edName', o).oninput = function () { m.name = this.value; }; $('#edTl', o).oninput = function () { m.tl = clamp(+this.value || 60, 10, 600); };
 
     var HELP = { pen: 'Parmağınla ya da fareyle siyah çizgi çiz. Gerçek parkurdaki siyah bant gibi düşün.', seg: 'Başlangıç noktasına bas, sürükle, bırak: düz çizgi çizer.', erase: 'Çizgileri silmek için üzerinden geç.',
-      start: 'Robotun başlayacağı yere dokun. Basılı tutup sürükleyerek yönünü belirle.', fin: 'Bitiş bölgesini yerleştirmek için dokun. Tur parkurlarında başlangıca yakın da koyabilirsin; robot uzaklaşıp dönünce biter.',
+      start: 'Robotun başlayacağı yere dokun. Yönü aşağıdaki düğmeler ya da kaydırıcıyla seç; kırmızı ok robotun bakacağı yönü gösterir. (Sürükleyerek de çevirebilirsin.)', fin: 'Bitiş bölgesini yerleştirmek için dokun. Tur parkurlarında başlangıca yakın da koyabilirsin; robot uzaklaşıp dönünce biter.',
       box: 'Sürükleyerek dikdörtgen engel çiz.', move: 'Engele dokun: seç, sürükle, taşı. Seçiliyken “Sil” ile kaldır.', goal: 'Sürükleyerek yeşil hedef alanını çiz.', none: 'Ring boyutunu ve rakibi seç.' };
 
     function rebuildFinal() { fx.fillStyle = '#fff'; fx.fillRect(0, 0, fin.width, fin.height); fx.drawImage(base, 0, 0); fx.drawImage(strokes, 0, 0); }
@@ -128,7 +128,9 @@
 
     function drawBot(x, y, deg, col) {
       c.save(); c.translate(X(x), Y(y)); c.rotate(-deg * Math.PI / 180); c.fillStyle = col || '#3b82f6'; c.strokeStyle = '#fff'; c.lineWidth = 2;
-      c.beginPath(); c.roundRect(-5.5 * K, -4.8 * K, 11 * K, 9.6 * K, 2 * K); c.fill(); c.stroke(); c.fillStyle = '#fff'; c.beginPath(); c.moveTo(7.5 * K, 0); c.lineTo(3 * K, -3 * K); c.lineTo(3 * K, 3 * K); c.fill(); c.restore();
+      c.beginPath(); c.roundRect(-5.5 * K, -4.8 * K, 11 * K, 9.6 * K, 2 * K); c.fill(); c.stroke(); c.fillStyle = '#fff'; c.beginPath(); c.moveTo(7.5 * K, 0); c.lineTo(3 * K, -3 * K); c.lineTo(3 * K, 3 * K); c.fill();
+      if (tool === 'start' && col === undefined) { c.strokeStyle = '#ff2a70'; c.lineWidth = 4; c.beginPath(); c.moveTo(6 * K, 0); c.lineTo(20 * K, 0); c.stroke(); c.fillStyle = '#ff2a70'; c.beginPath(); c.moveTo(24 * K, 0); c.lineTo(17 * K, -4 * K); c.lineTo(17 * K, 4 * K); c.fill(); }
+      c.restore();
     }
     function draw() {
       c.fillStyle = type === 'sumo' ? '#c3c8d6' : '#f2f4f9'; c.fillRect(0, 0, cv.width, cv.height);
@@ -164,7 +166,7 @@
       if (!drag) return; var p = pt(e);
       if (tool === 'pen' || tool === 'erase') { stroke(drag.last, p, tool === 'erase'); drag.last = p; }
       else if (tool === 'seg') drag.preview = { seg: [drag.p0[0], drag.p0[1], p[0], p[1]] };
-      else if (tool === 'start' && drag.orient) { if (Math.hypot(p[0] - m.start[0], p[1] - m.start[1]) > 4) m.start[2] = Math.round(Math.atan2(p[1] - m.start[1], p[0] - m.start[0]) * 180 / Math.PI / 5) * 5; }
+      else if (tool === 'start' && drag.orient) { if (Math.hypot(p[0] - m.start[0], p[1] - m.start[1]) > 2) { m.start[2] = (Math.round(Math.atan2(p[1] - m.start[1], p[0] - m.start[0]) * 180 / Math.PI / 5) * 5 + 360) % 360; var ss = $('#edOpt input[type=range]', o), dg = $('#edOpt .dg', o); if (ss) ss.value = m.start[2]; if (dg) dg.textContent = m.start[2] + '°'; } }
       else if (tool === 'fin') { m.fin[0] = p[0]; m.fin[1] = p[1]; }
       else if (tool === 'box' || tool === 'goal') drag.preview = { rect: { x: Math.min(drag.p0[0], p[0]), y: Math.min(drag.p0[1], p[1]), w: Math.abs(p[0] - drag.p0[0]), h: Math.abs(p[1] - drag.p0[1]) } };
       else if (tool === 'move' && sel >= 0 && drag.off) { var b = m.obs[sel]; b.x = clamp(p[0] - drag.off[0], 0, W - b.w); b.y = clamp(p[1] - drag.off[1], 0, H - b.h); }
@@ -184,6 +186,16 @@
     function opts() {
       var box = $('#edOpt', o); box.innerHTML = '';
       function add(h, fn) { var b = el('button', 'btn', h); b.onclick = fn; box.appendChild(b); return b; }
+      if (tool === 'start') {
+        var setDir = function (d) { m.start[2] = ((Math.round(d) % 360) + 360) % 360; var sl = box.querySelector('input[type=range]'); if (sl) sl.value = m.start[2]; var lb = box.querySelector('.dg'); if (lb) lb.textContent = m.start[2] + '°'; draw(); };
+        box.appendChild(el('span', 'lab', 'Yön:'));
+        [['→ Sağ', 0], ['↑ Yukarı', 90], ['← Sol', 180], ['↓ Aşağı', 270]].forEach(function (d) { var b = el('button', 'btn', d[0]); b.onclick = function () { setDir(d[1]); }; box.appendChild(b); });
+        var r1 = el('button', 'btn', '⟲ 15°'); r1.onclick = function () { setDir(m.start[2] + 15); }; box.appendChild(r1);
+        var r2 = el('button', 'btn', '⟳ 15°'); r2.onclick = function () { setDir(m.start[2] - 15); }; box.appendChild(r2);
+        var sl = el('label', 'lab', '<input type="range" min="0" max="359" step="5" value="' + (((Math.round(m.start[2]) % 360) + 360) % 360) + '"> <b class="dg">' + (((Math.round(m.start[2]) % 360) + 360) % 360) + '°</b>');
+        sl.querySelector('input').oninput = function () { setDir(+this.value); }; box.appendChild(sl);
+        return;
+      }
       if (type === 'line') {
         var sz = el('label', 'lab', 'Kalınlık <input type="range" min="1.5" max="5" step=".5" value="' + brush + '">'); sz.querySelector('input').oninput = function () { brush = +this.value; }; box.appendChild(sz);
         if (tool === 'fin') { var fr = el('label', 'lab', 'Bitiş boyutu <input type="range" min="4" max="14" step="1" value="' + m.fin[2] + '">'); fr.querySelector('input').oninput = function () { m.fin[2] = +this.value; draw(); }; box.appendChild(fr); }
