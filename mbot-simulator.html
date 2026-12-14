@@ -98,6 +98,15 @@ pre.code{margin:8px 0;background:#080a18;border:1px solid var(--ln);border-radiu
 .ref code{font:700 12px 'JetBrains Mono',monospace;color:#67e8f9;word-break:break-all}.ref span{color:#c8cdf5}
 code{font:700 12px 'JetBrains Mono',monospace;color:#67e8f9}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(10px);background:#fff;color:#11131e;padding:9px 18px;border-radius:999px;font-weight:900;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:3000}#toast.on{opacity:1;transform:translateX(-50%)}
+
+.mcard.ed{width:min(960px,100%)}.mcard.ed h2 small{font-size:13px;color:var(--mu);font-weight:800}
+.inp{background:#0b0e24;border:1px solid var(--ln);color:#fff;border-radius:10px;padding:8px 10px;font:800 14px 'Nunito Sans',sans-serif;min-width:0}
+.lab{display:flex;align-items:center;gap:6px;font-weight:800;font-size:13px;color:#c8cdf5}.lab input[type=range]{width:110px;accent-color:#ff2a70}
+.tb .btn{flex:0 0 auto;min-width:0;padding:8px 12px}.btn.on{background:var(--cy);color:#06222a}
+.edcv{display:flex;justify-content:center;margin-top:10px}.edcv canvas{border-radius:14px;border:2px solid var(--ln);touch-action:none;cursor:crosshair;background:#f2f4f9;max-width:100%}
+.hlp{font-size:12.5px!important;text-align:center;margin:6px 0 0!important}
+.mapl{display:grid;gap:8px;margin:8px 0}.mi{display:flex;gap:6px;align-items:center;background:#0b0e24;border:1px solid var(--ln);border-radius:14px;padding:8px 10px}.mi>div{flex:1;min-width:0}.mi b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mi small{color:var(--mu);font-weight:800}.mi .btn{padding:8px 11px;flex:0 0 auto}
+label.btn{display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
 #paneTabs{display:none}
 .blocklyToolboxCategoryLabel{font-family:'Nunito Sans',sans-serif!important;font-weight:800!important}
 @media (max-width:980px){
@@ -165,6 +174,7 @@ code{font:700 12px 'JetBrains Mono',monospace;color:#67e8f9}
 <script src="vendor/blockly/msg/tr.js"></script>
 <script src="mbot/py.js"></script>
 <script src="mbot/sim.js"></script>
+<script src="mbot/maps.js"></script>
 <script src="mbot/blocks.js"></script>
 <script src="mbot/app.js"></script>
 <script data-game="mbot-1">

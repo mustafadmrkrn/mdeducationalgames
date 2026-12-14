@@ -13,7 +13,8 @@
   var KEY = 'mdg_mbot_v1', save = { s: {}, b: {}, p: {}, mode: 'line', idx: 0, tab: 'blocks' };
   try { var raw = localStorage.getItem(KEY); if (raw) { var o = JSON.parse(raw); if (o && o.s) save = Object.assign(save, o); } } catch (e) { }
   function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { } }
-  function lvKey() { return mode + (idx + 1); }
+  var cust = null; /* özel harita def */
+  function lvKey() { return cust ? cust.id : mode + (idx + 1); }
   function totalStars() { var t = 0; for (var k in save.s) t += save.s[k]; return t; }
 
   var mode = save.mode || 'line', idx = save.idx || 0, tab = 'blocks', ws = null, pyDirty = false;
@@ -101,7 +102,7 @@
   function saveProgram() {
     var rec = { tab: tab, py: ta.value, dirty: pyDirty };
     if (ws) { try { rec.blocks = Blockly.serialization.workspaces.save(ws); } catch (e) { } }
-    save.p[lvKey()] = rec; save.mode = mode; save.idx = idx; persist();
+    save.p[lvKey()] = rec; if (!cust) { save.mode = mode; save.idx = idx; } persist();
   }
   function loadProgram() {
     var rec = save.p[lvKey()]; lastErr = null;
@@ -132,22 +133,31 @@
 
   /* ============================== BÖLÜM / DÜNYA */
   var def = null, cv = $('#cv'), cx = cv.getContext('2d'), stat = document.createElement('canvas'), sc = 1, ox = 0, oy = 0, dpr = 1, CWpx = 0, CHpx = 0;
-  function curDef() { return S.LEVELS[mode][idx]; }
+  function curDef() { return cust || S.LEVELS[mode][idx]; }
   function newWorld() { def = curDef(); world = new S.World(def, mode); runner = null; running = false; acc = 0; idleT = 0; endHandled = false; setRunBtn(); fitCanvas(); }
   function loadLevel(m, i) {
+    cust = null;
     mode = m; idx = i; save.mode = m; save.idx = i; persist();
     clearLog(); attempts = 0; hintsShown = 0; lastErr = null;
     var d = curDef();
-    $('#lvTitle').innerHTML = '<b>' + MODES.filter(function (x) { return x.k === m; })[0].name.toUpperCase() + '</b> · Bölüm ' + (i + 1) + ': ' + d.name;
+    $('#lvTitle').innerHTML = cust ? '<b>🗺 HARİTA</b> · ' + esc(d.name) : '<b>' + MODES.filter(function (x) { return x.k === m; })[0].name.toUpperCase() + '</b> · Bölüm ' + (i + 1) + ': ' + d.name;
     $('#task').innerHTML = d.task;
     $('#gain').textContent = d.gain;
     renderHints(); renderChips(); loadProgram(); newWorld();
     log('Hazır. ▶ Çalıştır’a bas.', 'sys');
     closeOv();
   }
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function loadCustom(d) {
+    if (running) stopRun();
+    cust = d; mode = d.type; idx = 0; clearLog(); attempts = 0; hintsShown = 0; lastErr = null;
+    $('#lvTitle').innerHTML = '<b>🗺 HARİTA</b> · ' + esc(d.name); $('#task').innerHTML = d.task; $('#gain').textContent = d.gain;
+    renderHints(); renderChips(); loadProgram(); newWorld(); log('Özel harita yüklendi. ▶ Çalıştır’a bas.', 'sys'); closeOv(); showPane('sim');
+  }
   function renderChips() {
-    $$('#modes button').forEach(function (b) { b.classList.toggle('on', b.dataset.k === mode); });
+    $$('#modes button').forEach(function (b) { b.classList.toggle('on', cust ? b.dataset.k === 'custom' : b.dataset.k === mode); });
     var box = $('#chips'); box.innerHTML = '';
+    if (cust) { var cb = el('button', 'chip on', '<b>🗺</b><small>' + esc(cust.name).slice(0, 8) + '</small>'); cb.onclick = openMaps; box.appendChild(cb); $('#stars').textContent = '★ ' + totalStars() + '/36'; return; }
     for (var i = 0; i < 4; i++) {
       var k = mode + (i + 1), s = save.s[k] || 0, b = el('button', 'chip' + (i === idx ? ' on' : ''), '<b>' + (i + 1) + '</b><small>' + (s ? '★★★'.slice(0, s) : '·') + '</small>');
       (function (ii) { b.onclick = function () { if (running) stopRun(); loadLevel(mode, ii); }; })(i); box.appendChild(b);
@@ -156,6 +166,7 @@
   }
   function renderHints() {
     var d = curDef(), h = $('#hints'); h.innerHTML = '';
+    if (d.custom) { h.appendChild(el('div', 'hint', 'Bu senin haritan. Programını yaz, ▶ ile dene; kazanamazsan haritayı ✏️ düzenleyip zorluğu ayarlayabilirsin. <b>Haritalarım</b> menüsünden düzenle/dışa aktar.')); var eb = el('div', 'hint lock', '<span>✏️ Haritayı düzenle</span><span>›</span>'); eb.onclick = function () { editMap(MBMaps.get(cust.id.slice(1))); }; h.appendChild(eb); return; }
     d.hints.forEach(function (t, i) {
       if (i < hintsShown) h.appendChild(el('div', 'hint', '<b>İpucu ' + (i + 1) + ':</b> ' + t));
       else { var b = el('div', 'hint lock', '<span>🔒 İpucu ' + (i + 1) + ' (aç)</span><span>›</span>'); b.onclick = function () { if (i === hintsShown) { hintsShown++; renderHints(); } else toast('Önce önceki ipucunu aç'); }; h.appendChild(b); }
@@ -167,7 +178,8 @@
     }
   }
   $('#modes').innerHTML = MODES.map(function (m) { return '<button data-k="' + m.k + '"><i>' + m.ic + '</i><span>' + m.name + '</span></button>'; }).join('');
-  $$('#modes button').forEach(function (b) { b.onclick = function () { if (running) stopRun(); loadLevel(b.dataset.k, 0); }; });
+  $('#modes').insertAdjacentHTML('beforeend', '<button data-k="custom"><i>🗺️</i><span>Haritalarım</span></button>');
+  $$('#modes button').forEach(function (b) { b.onclick = function () { if (running) stopRun(); if (b.dataset.k === 'custom') openMaps(); else loadLevel(b.dataset.k, 0); }; });
 
   /* ============================== ÇALIŞTIR */
   function setRunBtn() { var b = $('#runBtn'); b.innerHTML = running ? '⏹ Durdur' : '▶ Çalıştır'; b.classList.toggle('stop', running); }
@@ -203,7 +215,7 @@
     endHandled = true; running = false; setRunBtn();
     var w = world, st = w.status;
     if (st === 'won') {
-      var stars = starsFor(w.t), k = lvKey(); if (stars > (save.s[k] || 0)) save.s[k] = stars; if (!save.b[k] || w.t < save.b[k]) save.b[k] = Math.round(w.t * 10) / 10; persist(); renderChips();
+      var stars = cust ? 0 : starsFor(w.t), k = lvKey(); if (stars > (save.s[k] || 0)) save.s[k] = stars; if (!save.b[k] || w.t < save.b[k]) save.b[k] = Math.round(w.t * 10) / 10; persist(); renderChips();
       sfx('win'); log('🏆 ' + w.reason + ' (' + w.t.toFixed(1) + ' sn)', 'ok'); banner('🎉 ' + w.reason, 'ok', 1500);
       setTimeout(function () { showWin(stars); }, 1300);
     } else {
@@ -261,7 +273,13 @@
     c.strokeStyle = 'rgba(40,50,90,.09)'; c.lineWidth = 1;
     for (var gx = 0; gx <= def.size[0]; gx += 10) { c.beginPath(); c.moveTo(X(gx), oy); c.lineTo(X(gx), oy + h); c.stroke(); }
     for (var gy = 0; gy <= def.size[1]; gy += 10) { c.beginPath(); c.moveTo(ox, Y(gy)); c.lineTo(ox + w, Y(gy)); c.stroke(); }
-    if (mode === 'line') {
+    if (mode === 'line' && world.bmp) {
+      var Bm = world.bmp, tc = document.createElement('canvas'); tc.width = Bm.w; tc.height = Bm.h; var tx = tc.getContext('2d'), im = tx.createImageData(Bm.w, Bm.h);
+      for (var pi = 0; pi < Bm.d.length; pi++) { var vv = Bm.d[pi] ? 17 : 255; im.data[pi * 4] = im.data[pi * 4 + 1] = im.data[pi * 4 + 2] = vv; im.data[pi * 4 + 3] = Bm.d[pi] ? 255 : 0; } tx.putImageData(im, 0, 0);
+      c.drawImage(tc, ox, oy, w, h);
+      var F = world.fin; c.fillStyle = 'rgba(16,185,129,.3)'; c.strokeStyle = '#10b981'; c.lineWidth = 2; c.beginPath(); c.arc(X(F[0]), Y(F[1]), F[2] * sc, 0, 7); c.fill(); c.stroke();
+      c.font = '900 ' + Math.max(12, sc * 5) + 'px sans-serif'; c.textAlign = 'center'; c.fillStyle = '#065f46'; c.fillText('🏁', X(F[0]), Y(F[1]) + sc * 1.8);
+    } else if (mode === 'line') {
       var P = world.track.pts; c.strokeStyle = '#111'; c.lineCap = 'round'; c.lineJoin = 'round'; c.lineWidth = world.track.hw * 2 * sc;
       c.beginPath(); P.forEach(function (p, i) { if (i) c.lineTo(X(p[0]), Y(p[1])); else c.moveTo(X(p[0]), Y(p[1])); }); c.closePath(); c.stroke();
       var a = P[0], b = P[1], ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
@@ -365,7 +383,8 @@
     dom.led.style.background = (b.led[0] || b.led[1] || b.led[2]) ? 'rgb(' + b.led + ')' : '#2a2f55';
     var txt = w.status === 'running' ? (w.countdown > 0 ? 'Hazır…' : 'Çalışıyor') : w.status === 'won' ? 'Başardın!' : w.status === 'lost' ? 'Kaybettin' : w.status === 'draw' ? 'Berabere' : 'Hazır';
     dom.st.textContent = txt; dom.st.className = 'st ' + w.status;
-    if (w.mode === 'line') $('#hExtra').textContent = 'Tur: %' + Math.max(0, Math.min(100, Math.round(w.progress / w.progMax * 100)));
+    if (w.bmp) $('#hExtra').textContent = 'Bitişe: ' + Math.round(Math.max(0, (w.dFin || 0) - w.fin[2])) + ' cm';
+    else if (w.mode === 'line') $('#hExtra').textContent = 'Tur: %' + Math.max(0, Math.min(100, Math.round(w.progress / w.progMax * 100)));
     else if (w.mode === 'sumo') $('#hExtra').textContent = 'Rakip: ' + w.def.opp.name; else $('#hExtra').textContent = 'Hedef: yeşil alan';
   }
 
@@ -373,6 +392,7 @@
   function closeOv() { $$('.ov').forEach(function (o) { o.remove(); }); }
   function ov(html) { closeOv(); var o = el('div', 'ov', html); document.body.appendChild(o); o.addEventListener('pointerdown', function (e) { if (e.target === o) closeOv(); }); return o; }
   function showWin(stars) {
+    if (cust) return showWinCustom();
     var d = def, last = idx === 3 && mode === 'sumo', t = world.t;
     var o = ov('<div class="mcard"><h2>🏆 Bölüm ' + (idx + 1) + ' tamamlandı!</h2><div class="sbar"><i>★</i><i>★</i><i>★</i></div>' +
       '<p style="text-align:center;margin-top:0">' + world.reason + '<br><b style="color:#fff">Süre: ' + t.toFixed(1) + ' sn</b> · ★★★ için ' + d.t3 + ' sn’den kısa yap</p>' +
@@ -383,6 +403,31 @@
     $('#mRetry', o).onclick = function () { closeOv(); newWorld(); };
     $('#mMenu', o).onclick = showMenu;
     if (last) $('#mRep', o).onclick = showReport; else $('#mNext', o).onclick = function () { closeOv(); if (idx < 3) loadLevel(mode, idx + 1); else { var mi = MODES.map(function (m) { return m.k; }).indexOf(mode); loadLevel(MODES[(mi + 1) % 3].k, 0); } };
+  }
+  function showWinCustom() {
+    var o = ov('<div class="mcard"><h2>🏆 Harita tamamlandı!</h2><p style="text-align:center;margin-top:0">' + world.reason + '<br><b style="color:#fff">Süre: ' + world.t.toFixed(1) + ' sn</b> · En iyi: ' + (save.b[lvKey()] || '–') + ' sn</p>' +
+      '<p style="margin:10px 0 2px;font-size:12px;letter-spacing:.14em;font-weight:900">PROGRAMININ PYTHON KODU</p><pre class="code"></pre><div class="row"><button class="btn" id="mRetry">↺ Tekrar</button><button class="btn" id="mMaps">🗺 Haritalarım</button></div></div>');
+    $('pre', o).textContent = getCode().trim(); $('#mRetry', o).onclick = function () { closeOv(); newWorld(); }; $('#mMaps', o).onclick = openMaps;
+  }
+  /* ---------- HARİTALARIM ---------- */
+  function playMap(id) { var m = MBMaps.get(id); if (!m) return; MBMaps.prepare(m).then(loadCustom); }
+  function editMap(m) { closeOv(); MBMaps.edit(m, function (r, test) { MBMaps.add(r); if (test) playMap(r.id); else openMaps(); }); }
+  function openMaps() {
+    var L = MBMaps.list(), tn = { line: '〰️ Çizgi', obstacle: '📦 Engel', sumo: '🥋 Sumo' };
+    var h = '<div class="mcard"><h2>🗺️ Haritalarım</h2><p>Yarışma parkurunu kendin kur: çiz, engel yerleştir ya da parkurun fotoğrafını yükle; programını bu haritada test et. Haritaları dosya olarak paylaşabilirsin.</p>';
+    h += L.length ? '<div class="mapl">' + L.map(function (m) { return '<div class="mi" data-id="' + m.id + '"><div><b>' + esc(m.name) + '</b><small>' + tn[m.type] + ' · ' + m.tl + ' sn' + (save.b['u' + m.id] ? ' · en iyi ' + save.b['u' + m.id] + ' sn' : '') + '</small></div><button class="btn pri" data-a="play">▶</button><button class="btn" data-a="edit">✏️</button><button class="btn" data-a="exp">⬇</button><button class="btn" data-a="del">🗑</button></div>'; }).join('') + '</div>' : '<p style="text-align:center;color:#c8cdf5">Henüz haritan yok. Aşağıdan yeni bir tane oluştur.</p>';
+    h += '<div class="mrow"><b>➕ Yeni harita</b><div class="row" style="margin-top:6px"><button class="btn" data-n="line">〰️ Çizgi takibi</button><button class="btn" data-n="obstacle">📦 Engelden kaçış</button><button class="btn" data-n="sumo">🥋 Sumo ringi</button></div></div>' +
+      '<div class="row"><label class="btn">📂 Dosyadan al<input id="mImp" type="file" accept=".json,application/json,image/*" hidden></label><button class="btn pri" id="mClose">Kapat</button></div><p style="font-size:12px">İpucu: Siyah çizgili bir parkur fotoğrafı/görseli seçersen otomatik çizgi haritasına dönüşür (.json = paylaşılan harita).</p></div>';
+    var o = ov(h);
+    $$('.mi', o).forEach(function (r) { var id = r.dataset.id; $$('button', r).forEach(function (b) { b.onclick = function () { var a = b.dataset.a, m = MBMaps.get(id);
+      if (a === 'play') playMap(id); else if (a === 'edit') editMap(m); else if (a === 'exp') MBMaps.exportMap(m); else if (confirm('“' + m.name + '” silinsin mi?')) { MBMaps.remove(id); openMaps(); } }; }); });
+    $$('[data-n]', o).forEach(function (b) { b.onclick = function () { editMap(MBMaps.blank(b.dataset.n)); }; });
+    $('#mClose', o).onclick = closeOv;
+    $('#mImp', o).onchange = function () {
+      var f = this.files[0]; if (!f) return;
+      if (/^image\//.test(f.type)) { MBMaps.fromImage(f, function (m) { editMap(m); }); return; }
+      var r = new FileReader(); r.onload = function () { try { var m = MBMaps.validate(JSON.parse(r.result)); if (!m) throw 0; MBMaps.add(m); toast('Harita eklendi'); openMaps(); } catch (e) { toast('Geçersiz harita dosyası'); } }; r.readAsText(f);
+    };
   }
   function showMenu() {
     var h = '<div class="mcard"><h2>Bölümler</h2><p>Üç mod, her modda dört bölüm. Daha kısa sürede bitirirsen daha çok yıldız!</p>';

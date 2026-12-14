@@ -138,7 +138,10 @@
     W.opp = null; W.obs = def.obs || []; W.goal = def.goal || null; W.track = null; W.ring = null;
     W.countdown = 0; W.off = 0; W.progress = 0; W.prevIdx = 0; W.cache = { step: -1 };
     W.beep = null; W.stats = { maxOff: 0 };
-    if (mode === 'line') {
+    if (mode === 'line' && def.bmp) {
+      W.bmp = def.bmp; W.fin = def.fin; W.bot.x = def.start[0]; W.bot.y = def.start[1]; W.bot.th = def.start[2] * DEG;
+      W.armed = false; W.trip = 0; W.px = W.bot.x; W.py = W.bot.y; W.nearD = 0;
+    } else if (mode === 'line') {
       var P = def.track(); W.track = { pts: P, n: P.length, hw: def.hw };
       var a = P[0], b = P[1]; W.bot.x = a[0]; W.bot.y = a[1]; W.bot.th = Math.atan2(b[1] - a[1], b[0] - a[0]);
     } else if (mode === 'obstacle') {
@@ -153,6 +156,7 @@
   }
   World.prototype.floorBlack = function (x, y) {
     var W = this;
+    if (W.bmp) { var B = W.bmp, c = Math.floor(x * B.res), r = Math.floor((W.size[1] - y) * B.res); return c >= 0 && r >= 0 && c < B.w && r < B.h && B.d[r * B.w + c] === 1; }
     if (W.mode === 'line') {
       var P = W.track.pts, n = W.track.n, hw = W.track.hw, i, a, b;
       // hızlı ön eleme
@@ -222,6 +226,17 @@
     if (W.steps % 12 === 0) { var tr = b.trail; tr.push([b.x, b.y]); if (tr.length > 900) tr.shift(); }
     if (W.mode === 'line') {
       var bw = BOT.R; if (b.x < bw) b.x = bw; if (b.y < bw) b.y = bw; if (b.x > W.size[0] - bw) b.x = W.size[0] - bw; if (b.y > W.size[1] - bw) b.y = W.size[1] - bw;
+      if (W.bmp) {
+        if (W.steps % 6 === 0) { var near = 99, q, ang, rr; for (rr = 0; rr <= 8 && near === 99; rr += 2) for (q = 0; q < (rr ? 12 : 1); q++) { ang = q * TAU / 12; if (W.floorBlack(b.x + Math.cos(ang) * rr, b.y + Math.sin(ang) * rr)) { near = rr; break; } } W.nearD = near; }
+        if (W.nearD > 8) W.off += dt; else W.off = 0;
+        W.trip += Math.hypot(b.x - W.px, b.y - W.py); W.px = b.x; W.py = b.y;
+        var df = Math.hypot(b.x - W.fin[0], b.y - W.fin[1]); W.dFin = df;
+        if (df > Math.max(40, W.fin[2] * 3)) W.armed = true;
+        if (W.armed && df <= W.fin[2]) W.finish('won', 'Bitiş çizgisine ulaştın!');
+        else if (W.off > 2.5) W.finish('lost', 'Çizgiyi kaybettin.');
+        else if (W.t > def.tl) W.finish('lost', 'Süre doldu.');
+        return;
+      }
       var nn = W.nearestTrack(), N = W.track.n;
       if (nn.d < 9) { var dl = nn.i - W.prevIdx; if (dl > N / 2) dl -= N; if (dl < -N / 2) dl += N; if (Math.abs(dl) < 30) { W.progress += dl; W.prevIdx = nn.i; } else W.prevIdx = nn.i; }
       if (nn.d > 8) W.off += dt; else W.off = 0;
@@ -363,6 +378,22 @@
     return { world: W, status: W.status, reason: W.reason, t: W.t, error: r.error, out: out, runner: r };
   }
 
-  var API = { World: World, LEVELS: LEVELS, makeAPI: makeAPI, runHeadless: runHeadless, BOT: BOT, DT: DT, rng: rng, clamp: clamp };
+  /* ---------- ÖZEL HARİTA -> def ---------- */
+  var OPPS = { cirak: { name: 'Çırak', speed: 28, detect: 0, spin: 0, charge: 0 }, savasci: { name: 'Savaşçı', speed: 70, detect: 45, spin: 35, charge: 70 }, usta: { name: 'Usta', speed: 100, detect: 60, spin: 55, charge: 86 }, matador: { name: 'Matador', speed: 100, detect: 60, spin: 60, charge: 92, dodge: true } };
+  function customDef(m, bmp) {
+    var d = { id: 'u' + m.id, name: m.name, tl: m.tl || 120, t3: 0, t2: 0, hints: [], custom: true, type: m.type, seed: 7 };
+    if (m.type === 'line') {
+      d.size = [200, 130]; d.bmp = bmp; d.start = m.start; d.fin = m.fin; d.hw = 1.25;
+      d.task = 'Kendi çizdiğin parkur: çizgiyi takip ederek <b>bitiş bölgesine</b> ulaş.'; d.gain = 'Kendi parkurunda algoritma testi'; d.ref = refLine(30, 4, 36);
+    } else if (m.type === 'obstacle') {
+      d.size = [200, 120]; d.start = m.start; d.goal = m.goal; d.obs = m.obs;
+      d.task = 'Kendi hazırladığın engel parkuru: engellere çarpmadan <b>yeşil alana</b> ulaş.'; d.gain = 'Kendi parkurunda algoritma testi'; d.ref = null;
+    } else {
+      d.size = [110, 110]; d.R = m.R; d.opp = OPPS[m.opp] || OPPS.savasci; d.ref = REF_SUMO;
+      d.task = 'Kendi ringin: rakibi <b>ringin dışına it</b>.'; d.gain = 'Kendi parkurunda algoritma testi';
+    }
+    return d;
+  }
+  var API = { customDef: customDef, OPPS: OPPS, World: World, LEVELS: LEVELS, makeAPI: makeAPI, runHeadless: runHeadless, BOT: BOT, DT: DT, rng: rng, clamp: clamp };
   if (typeof module === 'object' && module.exports) module.exports = API; else root.MBSim = API;
 })(typeof window !== 'undefined' ? window : globalThis);
