@@ -44,11 +44,41 @@
     return decodePng(m.png).then(function (b) { var d = S.customDef(m, b); d.img = b.img || null; return d; });
   }
 
+  /* ---- PDF / görsel kaynağı ---- */
+  var pdfLoading = null;
+  function loadPdfLib() {
+    if (root.pdfjsLib) return Promise.resolve();
+    if (!pdfLoading) pdfLoading = new Promise(function (ok, no) { var sc = document.createElement('script'); sc.src = 'vendor/pdfjs/pdf.min.js'; sc.onload = function () { root.pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdfjs/pdf.worker.min.js'; ok(); }; sc.onerror = function () { pdfLoading = null; no(new Error('PDF kütüphanesi yüklenemedi')); }; document.head.appendChild(sc); });
+    return pdfLoading;
+  }
+  function renderPdfPage(doc, n) {
+    return doc.getPage(n).then(function (pg) {
+      var v1 = pg.getViewport({ scale: 1 }), k = Math.min(1600 / v1.width, 1600 / v1.height), v = pg.getViewport({ scale: k });
+      var c = document.createElement('canvas'); c.width = Math.ceil(v.width); c.height = Math.ceil(v.height); var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+      return pg.render({ canvasContext: x, viewport: v }).promise.then(function () { return c; });
+    });
+  }
+  /* dosya -> {src: Image|Canvas, pdf: doc|null} */
+  function fileSource(file) {
+    return new Promise(function (ok, no) {
+      var isPdf = /pdf/i.test(file.type) || /\.pdf$/i.test(file.name || '');
+      var r = new FileReader();
+      r.onerror = function () { no(new Error('Dosya okunamadı')); };
+      if (isPdf) {
+        r.onload = function () { loadPdfLib().then(function () { return root.pdfjsLib.getDocument({ data: new Uint8Array(r.result) }).promise; }).then(function (doc) { return renderPdfPage(doc, 1).then(function (c) { ok({ src: c, pdf: doc }); }); }).catch(function (e) { no(e); }); };
+        r.readAsArrayBuffer(file);
+      } else {
+        r.onload = function () { var im = new Image(); im.onload = function () { ok({ src: im, pdf: null }); }; im.onerror = function () { no(new Error('Görsel açılamadı')); }; im.src = r.result; };
+        r.readAsDataURL(file);
+      }
+    });
+  }
+
   /* ------------------------------------------------ EDİTÖR */
   function edit(m0, done) {
     var m = JSON.parse(JSON.stringify(m0)), type = m.type;
     var tool = type === 'line' ? 'pen' : type === 'obstacle' ? 'box' : 'none';
-    var brush = 2.5, srcImg = null, thr = 128, sel = -1, drag = null;
+    var brush = 2.5, srcImg = null, pdfDoc = null, pdfPage = 1, thr = 128, sel = -1, drag = null;
     var base = document.createElement('canvas'), strokes = document.createElement('canvas'), fin = document.createElement('canvas');
     [base, strokes, fin].forEach(function (c) { c.width = FW * PXC; c.height = FH * PXC; });
     var bx = base.getContext('2d'), sx = strokes.getContext('2d'), fx = fin.getContext('2d');
@@ -157,10 +187,12 @@
       if (type === 'line') {
         var sz = el('label', 'lab', 'Kalınlık <input type="range" min="1.5" max="5" step=".5" value="' + brush + '">'); sz.querySelector('input').oninput = function () { brush = +this.value; }; box.appendChild(sz);
         if (tool === 'fin') { var fr = el('label', 'lab', 'Bitiş boyutu <input type="range" min="4" max="14" step="1" value="' + m.fin[2] + '">'); fr.querySelector('input').oninput = function () { m.fin[2] = +this.value; draw(); }; box.appendChild(fr); }
-        var up = el('label', 'btn', '🖼 Görsel yükle<input type="file" accept="image/*" hidden>'); up.querySelector('input').onchange = function () {
-          var f = this.files[0]; if (!f) return; var r = new FileReader(); r.onload = function () { var im = new Image(); im.onload = function () { srcImg = im; applyImg(); draw(); opts(); }; im.src = r.result; }; r.readAsDataURL(f); };
+        var up = el('label', 'btn', '📄 PDF / görsel yükle<input type="file" accept="application/pdf,.pdf,image/*" hidden>'); up.querySelector('input').onchange = function () {
+          var f = this.files[0]; if (!f) return; $('#edHelp', o).textContent = 'Dosya okunuyor…';
+          fileSource(f).then(function (r) { srcImg = r.src; pdfDoc = r.pdf; pdfPage = 1; applyImg(); draw(); opts(); $('#edHelp', o).textContent = 'Yüklendi. Çizgiler koyu görünmüyorsa “Eşik” kaydırıcısını oynat.'; }).catch(function (e) { $('#edHelp', o).textContent = '⚠️ ' + e.message; }); };
         box.appendChild(up);
-        if (srcImg) { var th = el('label', 'lab', 'Eşik <input type="range" min="40" max="220" value="' + thr + '">'); th.querySelector('input').oninput = function () { thr = +this.value; applyImg(); draw(); }; box.appendChild(th); add('🗑 Görseli kaldır', function () { srcImg = null; applyImg(); draw(); opts(); }); }
+        if (pdfDoc && pdfDoc.numPages > 1) { var pg = el('label', 'lab', 'Sayfa <input class="inp" type="number" min="1" max="' + pdfDoc.numPages + '" value="' + pdfPage + '" style="width:64px"> / ' + pdfDoc.numPages); pg.querySelector('input').onchange = function () { var n = clamp(+this.value || 1, 1, pdfDoc.numPages); pdfPage = n; renderPdfPage(pdfDoc, n).then(function (c) { srcImg = c; applyImg(); draw(); }); }; box.appendChild(pg); }
+        if (srcImg) { var th = el('label', 'lab', 'Eşik <input type="range" min="40" max="220" value="' + thr + '">'); th.querySelector('input').oninput = function () { thr = +this.value; applyImg(); draw(); }; box.appendChild(th); add('🗑 Görseli kaldır', function () { srcImg = null; pdfDoc = null; applyImg(); draw(); opts(); }); }
         add('↺ Hepsini temizle', function () { if (!confirm('Tüm çizgiler silinsin mi?')) return; sx.clearRect(0, 0, strokes.width, strokes.height); srcImg = null; applyImg(); draw(); opts(); });
       } else if (type === 'obstacle') {
         if (tool === 'move' && sel >= 0) add('🗑 Seçili engeli sil', function () { m.obs.splice(sel, 1); sel = -1; opts(); draw(); });
@@ -193,16 +225,14 @@
     if (m.type === 'sumo') { m.R = clamp(+m.R || 42, 30, 52); if (!S.OPPS[m.opp]) m.opp = 'savasci'; }
     return m;
   }
-  /* Görselden doğrudan çizgi haritası */
-  function fromImage(file, cb) {
-    var r = new FileReader(); r.onload = function () {
-      var im = new Image(); im.onload = function () {
-        var c = document.createElement('canvas'); c.width = FW * PXC; c.height = FH * PXC; var x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
-        var k = Math.min(c.width / im.width, c.height / im.height), w = im.width * k, h = im.height * k; x.drawImage(im, (c.width - w) / 2, (c.height - h) / 2, w, h);
-        var id = x.getImageData(0, 0, c.width, c.height), d = id.data; for (var i = 0; i < d.length; i += 4) { var l = d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11, v = l < 128 ? 0 : 255; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; } x.putImageData(id, 0, 0);
-        var m = blank('line'); m.name = (file.name || 'Görsel').replace(/\.[^.]+$/, '').slice(0, 30); m.png = c.toDataURL('image/png'); cb(m);
-      }; im.src = r.result;
-    }; r.readAsDataURL(file);
+  /* PDF/görselden doğrudan çizgi haritası */
+  function fromImage(file, cb, fail) {
+    fileSource(file).then(function (r) {
+      var im = r.src, c = document.createElement('canvas'); c.width = FW * PXC; c.height = FH * PXC; var x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+      var k = Math.min(c.width / im.width, c.height / im.height), w = im.width * k, h = im.height * k; x.drawImage(im, (c.width - w) / 2, (c.height - h) / 2, w, h);
+      var id = x.getImageData(0, 0, c.width, c.height), d = id.data; for (var i = 0; i < d.length; i += 4) { var l = d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11, v = l < 128 ? 0 : 255; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; } x.putImageData(id, 0, 0);
+      var m = blank('line'); m.name = (file.name || 'Parkur').replace(/\.[^.]+$/, '').slice(0, 30); m.png = c.toDataURL('image/png'); cb(m);
+    }).catch(function (e) { if (fail) fail(e); });
   }
 
   root.MBMaps = {

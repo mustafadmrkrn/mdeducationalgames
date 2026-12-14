@@ -417,7 +417,7 @@
     var h = '<div class="mcard"><h2>🗺️ Haritalarım</h2><p>Yarışma parkurunu kendin kur: çiz, engel yerleştir ya da parkurun fotoğrafını yükle; programını bu haritada test et. Haritaları dosya olarak paylaşabilirsin.</p>';
     h += L.length ? '<div class="mapl">' + L.map(function (m) { return '<div class="mi" data-id="' + m.id + '"><div><b>' + esc(m.name) + '</b><small>' + tn[m.type] + ' · ' + m.tl + ' sn' + (save.b['u' + m.id] ? ' · en iyi ' + save.b['u' + m.id] + ' sn' : '') + '</small></div><button class="btn pri" data-a="play">▶</button><button class="btn" data-a="edit">✏️</button><button class="btn" data-a="exp">⬇</button><button class="btn" data-a="del">🗑</button></div>'; }).join('') + '</div>' : '<p style="text-align:center;color:#c8cdf5">Henüz haritan yok. Aşağıdan yeni bir tane oluştur.</p>';
     h += '<div class="mrow"><b>➕ Yeni harita</b><div class="row" style="margin-top:6px"><button class="btn" data-n="line">〰️ Çizgi takibi</button><button class="btn" data-n="obstacle">📦 Engelden kaçış</button><button class="btn" data-n="sumo">🥋 Sumo ringi</button></div></div>' +
-      '<div class="row"><label class="btn">📂 Dosyadan al<input id="mImp" type="file" accept=".json,application/json,image/*" hidden></label><button class="btn pri" id="mClose">Kapat</button></div><p style="font-size:12px">İpucu: Siyah çizgili bir parkur fotoğrafı/görseli seçersen otomatik çizgi haritasına dönüşür (.json = paylaşılan harita).</p></div>';
+      '<div class="row"><label class="btn">📂 Dosyadan al<input id="mImp" type="file" accept=".json,application/json,application/pdf,.pdf,image/*" hidden></label><button class="btn pri" id="mClose">Kapat</button></div><p style="font-size:12px">İpucu: Siyah çizgili bir parkur PDF’i, fotoğrafı ya da görseli seçersen otomatik çizgi haritasına dönüşür (.json = paylaşılan harita).</p></div>';
     var o = ov(h);
     $$('.mi', o).forEach(function (r) { var id = r.dataset.id; $$('button', r).forEach(function (b) { b.onclick = function () { var a = b.dataset.a, m = MBMaps.get(id);
       if (a === 'play') playMap(id); else if (a === 'edit') editMap(m); else if (a === 'exp') MBMaps.exportMap(m); else if (confirm('“' + m.name + '” silinsin mi?')) { MBMaps.remove(id); openMaps(); } }; }); });
@@ -425,7 +425,7 @@
     $('#mClose', o).onclick = closeOv;
     $('#mImp', o).onchange = function () {
       var f = this.files[0]; if (!f) return;
-      if (/^image\//.test(f.type)) { MBMaps.fromImage(f, function (m) { editMap(m); }); return; }
+      if (/^image\//.test(f.type) || /pdf/i.test(f.type) || /\.pdf$/i.test(f.name)) { toast('Dosya okunuyor…'); MBMaps.fromImage(f, function (m) { editMap(m); }, function (e) { toast('Açılamadı: ' + e.message); }); return; }
       var r = new FileReader(); r.onload = function () { try { var m = MBMaps.validate(JSON.parse(r.result)); if (!m) throw 0; MBMaps.add(m); toast('Harita eklendi'); openMaps(); } catch (e) { toast('Geçersiz harita dosyası'); } }; r.readAsText(f);
     };
   }
