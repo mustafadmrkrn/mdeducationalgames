@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Açı Kuşu | MD Education Games</title>
-<meta name="description" content="Açı Kuşu: yön ve açı bloklarıyla kuşu solucana, sonra yuvasına ulaştır. 15 bölümde açıları, koşulları ve koordinatları öğren.">
+<meta name="description" content="Açı Kuşu: yön ve açı bloklarıyla kuşu solucana, sonra yuvasına ulaştır. 20 bölümde açıları, koşulları ve koordinatları öğren.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -78,6 +78,7 @@ button{cursor:pointer}
 .blk{position:relative;border-radius:11px;margin:4px 0;font-weight:900;font-size:14px;color:#fff;cursor:grab;touch-action:none;box-shadow:0 3px 0 rgba(0,0,0,.38);text-shadow:0 1px 0 rgba(0,0,0,.25);width:max-content;max-width:100%}
 .blk .hd{display:flex;align-items:center;gap:7px;padding:8px 12px;white-space:nowrap;flex-wrap:nowrap}
 .blk.H{background:linear-gradient(#ff8a5c,#e8582a)}
+.blk.G{background:linear-gradient(#4aa3ff,#2563eb)}.blk.T{background:linear-gradient(#2dd4bf,#0f9488)}.blk.R{background:linear-gradient(#fbbf24,#d97706);display:block;min-width:230px}
 .blk.if,.blk.ifelse{background:linear-gradient(#9d6bff,#7646e8);display:block;min-width:230px}
 .blk .slot{margin:0 8px 0 16px;padding:3px 6px 3px 8px;background:rgba(0,0,0,.24);border-radius:0 9px 9px 0;min-height:36px;box-shadow:inset 3px 0 0 rgba(255,255,255,.22)}
 .blk .mid{padding:6px 12px;font-size:13px;opacity:.95}
@@ -201,20 +202,27 @@ var PI=Math.PI;
    PROGRAM AĞACI
    ============================================================ */
 var nid=1;
-function N(t,o){var n={id:'b'+(nid++),t:t};if(o)for(var k in o)n[k]=o[k];if(t==='H'&&n.a==null)n.a=0;if(t==='if'||t==='ifelse'){n.a=n.a||[];n.c=n.c||{k:'noWorm',op:'<',v:50}}if(t==='ifelse')n.b=n.b||[];return n}
+function N(t,o){var n={id:'b'+(nid++),t:t};if(o)for(var k in o)n[k]=o[k];if(t==='H'&&n.a==null)n.a=0;if(t==='if'||t==='ifelse'){n.a=n.a||[];n.c=n.c||{k:'noWorm',op:'<',v:50}}if(t==='ifelse')n.b=n.b||[];if(t==='R'){n.a=n.a||[];n.k=n.k||3}if(t==='G'&&n.v==null)n.v=10;if(t==='T'){n.d=n.d||'L';if(n.v==null)n.v=90}return n}
 function H(a){return N('H',{a:a})}
+function G(v){return N('G',{v:v})}
+function T(d,v){return N('T',{d:d,v:v})}
+function R(k,a){return N('R',{k:k,a:a})}
+function kids(n){var r=[];if(n.t==='if'||n.t==='ifelse'||n.t==='R'){r.push(n.a||[]);if(n.b)r.push(n.b)}return r}
 function IF(c,a){return N('if',{c:c,a:a})}
 function IFE(c,a,b){return N('ifelse',{c:c,a:a,b:b})}
 function C(k,op,v){return{k:k,op:op||'<',v:v==null?50:v}}
-function count(p){var s=0;p.forEach(function(n){s++;if(n.a&&n.t!=='H')s+=count(n.a);if(n.b)s+=count(n.b)});return s}
+function count(p){var s=0;p.forEach(function(n){s++;kids(n).forEach(function(k){s+=count(k)})});return s}
 function clone(p){return JSON.parse(JSON.stringify(p))}
-function reid(p){p.forEach(function(n){n.id='b'+(nid++);if(n.a&&n.t!=='H')reid(n.a);if(n.b)reid(n.b)})}
+function reid(p){p.forEach(function(n){n.id='b'+(nid++);kids(n).forEach(reid)})}
 var CK={noWorm:'solucan yok',hasWorm:'solucan var',x:'x konumu',y:'y konumu'};
 function condTxt(c){if(c.k==='noWorm')return'!solucanVar';if(c.k==='hasWorm')return'solucanVar';return c.k+' '+c.op+' '+c.v}
 function toCode(p,ind){
   var s='',pad=Array(ind+1).join('  ');
   p.forEach(function(n){
     if(n.t==='H')s+=pad+'yon('+n.a+');\n';
+    else if(n.t==='G')s+=pad+'ilerle('+n.v+');\n';
+    else if(n.t==='T')s+=pad+(n.d==='L'?'solaDon(':'sagaDon(')+n.v+');\n';
+    else if(n.t==='R')s+=pad+'for (let i = 0; i < '+n.k+'; i++) {\n'+toCode(n.a,ind+1)+pad+'}\n';
     else if(n.t==='if')s+=pad+'if ('+condTxt(n.c)+') {\n'+toCode(n.a,ind+1)+pad+'}\n';
     else s+=pad+'if ('+condTxt(n.c)+') {\n'+toCode(n.a,ind+1)+pad+'} else {\n'+toCode(n.b,ind+1)+pad+'}\n';
   });return s;
@@ -224,62 +232,92 @@ function toCode(p,ind){
    ============================================================ */
 var RN=7,RW=4,SP=1;
 var LEVELS=[
- {n:'Doğu: 0°',task:'Kuşun yönünü <b>0°</b> yap. Yuva kuşun tam sağında!',
+ {n:'Doğu: 0°',task:'Kuşun yönünü <b>0°</b> yap. Yuva kuşun tam sağında!',prot:true,
   les:'<span class="big">Açı nedir?</span>Açı, bir yönün <b>dönme miktarıdır</b>. Bu oyunda tüm açılar <b>Doğu</b> (sağ taraf) yönünden başlar. Yani <b>0° = Doğu →</b>. Kuş hangi açıyla uçarsa o yöne gider.',
-  fact:'Pusula ve harita da yönleri açıyla söyler. Pilotlar “yönün 90°” gibi komutlar kullanır.',
+  fact:'Pusula ve haritalar da yönleri açıyla söyler. Pilotlar “yönün 90°” gibi komutlar kullanır.',
   hints:['Yuva kuşun tam sağında, yani doğuda.','Sağ yön kaç derece? Soldaki Açı Rehberi’ne bak: Doğu = 0°.','Cevap: “yön” bloğuna <b>0</b> yaz ve ▶ Çalıştır’a bas.'],
   bird:[10,50],nest:[82,50],h0:90,pal:['H'],conds:[],ref:function(){return[H(0)]},gain:'0° = Doğu yönü',hl:[0]},
- {n:'Kuzey: 90°',task:'Yuva kuşun tam yukarısında. Yönü <b>90°</b> yap.',
+ {n:'Kuzey: 90°',task:'Yuva kuşun tam yukarısında. Yönü <b>90°</b> yap.',prot:true,
   les:'<span class="big">Açı saat yönünün tersine artar</span>Doğudan başlayıp <b>çeyrek tur</b> (dik açı) saat yönünün tersine dönersen <b>90° = Kuzey ↑</b> olur. Dik açı = 90°.',
-  fact:'Dik açı kare bir köşede görülür: 90°. Bir tam turun dörtte biridir.',
+  fact:'Dik açı, bir karenin köşesinde görülür: 90°. Bir tam turun dörtte biridir.',
   hints:['Yuva yukarıda; yukarı yön kuzeydir.','Doğudan (0°) bir dik açı kadar dön.','Cevap: <b>90°</b>.'],
   bird:[50,10],nest:[50,82],h0:0,pal:['H'],conds:[],ref:function(){return[H(90)]},gain:'90° = Kuzey, dik açı',hl:[90]},
- {n:'Batı: 180°',task:'Yuva kuşun solunda. Hangi açı sola gider?',
-  les:'<span class="big">Yarım tur = 180°</span>İki dik açı yan yana gelirse <b>180°</b> olur ve tam ters yöne bakarsın: <b>180° = Batı ←</b>. Buna <b>doğru açı</b> (düz açı) denir.',
+ {n:'Batı: 180°',task:'Yuva kuşun solunda. Hangi açı sola gider?',prot:true,
+  les:'<span class="big">Yarım tur = 180°</span>İki dik açı yan yana gelirse <b>180°</b> olur ve tam ters yöne bakarsın: <b>180° = Batı ←</b>. Buna <b>düz açı</b> denir.',
   fact:'Düz açı bir doğru çizgi gibidir: iki dik açının toplamı.',
   hints:['Sol yön, doğunun tam tersidir.','Doğu 0°, kuzey 90°… sıradaki yön hangisi?','Cevap: <b>180°</b>.'],
   bird:[86,50],nest:[16,50],h0:90,pal:['H'],conds:[],ref:function(){return[H(180)]},gain:'180° = Batı, düz açı',hl:[180]},
- {n:'Güney: 270°',task:'Yuva aşağıda. Kuşu aşağı uçuracak açıyı bul.',
+ {n:'Güney: 270°',task:'Yuva aşağıda. Kuşu aşağı uçuracak açıyı bul.',prot:true,
   les:'<span class="big">Üç çeyrek tur = 270°</span>Doğudan başlayıp saat yönünün tersine <b>3 dik açı</b> dönersen <b>270° = Güney ↓</b> olur. Dört dik açı (360°) ise tam tur: tekrar Doğu.',
   fact:'360° tam turdur. Bu yüzden 360° ile 0° aynı yöndür.',
   hints:['Aşağı yön güneydir.','180° (batı) ile 360° (doğu) arasında kalan yön…','Cevap: <b>270°</b>.'],
   bird:[50,88],nest:[50,16],h0:0,pal:['H'],conds:[],ref:function(){return[H(270)]},gain:'270° = Güney, tam tur = 360°',hl:[270]},
- {n:'Köşegen: 45°',task:'Yuva sağ-yukarı çaprazda. Yön ne olmalı?',
+ {n:'Köşegen: 45°',task:'Yuva sağ-yukarı çaprazda. Yön ne olmalı?',prot:true,
   les:'<span class="big">Yarım dik açı = 45°</span>Doğu (0°) ile Kuzey (90°) arasının <b>tam ortası 45°</b>’dir. Çapraz giden bir yol hem sağa hem yukarı gider, ikisi de eşit miktarda.',
   fact:'Kare tahtanın köşegeni kenarlarla 45° açı yapar.',
   hints:['Yuva tam çaprazda: yatay ve dikey uzaklık eşit.','0° ile 90° arasının tam ortası kaç?','Cevap: <b>45°</b>.'],
   bird:[14,14],nest:[76,76],h0:270,pal:['H'],conds:[],ref:function(){return[H(45)]},gain:'45° = yarım dik açı (çapraz)',hl:[0,90]},
- {n:'Sol-Aşağı: 225°',task:'Yuva sol-aşağı çaprazda. 180° ve 270° arasını düşün.',
+ {n:'Sol-Aşağı: 225°',task:'Yuva sol-aşağı çaprazda. 180° ve 270° arasını düşün.',prot:true,
   les:'<span class="big">Açıları toplayarak bul</span><b>225° = 180° + 45°</b>. Önce batıya (180°), sonra 45° daha saat yönünün tersine dönersin. Diğer çaprazlar: 135° (sol-yukarı) ve 315° (sağ-aşağı).',
   fact:'Dört çapraz yön: 45°, 135°, 225°, 315°. Hepsi 90°’nin yarısı kadar fark eder.',
   hints:['Sol-aşağı yön batı ile güney arasındadır.','Batı 180°, güney 270°: ortası kaç?','Cevap: <b>225°</b>.'],
   bird:[86,86],nest:[26,26],h0:0,pal:['H'],conds:[],ref:function(){return[H(225)]},gain:'Açı toplama (180° + 45°)',hl:[180,270]},
- {n:'İletki ile Ölç',task:'Yuva tam çaprazda değil! <b>📐 İletki</b> ile ölç: fareyi yuvaya götür, açıyı oku.',
-  les:'<span class="big">İletki: açı ölçer</span>Her açı 45° veya 90° olmak zorunda değil. İletki, kuşun bulunduğu noktadan hedefe kaç derece olduğunu gösterir. <b>Fareyi (ya da parmağını) yuvaya götür</b>, ekranda açı yazar. Yaklaşık değer yeterli (±5°).',
-  fact:'Mühendisler ve mimarlar açıları iletkiyle ölçer. Dil bilgisi: iletki = “protractor”.',
-  hints:['Yuva doğunun biraz yukarısında; yani 0° ile 45° arasında.','Fareyi yuvanın üstüne getir, canvas’ta yazan açıyı oku.','Yaklaşık <b>30°</b> (±5° kabul).'],
-  bird:[10,20],nest:[80,60],h0:0,pal:['H'],conds:[],ref:function(){return[H(30)]},gain:'İletki ile açı ölçme',hl:[0,90]},
- {n:'Geniş Açı',task:'Yuva sol-yukarıda. 90°’den büyük bir açı gerekiyor.',
+ {n:'Tekrarla (Döngü)',seq:true,maxStep:10,task:'Yuva çok uzakta (60 adım), ama <b>ilerle</b> bloğu en fazla 10 adım atar. <b>Tekrarla</b> bloğunu kullan!',
+  les:'<span class="big">🔁 Döngü: tekrarla</span>Aynı işi arka arkaya yazmak yerine <b>tekrarla</b> bloğunun içine koyarsın. “tekrarla 6 kez: ilerle 10” = 60 adım. Bu yapıya <b>döngü</b> denir. Artık program <b>bir kez baştan sona</b> çalışır.',
+  fact:'Döngüler sayesinde bilgisayar milyonlarca işi birkaç satırla yapar.',
+  hints:['Önce yönü doğuya çevir: yön 0°.','ilerle en fazla 10 adım atar; 60 adım için 6 kez ilerlemelisin.','“tekrarla 6 kez” bloğunun içine “ilerle 10” koy.'],
+  bird:[10,50],nest:[72,50],h0:90,pal:['H','G','R'],conds:[],ref:function(){return[H(0),R(6,[G(10)])]},gain:'Döngü (tekrarla) kavramı',hl:[0]},
+ {n:'Merdiven',seq:true,maxStep:10,task:'Çapraz yolu bir duvar kapatıyor. Kuşu <b>merdiven</b> gibi gönder: önce doğuya, sonra kuzeye, tekrar tekrar.',
+  obs:[{a:[34,36],b:[36,34],r:2}],
+  les:'<span class="big">Döngüde iki açı</span>Bir döngünün içine birden fazla blok koyabilirsin. “yön 0° → ilerle 10 → yön 90° → ilerle 10” dörtlüsü bir <b>basamaktır</b>. Basamağı 4 kez tekrarlayınca merdiven olur ve kuş duvarın etrafından geçer.',
+  fact:'Piksel sanatı ve ızgara oyunları da yatay + dikey adımlarla çizilir.',
+  hints:['Çapraz (45°) yolda duvar var. Sadece 0° ve 90° kullan.','Basamak: yön 0°, ilerle 10, yön 90°, ilerle 10.','Bu dört bloğu “tekrarla 4 kez” içine koy.'],
+  bird:[10,10],nest:[50,50],h0:0,pal:['H','G','R'],conds:[],ref:function(){return[R(4,[H(0),G(10),H(90),G(10)])]},gain:'Döngü içinde birden fazla açı',hl:[0,90]},
+ {n:'Sola Dön',seq:true,maxStep:10,task:'Kuş doğuya bakıyor. Önce 40 adım ilerle, <b>sola dön</b> ve tekrar 40 adım ilerle. (Duvara dikkat!)',
+  obs:[{a:[28,42],b:[42,28],r:2}],
+  les:'<span class="big">↪️ Dönüş bloğu</span>“yön” bloğu <b>doğrudan</b> bir yön seçer (0° = doğu). “<b>sola dön 90°</b>” ise kuşun <b>bulunduğu yönden</b> 90° saat yönünün tersine döndürür: doğuya bakan kuş sola dönünce kuzeye bakar. “Sağa dön” ise saat yönünde döndürür.',
+  fact:'Araba kullanırken de “sola dön” demek yönün açısını değiştirmektir, haritadaki sabit bir yönü söylemek değil.',
+  hints:['Önce doğuya: tekrarla 4 kez ilerle 10.','Doğudan kuzeye dönmek için kaç derece? Dik açı = 90°.','tekrarla 4 { ilerle 10 }, sola dön 90°, tekrarla 4 { ilerle 10 }.'],
+  bird:[15,15],nest:[55,55],h0:0,pal:['G','T','R'],conds:[],ref:function(){return[R(4,[G(10)]),T('L',90),R(4,[G(10)])]},gain:'Göreli dönüş (sola / sağa dön)',hl:[0,90]},
+ {n:'Üçgen Yolu',seq:true,maxStep:10,task:'Önce <b>solucanı</b> al (doğuda), sonra yuvaya git. Kısa yol duvarla kapalı! Köşede <b>120°</b> dönmen gerekecek.',
+  obs:[{a:[20,42],b:[33,35],r:2}],worm:[50,25],
+  les:'<span class="big">Dış açı</span>Eşkenar üçgenin her iç açısı <b>60°</b>’dir. Köşede dönmen gereken açı ise <b>dış açıdır</b>: 180° − 60° = <b>120°</b>. Üç köşeyi dönünce toplam 3 × 120° = <b>360°</b> (tam tur) olur.',
+  fact:'Her çokgende dış açıların toplamı 360°’dir.',
+  hints:['Solucan 30 adım doğuda: tekrarla 3 kez ilerle 10.','Köşede iç açı 60°; döneceğin açı 180° − 60° = 120°.','tekrarla 3 { ilerle 10 }, sola dön 120°, tekrarla 3 { ilerle 10 }.'],
+  bird:[20,25],nest:[35,51],h0:0,pal:['G','T','R'],conds:[],ref:function(){return[R(3,[G(10)]),T('L',120),R(3,[G(10)])]},gain:'Dış açı ve üçgen (120°)',hl:[0,120]},
+ {n:'Kare Turu',seq:true,maxStep:20,task:'Solucan ve yuva karenin köşelerinde; köşegende duvar var. Karenin kenarlarını <b>döngüyle</b> dolaş.',
+  obs:[{a:[36,44],b:[44,36],r:2}],worm:[50,50],
+  les:'<span class="big">Kare = 4 dik açı</span>Karenin 4 kenarı eşit, 4 köşesi <b>90°</b>’dir. Köşede 90° dönersen tam tur 4 × 90° = <b>360°</b> eder. Bu yüzden “ilerle 20, sola dön 90” çiftini tekrarlayarak kare çizilir.',
+  fact:'Kare yolda dönüş açısı = 360° ÷ 4 köşe = 90°.',
+  hints:['Yön yok; kuş doğuya bakıyor. Kenar uzunluğu 20.','Her kenardan sonra sola dön 90°.','tekrarla 3 { ilerle 20, sola dön 90° } (dördüncü kenara gerek yok).'],
+  bird:[30,30],nest:[30,50],h0:0,pal:['G','T','R'],conds:[],ref:function(){return[R(3,[G(20),T('L',90)])]},gain:'Kare ve 360° ÷ 4 = 90°',hl:[0,90]},
+ {n:'Altıgen',seq:true,maxStep:20,task:'Altıgenin kenarlarını izle: solucan 3. köşede, yuva 5. köşede. Her köşede kaç derece dönmelisin?',
+  worm:[55,64.64],
+  les:'<span class="big">Dönüş açısı = 360° ÷ köşe sayısı</span>Altıgenin 6 köşesi var. Tam tur 360° olduğundan her köşede <b>360° ÷ 6 = 60°</b> dönersin. Üçgende 120°, karede 90°, altıgende 60°: köşe arttıkça dönüş küçülür.',
+  fact:'Arı peteği altıgendir: en az malzemeyle en çok alanı kaplar.',
+  hints:['Altıgen: 6 köşe. Tam tur kaç derece?','360° ÷ 6 = ?','tekrarla 5 { ilerle 20, sola dön 60° }.'],
+  bird:[35,30],nest:[25,47.32],h0:0,pal:['G','T','R'],conds:[],ref:function(){return[R(5,[G(20),T('L',60)])]},gain:'Çokgenlerde dönüş açısı (360° ÷ n)',hl:[0,60,120]},
+ {n:'İletki ve Döngü',seq:true,maxStep:10,prot:true,task:'Yuva tam çaprazda değil. <b>📐 İletkiyle</b> açıyı ölç, sonra <b>tekrarla</b> ile uçur. (±5° kabul)',
+  les:'<span class="big">İletki: açı ölçer</span>Her açı 45° ya da 90° olmak zorunda değil. İletki, kuşun noktasından hedefe kaç derece olduğunu gösterir. <b>Fareyi (ya da parmağını) yuvaya götür</b>, açı yazar. Sonra uzaklık için döngü kur.',
+  fact:'Mühendisler ve mimarlar açıları iletkiyle ölçer. İletki = “protractor”.',
+  hints:['Yuva doğunun biraz yukarısında: 0° ile 45° arasında.','Fareyi yuvanın üstüne getir, yazan açıyı oku: yaklaşık 30°.','yön 30°, tekrarla 8 { ilerle 10 }.'],
+  bird:[10,20],nest:[80,60],h0:0,pal:['H','G','R'],conds:[],ref:function(){return[H(30),R(8,[G(10)])]},gain:'İletkiyle açı ölçme + döngü',hl:[0,90]},
+ {n:'Geniş Açı',seq:true,maxStep:10,prot:true,task:'Yuva sol-yukarıda: 90°’den büyük bir açı. İletkiyle ölç, döngüyle uçur.',
   les:'<span class="big">Açı türleri</span><b>Dar açı</b>: 0°–90° arası. <b>Dik açı</b>: 90°. <b>Geniş açı</b>: 90°–180° arası. <b>Düz açı</b>: 180°. Yuva yukarı-sol olduğu için <b>geniş açı</b> kullanacaksın.',
   fact:'Bir üçgenin iç açıları toplamı her zaman 180°’dir.',
-  hints:['Yuva solda ve yukarıda: kuzey (90°) ile batı (180°) arasında.','İletkiyle ölç: 90°’den biraz fazla değil, 130° civarı.','Yaklaşık <b>130°</b>.'],
-  bird:[80,15],nest:[30,75],h0:0,pal:['H'],conds:[],ref:function(){return[H(130)]},gain:'Geniş açı (90°–180°)',hl:[90,180]},
- {n:'Bütünler: 270°–360°',task:'Yuva sağ-aşağıda. Açı 270° ile 360° arasında olacak.',
+  hints:['Yuva solda ve yukarıda: kuzey (90°) ile batı (180°) arası.','İletkiyle ölç: yaklaşık 130°.','yön 130°, tekrarla 8 { ilerle 10 }.'],
+  bird:[80,15],nest:[30,75],h0:0,pal:['H','G','R'],conds:[],ref:function(){return[H(130),R(8,[G(10)])]},gain:'Geniş açı (90°–180°)',hl:[90,180]},
+ {n:'270°–360° Arası',seq:true,maxStep:10,prot:true,task:'Yuva sağ-aşağıda. Açı 270° ile 360° arasında olacak.',
   les:'<span class="big">360°’den büyük sayıya gerek yok</span>270°–360° arası açılar <b>sağ-aşağı</b> bölgesindedir. <b>310° = −50°</b>: doğudan 50° saat yönünde (aşağı) dönmekle aynı yön. Açı 360°’ye ulaşınca başa döner: 360° = 0°.',
   fact:'Saat yönü “negatif”, saat yönünün tersi “pozitif” açıdır. 310° = −50° aynı yön.',
-  hints:['Yuva sağda ve aşağıda: güney (270°) ile doğu (360°) arası.','İletkiyi kullan. 270° den başlayıp doğuya yaklaşıyoruz.','Yaklaşık <b>310°</b>.'],
-  bird:[20,85],nest:[70,25],h0:90,pal:['H'],conds:[],ref:function(){return[H(310)]},gain:'270°–360° arası açılar',hl:[270,0]},
+  hints:['Yuva sağda ve aşağıda: güney (270°) ile doğu (360°) arası.','İletkiyle ölç: 270° den doğuya yaklaşıyoruz, yaklaşık 310°.','yön 310°, tekrarla 8 { ilerle 10 }.'],
+  bird:[20,85],nest:[70,25],h0:90,pal:['H','G','R'],conds:[],ref:function(){return[H(310),R(8,[G(10)])]},gain:'270°–360° arası açılar',hl:[270,0]},
  {n:'Önce Solucan',task:'Kuş önce <b>solucanı</b> alsın, sonra yuvaya gitsin! Eğer solucan yoksa 0°, varsa 90° yap.',
-  les:'<span class="big">Eğer – değilse</span>Program her adımda baştan çalışır. “Eğer <b>solucan yok</b> ise <b>0°</b> (doğu), değilse <b>90°</b> (kuzey)” dersen kuş önce solucana gider; solucanı alınca yön değişir ve yuvaya doğru uçar.',
+  les:'<span class="big">Eğer – değilse</span>Bu bölümden itibaren program <b>her adımda baştan</b> çalışır (tekrarla yok). “Eğer <b>solucan yok</b> ise <b>0°</b> (doğu), değilse <b>90°</b> (kuzey)” dersen kuş önce solucana gider; solucanı alınca yön değişir ve yuvaya uçar.',
   fact:'Bilgisayarlar böyle karar verir: koşul doğruysa bir iş, değilse başka bir iş yapar.',
   hints:['Solucan sağda, yuva solucanın tam üstünde.','“eğer-değilse” bloğunu al; koşulu “solucan yok” yap.','Eğer solucan yok → yön <b>0°</b>, değilse yön <b>90°</b>.'],
   bird:[10,20],worm:[60,20],nest:[60,82],h0:0,pal:['H','ifelse'],conds:['noWorm','hasWorm'],ref:function(){return[IFE(C('noWorm'),[H(0)],[H(90)])]},gain:'Eğer–değilse ile iki yön',hl:[0,90]},
- {n:'Çapraz Yolculuk',task:'Solucana sağ-aşağı, yuvaya sağ-yukarı gidiliyor. İki açı da çaprazda.',
-  les:'<span class="big">Çapraz açıları hatırla</span>Sağ-aşağı çapraz <b>315°</b> (= −45°), sağ-yukarı çapraz <b>45°</b>. İkisi de dik açının yarısı kadar, sadece yönleri farklı.',
-  fact:'315° ve 45°, doğu çizgisine göre simetriktir: biri aşağı, biri yukarı 45° sapar.',
-  hints:['Önce solucana: kuş sol-yukarıda, solucan sağ-aşağıda.','Sağ-aşağı çapraz kaç derece? Rehberdeki köşegen listesine bak.','Solucan yok → <b>315°</b>, değilse → <b>45°</b>.'],
-  bird:[10,80],worm:[46,44],nest:[82,80],h0:90,pal:['H','ifelse'],conds:['noWorm','hasWorm'],ref:function(){return[IFE(C('noWorm'),[H(315)],[H(45)])]},gain:'Çapraz açılar (315°, 45°)',hl:[315,45]},
- {n:'İki Farklı Açı',task:'İki ayrı açıyı iletkiyle ölç: kuştan solucana, solucandan yuvaya.',
+ {n:'İki Farklı Açı',prot:true,task:'İki ayrı açıyı iletkiyle ölç: kuştan solucana, solucandan yuvaya.',
   les:'<span class="big">Her görev ayrı bir açı</span>Kuştan solucana giden yönün açısı ile solucandan yuvaya giden yönün açısı <b>farklıdır</b>. İletki her zaman <b>kuşun o anki konumundan</b> ölçer: önce kuşun yanında, sonra solucanın yanında dene.',
   fact:'Navigasyon uygulamaları da yolu böyle parçalara böler: her parçada yeni bir yön.',
   hints:['İletkiyi kuşa koy ve fareyi solucana götür.','Solucana yaklaşık 37° ile gidilir; sonra yuva sol-yukarıda (geniş açı).','Solucan yok → <b>37°</b>, değilse → <b>127°</b> civarı.'],
@@ -287,7 +325,7 @@ var LEVELS=[
  {n:'x Konumuna Göre',task:'Kuş doğuya uçsun, <b>x</b> değeri 80 olunca aşağı dönsün!',
   les:'<span class="big">Koordinatlar</span>Haritadaki her nokta <b>(x, y)</b> ile bulunur. <b>x</b> sağa doğru artar (0–100), <b>y</b> yukarı doğru artar. “Eğer <b>x &lt; 80</b> ise yön 0° (doğu), değilse yön 270° (güney)”: kuş x=80’e gelince döner.',
   fact:'Kare ızgara üzerindeki her noktanın bir (x, y) adresi vardır: tıpkı oyun haritaları gibi.',
-  hints:['Kuş yukarıda, yuva sağ-aşağıda. Çapraz gidemezsin: fırtına bulutu yolu kapatıyor.','Önce doğuya git, sonra güneye dön. Dönüş noktasını x ile belirle.','Eğer <b>x &lt; 80</b> ise <b>0°</b>, değilse <b>270°</b>.'],
+  hints:['Kuş yukarıda, yuva sağ-aşağıda. Fırtına bulutu çapraz yolu kapatıyor.','Önce doğuya git, sonra aşağı dön. Dönüş noktasını x ile belirle.','Eğer <b>x &lt; 80</b> ise <b>0°</b>, değilse <b>270°</b>.'],
   bird:[10,85],nest:[85,20],h0:270,obs:[{a:[10,8],b:[60,64],r:3}],pal:['H','ifelse'],conds:['x','y'],ref:function(){return[IFE(C('x','<',80),[H(0)],[H(270)])]},gain:'Konuma (x) bağlı karar',hl:[0,270]},
  {n:'y Konumuna Göre',task:'Önce yukarı çık, <b>y</b> değeri 80 olunca doğuya dön.',
   les:'<span class="big">y yüksekliktir</span><b>y</b> değeri kuşun yüksekliğini gösterir. “Eğer <b>y &lt; 80</b> ise <b>90°</b> (kuzey), değilse <b>0°</b> (doğu)” programı kuşu 80 yüksekliğine kadar yukarı çıkarır, sonra yana döndürür.',
@@ -300,6 +338,7 @@ var LEVELS=[
   hints:['Dört yön gerekecek: 90° (kuzey), 0° (doğu), 180° (batı), tekrar 90°.','Solucan yok ise: y &lt; 70 iken 90°, değilse 0°. Solucan varsa: x &gt; 20 iken 180°, değilse 90°.','Dış blok: “solucan yok”. İç bloklar: “y &lt; 70” ve “x &gt; 20”.'],
   bird:[10,10],worm:[66,70],nest:[20,88],h0:0,obs:[{a:[38,8],b:[38,52],r:3}],pal:['H','if','ifelse'],conds:['noWorm','hasWorm','x','y'],ref:function(){return[IFE(C('noWorm'),[IFE(C('y','<',70),[H(90)],[H(0)])],[IFE(C('x','>',20),[H(180)],[H(90)])])]},gain:'İç içe koşullar ve koordinatlar',hl:[90,0,180]}
 ];
+
 var NL=LEVELS.length;
 LEVELS.forEach(function(l){l.obs=l.obs||[];if(!l.worm)l.worm=null});
 /* ============================================================
@@ -309,7 +348,30 @@ function norm(a){a=a%360;return a<0?a+360:a}
 function distSeg(px,py,a,b){var dx=b[0]-a[0],dy=b[1]-a[1],t=((px-a[0])*dx+(py-a[1])*dy)/(dx*dx+dy*dy);t=Math.max(0,Math.min(1,t));var cx=a[0]+t*dx,cy=a[1]+t*dy;return Math.hypot(px-cx,py-cy)}
 function evalCond(c,st){if(c.k==='noWorm')return!st.hw;if(c.k==='hasWorm')return st.hw;var v=c.k==='x'?st.x:st.y;return c.op==='<'?v<c.v:v>c.v}
 function exec(list,st){list.forEach(function(n){if(n.t==='H')st.h=norm(+n.a||0);else if(n.t==='if'){if(evalCond(n.c,st))exec(n.a,st)}else if(evalCond(n.c,st))exec(n.a,st);else exec(n.b||[],st)})}
+function simSeq(prog,L){
+  var st={x:L.bird[0],y:L.bird[1],h:L.h0,hw:false},path=[{x:st.x,y:st.y,h:st.h,hw:false}],pick=-1,res='time',steps=0,done=false,guard=0;
+  function push(){path.push({x:st.x,y:st.y,h:st.h,hw:st.hw})}
+  function mv(n){for(var i=0;i<n&&!done;i++){
+    if(++steps>700){done=true;return}
+    st.x+=Math.cos(st.h*PI/180)*SP;st.y+=Math.sin(st.h*PI/180)*SP;
+    if(L.worm&&!st.hw&&Math.hypot(st.x-L.worm[0],st.y-L.worm[1])<RW){st.hw=true;pick=path.length}
+    push();
+    if(Math.hypot(st.x-L.nest[0],st.y-L.nest[1])<RN&&(!L.worm||st.hw)){res='win';done=true;return}
+    if(st.x<0||st.x>100||st.y<0||st.y>100){res='out';done=true;return}
+    var hit=false;L.obs.forEach(function(o){if(distSeg(st.x,st.y,o.a,o.b)<o.r+1.2)hit=true});
+    if(hit){res='hit';done=true;return}
+  }}
+  function run(list){list.forEach(function(b){if(done)return;
+    if(b.t==='H'){st.h=norm(+b.a||0);push()}
+    else if(b.t==='G')mv(Math.max(0,Math.min(Math.round(+b.v||0),L.maxStep||100)));
+    else if(b.t==='T'){st.h=norm(st.h+(b.d==='L'?1:-1)*(+b.v||0));push();push()}
+    else if(b.t==='R'){for(var i=0;i<(+b.k||0)&&!done;i++){run(b.a||[]);if(++guard>3000)done=true}}
+  })}
+  run(prog);
+  return{path:path,res:res,pick:pick};
+}
 function simulate(prog,L){
+  if(L.seq)return simSeq(prog,L);
   var st={x:L.bird[0],y:L.bird[1],h:L.h0,hw:false},path=[{x:st.x,y:st.y,h:st.h,hw:false}],pick=-1,res='time',why=null;
   for(var i=0;i<420;i++){
     exec(prog,st);
@@ -327,7 +389,7 @@ function evalFirst(prog,L,at,hw,h){var st={x:at[0],y:at[1],h:h,hw:hw};exec(prog,
 /* ============================================================
    İLERLEME
    ============================================================ */
-var SK='mdg_ang_v1',save={s:{},u:1,p:{},a:{}};
+var SK='mdg_ang_v2',save={s:{},u:1,p:{},a:{}};
 try{var raw=localStorage.getItem(SK);if(raw){var o=JSON.parse(raw);if(o&&o.s)save=o;save.p=save.p||{};save.a=save.a||{}}}catch(e){}
 function persist(){try{localStorage.setItem(SK,JSON.stringify(save))}catch(e){}}
 function totalStars(){var t=0;for(var k in save.s)t+=save.s[k];return t}
@@ -376,11 +438,13 @@ function drawDial(head,extra){
   s+='<line x1="0" y1="0" x2="'+r+'" y2="0" stroke="rgba(255,255,255,.35)" stroke-width="1.5" stroke-dasharray="3 4"/><circle r="5" fill="#fff"/>';
   return s;
 }
+var prevPath=null;
 function updDial(){
+  prevPath=(L.seq&&prog.length)?simulate(prog,L).path:null;
   var h=previewHeading();$('#cdial').innerHTML=drawDial(h);
   [].forEach.call(document.querySelectorAll('#legend div'),function(d){var a=+d.dataset.a;d.classList.toggle('hl',(L.hl||[]).indexOf(a)>=0||(L.hl||[]).indexOf(a%360)>=0||(h!=null&&Math.round(h)%360===a))});
 }
-function previewHeading(){if(!L)return null;return evalFirst(prog,L,L.bird,false,L.h0)}
+function previewHeading(){if(!L)return null;if(L.seq)return prevPath&&prevPath.length>1?prevPath[1].h:L.h0;return evalFirst(prog,L,L.bird,false,L.h0)}
 /* ============================================================
    BLOK EDİTÖRÜ
    ============================================================ */
@@ -393,6 +457,7 @@ function inputNum(n,key,min,max,step,w){
   if(key==='a'){i.addEventListener('focus',function(){openDial(n,i)});i.addEventListener('click',function(){openDial(n,i)})}
   return i;
 }
+function inputGen(n,key,min,max,step){var i=el('input');i.type='number';i.min=min;i.max=max;i.step=step;i.value=n[key];function cl(){var v=+i.value;if(isNaN(v)||i.value==='')v=min;return Math.max(min,Math.min(max,Math.round(v)))}i.addEventListener('input',function(){var v=+i.value;if(!isNaN(v)){n[key]=Math.max(min,Math.min(max,v));savePg();updDial()}});i.addEventListener('change',function(){n[key]=cl();i.value=n[key];savePg();updDial()});i.addEventListener('pointerdown',function(e){e.stopPropagation()});return i}
 function selEl(vals,labels,cur,fn){
   var s=el('select');vals.forEach(function(v,i){var o=el('option',null,labels[i]);o.value=v;if(v===cur)o.selected=true;s.appendChild(o)});
   s.addEventListener('change',function(){fn(s.value)});s.addEventListener('pointerdown',function(e){e.stopPropagation()});return s;
@@ -401,6 +466,9 @@ function elNode(n,pv){
   var e=el('div','blk '+n.t+(pv?' pv':''));e.dataset.id=n.id;e.dataset.t=n.t;
   var hd=el('div','hd');
   if(n.t==='H'){hd.innerHTML='<i>🧭</i> yön ';hd.appendChild(inputNum(n,'a',0,359,5));hd.appendChild(document.createTextNode('°'));e.appendChild(hd);return e}
+  if(n.t==='G'){hd.innerHTML='<i>👣</i> ilerle ';hd.appendChild(inputGen(n,'v',1,L.maxStep||100,1));hd.appendChild(document.createTextNode(' adım'));e.appendChild(hd);return e}
+  if(n.t==='T'){hd.innerHTML='<i>↪️</i> ';hd.appendChild(selEl(['L','R'],['sola dön','sağa dön'],n.d,function(v){n.d=v;savePg();updDial()}));hd.appendChild(inputGen(n,'v',1,359,5));hd.appendChild(document.createTextNode('°'));e.appendChild(hd);return e}
+  if(n.t==='R'){hd.appendChild(document.createTextNode('🔁 tekrarla '));hd.appendChild(inputGen(n,'k',1,12,1));hd.appendChild(document.createTextNode(' kez'));e.appendChild(hd);var sr=el('div','slot');sr.dataset.owner=n.id;sr.dataset.key='a';if(!pv)(n.a||[]).forEach(function(c){sr.appendChild(elNode(c))});e.appendChild(sr);e.appendChild(el('div','ft'));return e}
   hd.appendChild(document.createTextNode('eğer '));
   var co=condOpts();if(co.indexOf(n.c.k)<0)n.c.k=co[0];
   hd.appendChild(selEl(co,co.map(function(k){return CK[k]}),n.c.k,function(v){n.c.k=v;if(v==='x'||v==='y'){n.c.v=n.c.v||50}savePg();renderWS()}));
@@ -418,19 +486,19 @@ function elNode(n,pv){
   return e;
 }
 function renderWS(){
-  var ws=$('#ws');ws.innerHTML='';ws.appendChild(el('div','hat','<span>▶</span> Her adımda çalış'));
+  var ws=$('#ws');ws.innerHTML='';ws.appendChild(el('div','hat','<span>▶</span> '+(L.seq?'Başla (bir kez çalışır)':'Her adımda çalış')));
   var root=el('div','slot root');root.dataset.owner='root';root.dataset.key='a';
   prog.forEach(function(n){root.appendChild(elNode(n))});ws.appendChild(root);updCount();updDial();
 }
 function updCount(){$('#cnt').innerHTML='BLOK <b>'+count(prog)+'</b>'}
 function renderPal(){
   var p=$('#pal');p.innerHTML='';
-  L.pal.forEach(function(t){var n=N(t,{a:t==='H'?90:[]});if(t==='H')n.a=90;var e=elNode(n,true);e.dataset.t=t;p.appendChild(e)});
+  L.pal.forEach(function(t){var n=newNode(t);var e=elNode(n,true);e.dataset.t=t;p.appendChild(e)});
 }
-function findNode(list,id){for(var i=0;i<list.length;i++){var n=list[i];if(n.id===id)return{list:list,i:i,n:n};if(n.t!=='H'){var r=n.a&&findNode(n.a,id);if(r)return r;r=n.b&&findNode(n.b,id);if(r)return r}}return null}
+function findNode(list,id){for(var i=0;i<list.length;i++){var n=list[i];if(n.id===id)return{list:list,i:i,n:n};var ks=kids(n);for(var j=0;j<ks.length;j++){var r=findNode(ks[j],id);if(r)return r}}return null}
 function slotArr(owner,key){if(owner==='root')return prog;var f=findNode(prog,owner);return f?f.n[key]:null}
 function savePg(){save.p[cur]=clone(prog);persist()}
-function newNode(t){return t==='H'?N('H',{a:90}):N(t,{a:[],b:t==='ifelse'?[]:undefined,c:C(condOpts()[0],'<',50)})}
+function newNode(t){if(t==='H')return N('H',{a:90});if(t==='G')return N('G',{v:Math.min(10,L.maxStep||10)});if(t==='T')return N('T',{d:'L',v:90});if(t==='R')return N('R',{k:3,a:[]});return N(t,{a:[],b:t==='ifelse'?[]:undefined,c:C(condOpts()[0],'<',50)})}
 /* --- açı kadranı (popup) --- */
 var dialFor=null;
 function openDial(n,input){
@@ -611,7 +679,8 @@ function draw(now){
   // iletki + önizleme (çalışmıyorken)
   if(!play&&prot){drawProtractor(c,L.bird[0],L.bird[1],19);if(L.worm)drawProtractor(c,L.worm[0],L.worm[1],15)}
   if(!play){
-    var h1=evalFirst(prog,L,L.bird,false,L.h0),has=prog.length>0;
+    if(L.seq&&prevPath){c.save();c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=3;c.setLineDash([3,8]);c.lineCap='round';c.lineJoin='round';c.beginPath();prevPath.forEach(function(q,i){var w=W2S(q.x,q.y);if(i)c.lineTo(w[0],w[1]);else c.moveTo(w[0],w[1])});c.stroke();c.restore()}
+    var h1=L.seq?0:evalFirst(prog,L,L.bird,false,L.h0),has=!L.seq&&prog.length>0;
     if(has)drawRay(c,L.bird[0],L.bird[1],h1,'#fff',Math.round(h1)+'°',46);
     if(L.worm&&has){var h2=evalFirst(prog,L,L.worm,true,h1);if(Math.round(h2)!==Math.round(h1)||true)drawRay(c,L.worm[0],L.worm[1],h2,'#7dfcff',Math.round(h2)+'°',46)}
     if(cursor){var a=W2S(L.bird[0],L.bird[1]),d=S2W(cursor.x,cursor.y),ang=norm(Math.atan2(d[1]-L.bird[1],d[0]-L.bird[0])*180/PI);
@@ -658,10 +727,12 @@ function analyze(s){
 function finishRun(){
   var s=play.sim,r=play.res;running=false;setRunBtn();$('#editor').classList.remove('locked');
   if(r==='win'){sfx('win');confetti(L.nest[0],L.nest[1]);banner('🎉 Kuş yuvasına ulaştı!','ok',1400);var a=attempts;setTimeout(function(){onWin(a)},1100);return}
-  sfx('fail');var an=analyze(s),msg='';
+  sfx('fail');
+  if(L.seq){var lp=s.path[s.path.length-1];var m0=(r==='hit'?'⚡ Kuş fırtına bulutuna / duvara çarptı!':r==='out'?'Kuş haritadan çıktı.':'Kuş yuvaya ulaşamadı.');banner(m0+'<br>Kuş son olarak <b>x='+Math.round(lp.x)+', y='+Math.round(lp.y)+'</b> konumundaydı'+(L.worm&&!lp.hw?' ve <b>solucanı almamıştı</b>':'')+'. Açıları ve adım sayılarını kontrol et.','bad',5200);if(attempts>=2&&hintsShown<attempts-1)revealHint();setTimeout(function(){if(!running){play=null;birdF=0}},1700);return}
+  var an=analyze(s),msg='';
   if(r==='hit')msg='⚡ Kuş fırtına bulutuna çarptı!';else if(r==='out')msg='Kuş haritadan çıktı.';else msg='Kuş yuvaya ulaşamadı.';
   var h2=Math.round(an.h);
-  if(LEVELS[cur].conds.indexOf('x')>=0&&cur>=12){msg+='<br>Kuş son olarak <b>x='+Math.round(s.path[s.path.length-1].x)+', y='+Math.round(s.path[s.path.length-1].y)+'</b> konumundaydı. Dönüş koşulunu bu değerlere göre ayarla.'}
+  if(LEVELS[cur].conds.indexOf('x')>=0&&cur>=17){msg+='<br>Kuş son olarak <b>x='+Math.round(s.path[s.path.length-1].x)+', y='+Math.round(s.path[s.path.length-1].y)+'</b> konumundaydı. Dönüş koşulunu bu değerlere göre ayarla.'}
   else if(an.diff!==0||true){
     var ad=Math.abs(Math.round(an.diff));
     if(ad<=4)msg+='<br>Yön neredeyse doğru ('+h2+'°), engelleri ve koşulları kontrol et.';
@@ -711,13 +782,13 @@ function showMenu(){
   var o=ov(h);[].forEach.call(o.querySelectorAll('.lv'),function(b){b.onclick=function(){closeOv();loadLevel(+b.dataset.i)}});
   $('#mClose',o).onclick=closeOv;$('#mRep',o).onclick=showReport;o.addEventListener('pointerdown',function(e){if(e.target===o)closeOv()});
 }
-var CONC=[['Temel yönler (0°, 90°, 180°, 270°)',0,3],['Çapraz ve ara açılar, iletki',4,8],['Eğer–değilse ile yön seçme',9,11],['Konuma (x, y) göre karar',12,14]];
+var CONC=[['Temel yönler (0°, 90°, 180°, 270°)',0,3],['Çapraz açılar (45°, 225°)',4,5],['Döngü ve dönüş açıları',6,11],['İletki ile açı ölçme',12,14],['Koşullar ve koordinatlar',15,19]];
 function showReport(){
   var tot=totalStars(),done=0;for(var i=0;i<NL;i++)if(save.s[i])done++;
   var h='<div class="mcard"><h2>📊 Karne</h2><p style="margin-top:0"><b style="color:#fff;font-size:18px">★ '+tot+' / '+(NL*3)+'</b> yıldız · '+done+' / '+NL+' bölüm tamamlandı</p>',weak=null;
   CONC.forEach(function(c){var g=0,m=0;for(var i=c[1];i<=c[2];i++){g+=save.s[i]||0;m+=3}var pc=Math.round(g/m*100);c.push(pc);h+='<div class="cr"><span>'+c[0]+'</span><span>%'+pc+'</span></div><div class="bar"><i style="width:'+pc+'%"></i></div>';if(!weak||pc<weak[4])weak=c});
   var note=!done?'Henüz başlamadın. İlk bölümde kuşun yönünü 0° yapıp uçur!':tot>=NL*3*.85?'Harikasın! Açıları, iletkiyi ve koordinatları çok iyi kullanıyorsun. Şimdi başka bir arkadaşına açı ile yön tarif etmeyi dene.':'Güzel ilerliyorsun. “'+weak[0]+'” konusunda daha az denemeyle çözerek yıldızlarını artırabilirsin. Açı hesaplarken önce iletkiyle ölçmeyi dene.';
-  h+='<p style="margin-top:12px"><b style="color:#8ff3e0">🌱 Gelişim notu:</b> '+note+'</p><div>'+['Açı ölçme','Yön ve koordinat','Koşullar (eğer)','Tahmin ve deneme'].map(function(k){return'<span class="kz">'+k+'</span>'}).join('')+'</div>';
+  h+='<p style="margin-top:12px"><b style="color:#8ff3e0">🌱 Gelişim notu:</b> '+note+'</p><div>'+['Açı ölçme','Döngü (tekrarla)','Koşullar (eğer)','Koordinatlar (x, y)'].map(function(k){return'<span class="kz">'+k+'</span>'}).join('')+'</div>';
   h+='<div class="row"><button class="btn" id="mClose">Kapat</button><button class="btn pri" id="mMenu">☰ Bölümler</button></div></div>';
   var o=ov(h);$('#mClose',o).onclick=closeOv;$('#mMenu',o).onclick=showMenu;
 }
@@ -727,8 +798,8 @@ function showReport(){
 function loadLevel(i){
   cur=Math.max(0,Math.min(NL-1,i));if(cur+1>save.u)save.u=cur+1;L=LEVELS[cur];
   prog=save.p[cur]?clone(save.p[cur]):[];reid(prog);
-  (function f(a){for(var k=a.length-1;k>=0;k--){if(L.pal.indexOf(a[k].t)<0){a.splice(k,1);continue}if(a[k].t!=='H'){f(a[k].a||[]);if(a[k].b)f(a[k].b)}}})(prog);
-  attempts=0;hintsShown=0;play=null;running=false;birdF=0;parts.length=0;prot=cur<9;$('#protBtn').classList.toggle('on',prot);
+  (function f(a){for(var k=a.length-1;k>=0;k--){if(L.pal.indexOf(a[k].t)<0){a.splice(k,1);continue}kids(a[k]).forEach(f)}})(prog);
+  attempts=0;hintsShown=0;play=null;running=false;birdF=0;parts.length=0;prot=!!L.prot;$('#protBtn').classList.toggle('on',prot);
   $('#lvname').textContent='Bölüm '+(cur+1)+' · '+L.n;$('#task').innerHTML=L.task;
   renderPal();renderWS();renderHints();renderGuide();updStars();setRunBtn();$('#editor').classList.remove('locked');closeOv();closeDial();
   fit();banner('Bölüm '+(cur+1)+': '+L.n,'',1400);
@@ -831,8 +902,8 @@ requestAnimationFrame(loop);
       d: 'Blokları sürükleyip birleştirerek robotu uzay istasyonundaki labirentten portala ulaştır. 25 bölümde komutları sıralamayı, döngüleri ve “eğer – değilse” kararlarını öğren. Ne kadar az blokla çözersen o kadar çok yıldız kazanırsın.',
       k: ['Algoritma ve sıralama', 'Döngü ve koşullar', 'Problem çözme ve hata ayıklama'] },
     'ang-1': { t: 'Açı Kuşu', back: 'lise-oyunlari.html', bg: ['#fed7aa', '#fbcfe8', '#c4b5fd'], main: '🐦', em: ['📐', '🧭', '🪱', '🪺'],
-      d: 'Kuşu önce solucana, sonra yuvasına ulaştır! “yön” bloğuyla açıyı ayarla: 0° doğu, 90° kuzey, 180° batı, 270° güney. İletkiyle açı ölç, “eğer – değilse” ve x/y konumu koşullarıyla kuşa karar vermeyi öğret. 15 bölümde açıları adım adım keşfet.',
-      k: ['Açı ve yön kavramı', 'Koordinatlar (x, y)', 'Koşullar (eğer – değilse)'] },
+      d: 'Kuşu önce solucana, sonra yuvasına ulaştır! “yön” bloğuyla açıyı ayarla: 0° doğu, 90° kuzey, 180° batı, 270° güney. İletkiyle açı ölç, “eğer – değilse” ve x/y konumu koşullarıyla kuşa karar vermeyi öğret. 20 bölümde açıları, döngüleri ve koşulları adım adım keşfet.',
+      k: ['Açı ve yön kavramı', 'Döngü (tekrarla)', 'Koşullar ve koordinatlar'] },
     'yilan': { t: 'Yılan Macerası', back: E, bg: ['#99f6e4', '#bbf7d0', '#fde68a'], main: '🐍', em: ['🍎', '🍇', '🐇', '🌿'],
       d: 'Yılan Macerası’nda turkuaz yılanı yönlendirerek bahçedeki meyveleri ve hayvanları yakala. Büyüdükçe dikkatli ol, kendine çarpma!',
       k: ['Yön bulma', 'Refleks', 'Planlama'] }
