@@ -71,6 +71,9 @@
     'lab-1': { t: 'Kod Labirenti', back: 'lise-oyunlari.html', bg: ['#c7d2fe', '#a5f3fc', '#fbcfe8'], main: '🤖', em: ['🧭', '🔁', '❓', '🪐'],
       d: 'Blokları sürükleyip birleştirerek robotu uzay istasyonundaki labirentten portala ulaştır. 25 bölümde komutları sıralamayı, döngüleri ve “eğer – değilse” kararlarını öğren. Ne kadar az blokla çözersen o kadar çok yıldız kazanırsın.',
       k: ['Algoritma ve sıralama', 'Döngü ve koşullar', 'Problem çözme ve hata ayıklama'] },
+    'ang-1': { t: 'Açı Kuşu', back: 'lise-oyunlari.html', bg: ['#fed7aa', '#fbcfe8', '#c4b5fd'], main: '🐦', em: ['📐', '🧭', '🪱', '🪺'],
+      d: 'Kuşu önce solucana, sonra yuvasına ulaştır! “yön” bloğuyla açıyı ayarla: 0° doğu, 90° kuzey, 180° batı, 270° güney. İletkiyle açı ölç, “eğer – değilse” ve x/y konumu koşullarıyla kuşa karar vermeyi öğret. 15 bölümde açıları adım adım keşfet.',
+      k: ['Açı ve yön kavramı', 'Koordinatlar (x, y)', 'Koşullar (eğer – değilse)'] },
     'yilan': { t: 'Yılan Macerası', back: E, bg: ['#99f6e4', '#bbf7d0', '#fde68a'], main: '🐍', em: ['🍎', '🍇', '🐇', '🌿'],
       d: 'Yılan Macerası’nda turkuaz yılanı yönlendirerek bahçedeki meyveleri ve hayvanları yakala. Büyüdükçe dikkatli ol, kendine çarpma!',
       k: ['Yön bulma', 'Refleks', 'Planlama'] }
