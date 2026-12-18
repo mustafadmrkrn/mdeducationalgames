@@ -49,7 +49,8 @@ button.go:disabled{opacity:.6;cursor:wait}
       '<label for="u">KULLANICI ADI</label><input id="u" autocapitalize="off" autocorrect="off" spellcheck="false" required>'+
       '<label for="p">ŞİFRE</label><input id="p" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" required>'+
       '<button class="go" id="go" type="submit">Giriş yap</button><div class="err" id="err"></div></form>'+
-      '<div class="links"><a href="index.html">← Misafir olarak oyna</a><a href="ogretmen.html">Öğretmen girişi</a></div>';
+      '<div class="links"><a href="index.html">← Misafir olarak oyna</a><a href="ogretmen.html">Öğretmen girişi</a></div>'+
+      '<a href="ogretmen.html" style="display:block;margin-top:14px;text-align:center;padding:12px;border-radius:14px;background:#2a3170;color:#fff;font-weight:900;text-decoration:none">👩‍🏫 Öğretmenim — hesap oluştur</a>';
     var c=document.getElementById('c');c.value=(q.get('s')||'').toUpperCase();
     if(c.value)document.getElementById('u').focus();else c.focus();
     document.getElementById('f').onsubmit=function(e){

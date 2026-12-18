@@ -80,7 +80,7 @@ var A=window.MDGAuth,T=A.teacher,app=document.getElementById('app');
 function $(s,r){return(r||document).querySelector(s)}function $$(s,r){return[].slice.call((r||document).querySelectorAll(s))}
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function toast(t){var e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){e.hidden=true},2600)}
-function fail(e){return e&&e.message==='Failed to fetch'?'İnternet bağlantını kontrol et':(e&&e.message)||'Bir hata oluştu'}
+function fail(e){return e&&e.message==='Failed to fetch'?'Sunucuya ulaşılamadı. İnternetini kontrol et; bu sayfa Claude önizlemesinde değil, kendi site adresinde (GitHub Pages) açılmalı':(e&&e.message)||'Bir hata oluştu'}
 
 var GN={'mouse-1':'Renkli Kareler','mouse-2':'Küçük Ressam','mouse-3':'Balon Şenliği','mouse-4':'Puzzle Bahçesi','mouse-5':'Tavşancık Koş!','mouse-6':'Hafıza Kartları','mouse-7':'Kum Saati',
  'klavye-1':'Meyve Sepeti','klavye-2':'Harf Yağmuru','klavye-3':'Labirentten Kaçış','klavye-4':'Kelimelerin Gücü','klavye-5':'Kayıp Harfler','klavye-6':'Kayıp Semboller',
