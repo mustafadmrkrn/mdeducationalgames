@@ -117,6 +117,18 @@ pre.code{margin:8px 0;background:#070b20;border:1px solid var(--ln);border-radiu
 .cr span:last-child{color:var(--mu)}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(10px);background:#fff;color:#11131e;padding:9px 18px;border-radius:999px;font-weight:900;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:3000;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
 #toast.on{opacity:1;transform:translateX(-50%)}
+ #edTabs{display:flex;border:1px solid var(--ln);border-radius:11px;overflow:hidden;letter-spacing:0}
+#edTabs button{border:0;background:var(--p2);color:var(--mu);font:900 12px 'Nunito Sans',sans-serif;padding:6px 12px;cursor:pointer}
+#edTabs button.on{background:#22d3ee;color:#06222a}
+#codeWrap{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;padding:8px}
+#codeWrap[hidden]{display:none}
+#snips{display:flex;gap:6px;flex-wrap:wrap}
+#snips button{border:1px solid var(--ln);background:var(--p3);color:#e8eeff;border-radius:10px;padding:6px 10px;font:800 12px 'JetBrains Mono',ui-monospace,monospace;cursor:pointer}
+#snips button:hover{background:#2f3770}
+#codeTa{flex:1;min-height:150px;resize:none;background:#080a18;color:#dfe6ff;border:1px solid var(--ln);border-radius:12px;padding:12px;font:600 14px/1.6 'JetBrains Mono',ui-monospace,monospace;tab-size:2;outline:none;white-space:pre}
+#codeTa:focus{border-color:#22d3ee}
+#codeErr{min-height:20px;font:800 13px 'Nunito Sans',sans-serif}#codeErr.bad{color:#ff7a9a}#codeErr.ok{color:#34d399}
+#codeHelp{font:700 12px/1.5 'Nunito Sans',sans-serif;color:var(--mu)}#codeHelp code{color:#67e8f9;font-family:'JetBrains Mono',monospace}
 @media (max-width:900px){
   #main{flex-direction:column;gap:8px;padding:8px;overflow:auto}
   #left{width:100%;min-width:0;flex-direction:column}
@@ -166,8 +178,14 @@ pre.code{margin:8px 0;background:#070b20;border:1px solid var(--ln);border-radiu
       <div id="editor">
         <aside id="pal"></aside>
         <div id="wsWrap">
-          <div id="wsHead"><span>PROGRAMIN</span><span id="cnt">BLOK <b>0</b></span></div>
+          <div id="wsHead"><div id="edTabs"><button class="on" data-m="b">🧩 Bloklar</button><button data-m="c">⌨️ Kod yaz</button></div><span id="cnt">BLOK <b>0</b></span></div>
           <div id="ws"></div>
+          <div id="codeWrap" hidden>
+            <div id="snips"></div>
+            <textarea id="codeTa" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" placeholder="Kodunu buraya yaz…&#10;ileriGit();&#10;solaDon();"></textarea>
+            <div id="codeErr"></div>
+            <div id="codeHelp"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -210,6 +228,162 @@ function toCode(p,ind){
   });
   return s;
 }
+
+/* ============================================================
+   KOD YAZMA: metinden blok ağacı
+   ============================================================ */
+var LABN={F:'ileri git',L:'sola dön',R:'sağa dön',rep:'tekrarla',until:'hedefe kadar tekrarla',if:'eğer',ifelse:'eğer – değilse'};
+function norm(t){return t.toLowerCase().replace(/\u0307/g,'').replace(/ç/g,'c').replace(/ğ/g,'g').replace(/ı/g,'i').replace(/ö/g,'o').replace(/ş/g,'s').replace(/ü/g,'u')}
+function PE(msg,line){return{pe:1,msg:msg,line:line}}
+function lex(src){
+  var T=[],i=0,line=1,n=src.length,ch;
+  while(i<n){
+    ch=src[i];
+    if(ch==='\n'){line++;i++;continue}
+    if(/\s/.test(ch)){i++;continue}
+    if((ch==='/'&&src[i+1]==='/')||ch==='#'){while(i<n&&src[i]!=='\n')i++;continue}
+    if(ch==='/'&&src[i+1]==='*'){i+=2;while(i<n&&!(src[i]==='*'&&src[i+1]==='/')){if(src[i]==='\n')line++;i++}i+=2;continue}
+    if('"\'“”‘’'.indexOf(ch)>=0){var j=i+1,sv='';while(j<n&&'"\'“”‘’'.indexOf(src[j])<0&&src[j]!=='\n'){sv+=src[j];j++}if(j>=n||src[j]==='\n')throw PE('Tırnak kapatılmamış',line);T.push({k:'s',v:sv,line:line});i=j+1;continue}
+    if(/[0-9]/.test(ch)){var m=/^[0-9]+/.exec(src.slice(i))[0];T.push({k:'n',v:+m,line:line});i+=m.length;continue}
+    if(/[A-Za-zÇĞİIÖŞÜçğıöşüâÂ_]/.test(ch)){var m2=/^[A-Za-zÇĞİIÖŞÜçğıöşüâÂ_0-9]+/.exec(src.slice(i))[0];T.push({k:'i',v:m2,x:norm(m2),line:line});i+=m2.length;continue}
+    var two=src.substr(i,2);
+    if(two==='<='||two==='++'||two==='=='||two==='!='||two==='>='){T.push({k:'p',v:two,line:line});i+=2;continue}
+    if('(){};!<>=,+-'.indexOf(ch)>=0){T.push({k:'p',v:ch,line:line});i++;continue}
+    throw PE('Anlayamadığım bir karakter var: “'+ch+'”',line);
+  }
+  T.push({k:'e',v:'',line:line});
+  return T;
+}
+var KNOWN=['ileriGit','solaDon','sagaDon','for','while','if','tekrarla'];
+function lev(a,b){var d=[],i,j;for(i=0;i<=a.length;i++){d[i]=[i]}for(j=1;j<=b.length;j++)d[0][j]=j;for(i=1;i<=a.length;i++)for(j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+function parseCode(src){
+  var T=lex(src),p=0;
+  function pk(){return T[p]}
+  function isP(v){return T[p].k==='p'&&T[p].v===v}
+  function eat(v,what){if(!isP(v))throw PE((what||'“'+v+'”')+' bekleniyordu'+(T[p].k==='e'?' ama kod bitti':' ama “'+(T[p].v||'')+'” bulundu'),T[p].line);p++}
+  function eatId(x,what){if(!(T[p].k==='i'&&T[p].x===x))throw PE((what||x)+' bekleniyordu',T[p].line);p++}
+  function semi(){if(isP(';'))p++}
+  function block(){
+    var open=T[p];eat('{','“{” (süslü parantez)');var list=stmts(true);
+    if(!isP('}'))throw PE('“{” ile açtığın blok kapatılmadı, sona “}” ekle',open.line);p++;return list;
+  }
+  function stmts(inner){
+    var out=[];
+    for(;;){
+      var t=T[p];
+      if(t.k==='e')break;
+      if(isP('}')){if(inner)break;throw PE('Fazladan “}” var',t.line)}
+      if(isP(';')){p++;continue}
+      if(t.k!=='i')throw PE('Burada komut bekleniyordu ama “'+(t.v||'')+'” var',t.line);
+      out.push(stmt());
+    }
+    return out;
+  }
+  function stmt(){
+    var t=T[p],x=t.x,nd;
+    if(x==='ilerigit'){p++;eat('(');eat(')');semi();nd=N('F');nd._l=t.line;return nd}
+    if(x==='soladon'){p++;eat('(');eat(')');semi();nd=N('L');nd._l=t.line;return nd}
+    if(x==='sagadon'){p++;eat('(');eat(')');semi();nd=N('R');nd._l=t.line;return nd}
+    if(x==='tekrarla'){p++;eat('(');var c=T[p];if(c.k!=='n')throw PE('tekrarla( ) içine bir sayı yaz. Örnek: tekrarla(4) { … }',c.line);p++;eat(')');nd=N('rep',{n:c.v});nd._l=t.line;nd.a=block();return nd}
+    if(x==='for'){
+      p++;eat('(');var toks=[],depth=0;
+      while(!(isP(')')&&depth===0)){if(T[p].k==='e')throw PE('for ( ) parantezi kapatılmadı',t.line);if(isP('('))depth++;if(isP(')'))depth--;toks.push(T[p]);p++}
+      p++;
+      var init=0,bound=null,le=false,k;
+      for(k=0;k<toks.length;k++){if(toks[k].k==='p'&&toks[k].v==='='&&toks[k+1]&&toks[k+1].k==='n'){init=toks[k+1].v;break}}
+      for(k=0;k<toks.length;k++){if(toks[k].k==='p'&&(toks[k].v==='<'||toks[k].v==='<=')&&toks[k+1]&&toks[k+1].k==='n'){bound=toks[k+1].v;le=toks[k].v==='<=';break}}
+      if(bound===null)throw PE('for döngüsünde tekrar sayısı bulunamadı. Örnek: for (let i = 0; i < 4; i++) { … }',t.line);
+      nd=N('rep',{n:bound-init+(le?1:0)});nd._l=t.line;nd.a=block();return nd;
+    }
+    if(x==='while'){
+      p++;eat('(');
+      if(!(isP('!')))throw PE('Bu oyunda yalnızca while (!hedefteMi()) { … } yazabilirsin',t.line);
+      p++;eatId('hedeftemi','hedefteMi');eat('(');eat(')');eat(')');
+      nd=N('until');nd._l=t.line;nd.a=block();return nd;
+    }
+    if(x==='if'){return ifStmt()}
+    if(x==='else')throw PE('“else” bir “if” bloğunun hemen ardından gelmeli: if (…) { … } else { … }',t.line);
+    var best=null,bd=99;KNOWN.forEach(function(kn){var d=lev(norm(kn),x);if(d<bd){bd=d;best=kn}});
+    throw PE('“'+t.v+'” diye bir komut bilmiyorum.'+(bd<=2?' Şunu mu demek istedin: '+best+(/^(ileriGit|solaDon|sagaDon)$/.test(best)?'();':' …')+'?':''),t.line);
+  }
+  function ifStmt(){
+    var t=T[p];p++;eat('(');
+    if(isP('!'))throw PE('“!” (değil) kullanma; bunun yerine eğer – değilse (else) bloğunu kullan',t.line);
+    eatId('yolvar','yolVar');eat('(');var c=T[p];if(c.k!=='s')throw PE('yolVar( ) içine tırnak içinde bir yön yaz: "ileride", "solda" ya da "sağda"',c.line);p++;
+    eat(')');eat(')');
+    var cx=norm(c.v),cond=cx==='ileride'?'ahead':cx==='solda'?'left':cx==='sagda'?'right':null;
+    if(!cond)throw PE('“'+c.v+'” diye bir yön yok. Şunlardan birini yaz: "ileride", "solda", "sağda"',c.line);
+    var a=block(),nd;
+    if(T[p].k==='i'&&T[p].x==='else'){
+      p++;var b;
+      if(T[p].k==='i'&&T[p].x==='if'){b=[ifStmt()]}else b=block();
+      nd=N('ifelse',{c:cond});nd.a=a;nd.b=b;
+    }else{nd=N('if',{c:cond});nd.a=a}
+    nd._l=t.line;return nd;
+  }
+  var res=stmts(false);
+  return res;
+}
+function checkProg(list,sp){
+  (function walk(a){a.forEach(function(n){
+    if(sp.pal.indexOf(n.t)<0)throw PE('Bu bölümde “'+LABN[n.t]+'” bloğu kullanılamıyor',n._l);
+    if(n.c&&condOpts().indexOf(n.c)<0)throw PE('Bu bölümde “'+CL[n.c]+'” koşulu yok. Kullanabileceklerin: '+condOpts().map(function(c){return CL[c]}).join(', '),n._l);
+    if(n.t==='rep'&&(n.n<2||n.n>12))throw PE('Tekrar sayısı 2 ile 12 arasında olmalı',n._l);
+    if(n.a)walk(n.a);if(n.b)walk(n.b);
+  })})(list);
+  var m=sp.max,c=count(list);
+  if(m&&c>m)throw PE('Blok sınırı: en fazla '+m+' blok kullanabilirsin (şu an '+c+')',0);
+}
+function cleanL(a){a.forEach(function(n){delete n._l;if(n.a)cleanL(n.a);if(n.b)cleanL(n.b)})}
+var edMode='b',codeBad=null;
+function codeMsg(e,kind){var h=$('#codeErr');if(!e){h.className='';h.textContent='';return}h.className=kind||'bad';h.textContent=e}
+function syncCode(){
+  $('#codeTa').value=toCode(prog,0);codeBad=null;codeMsg(prog.length?'✓ Kod hazır · '+count(prog)+' blok':'');renderSnips();
+}
+function onCodeInput(){
+  var src=$('#codeTa').value;
+  try{
+    var list=parseCode(src);checkProg(list,L.spec);cleanL(list);
+    prog=list;codeBad=null;updCount();savePg();codeMsg(list.length?'✓ Kod doğru · '+count(list)+' blok':'');
+  }catch(e){
+    if(!e||!e.pe)throw e;
+    codeBad=e;codeMsg('⚠ '+(e.line?'Satır '+e.line+': ':'')+e.msg,'bad');
+  }
+}
+function renderSnips(){
+  var sp=L.spec,box=$('#snips'),co=CL[condOpts()[0]],defs={
+    F:['ileriGit();','ileriGit();'],L:['solaDon();','solaDon();'],R:['sagaDon();','sagaDon();'],
+    rep:['for (…)','for (let i = 0; i < 3; i++) {\n  \n}'],until:['while (…)','while (!hedefteMi()) {\n  \n}'],
+    if:['if (…)','if (yolVar("'+co+'")) {\n  \n}'],ifelse:['if … else','if (yolVar("'+co+'")) {\n  \n} else {\n  \n}']
+  };
+  box.innerHTML='';
+  sp.pal.forEach(function(t){var d=defs[t];var b=el('button',null,d[0]);b.type='button';b.onclick=function(){insertSnip(d[1])};box.appendChild(b)});
+  var hp=['<code>ileriGit();</code> <code>solaDon();</code> <code>sagaDon();</code>'];
+  if(sp.pal.indexOf('rep')>=0)hp.push('<code>for (let i = 0; i &lt; 4; i++) { … }</code> ya da <code>tekrarla(4) { … }</code>');
+  if(sp.pal.indexOf('until')>=0)hp.push('<code>while (!hedefteMi()) { … }</code>');
+  if(sp.pal.indexOf('if')>=0)hp.push('<code>if (yolVar("'+co+'")) { … } else { … }</code> · yönler: '+condOpts().map(function(c){return'<code>"'+CL[c]+'"</code>'}).join(' '));
+  $('#codeHelp').innerHTML='Komutlar: '+hp.join(' · ');
+}
+function insertSnip(txt){
+  var ta=$('#codeTa'),a=ta.selectionStart,b=ta.selectionEnd,v=ta.value;
+  var pre=v.slice(0,a),post=v.slice(b);
+  if(pre&&!/\n$/.test(pre))txt='\n'+txt;
+  if(post&&!/^\n/.test(post))txt=txt+'\n';else if(!post)txt=txt+'\n';
+  ta.value=pre+txt+post;
+  var caret=txt.indexOf('  \n');caret=caret>=0?pre.length+caret+2:pre.length+txt.length;
+  ta.focus();ta.setSelectionRange(caret,caret);onCodeInput();
+}
+function setEd(m){
+  edMode=m;
+  [].forEach.call(document.querySelectorAll('#edTabs button'),function(b){b.classList.toggle('on',b.dataset.m===m)});
+  $('#ws').style.display=m==='b'?'':'none';$('#pal').style.display=m==='c'?'none':'';$('#codeWrap').hidden=m!=='c';
+  if(m==='c')syncCode();else renderWS();
+}
+[].forEach.call(document.querySelectorAll('#edTabs button'),function(b){b.onclick=function(){if(running)return;if(b.dataset.m==='b'&&codeBad){codeBad=null}setEd(b.dataset.m)}});
+$('#codeTa').addEventListener('input',onCodeInput);
+$('#codeTa').addEventListener('keydown',function(e){
+  if(e.key==='Tab'){e.preventDefault();var ta=this,a=ta.selectionStart;ta.value=ta.value.slice(0,a)+'  '+ta.value.slice(ta.selectionEnd);ta.setSelectionRange(a+2,a+2);onCodeInput()}
+});
 /* ============================================================
    BÖLÜM ÜRETİMİ
    ============================================================ */
@@ -314,8 +488,10 @@ function simulate(prog,L){
    İLERLEME
    ============================================================ */
 var SK='mdg_lab_v1',save={s:{},b:{},u:1,p:{}};
-try{var raw=localStorage.getItem(SK);if(raw){var o=JSON.parse(raw);if(o&&o.s)save=o;save.p=save.p||{}}}catch(e){}
-function persist(){try{localStorage.setItem(SK,JSON.stringify(save))}catch(e){}}
+/* Ortak bilgisayarlar için: ilerleme hiçbir yerde saklanmaz, her açılışta sıfırdan başlar. Eski kayıtlar da silinir. */
+try{localStorage.removeItem(SK)}catch(e){}
+function persist(){}
+function resetAll(){save.s={};save.b={};save.u=1;save.p={};loadLevel(0);toast('Tüm bölümler sıfırlandı')}
 function totalStars(){var t=0;for(var k in save.s)t+=save.s[k];return t}
 function updStars(){$('#stars').textContent='★ '+totalStars()+'/'+(NL*3)}
 /* ============================================================
@@ -601,6 +777,7 @@ function setRunning(v){
 function ease(x){return x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2}
 function startRun(){
   if(running){stopRun();return}
+  if(edMode==='c'&&codeBad){banner('⚠ Kodda hata var: '+codeBad.msg,'bad',3200);sfx('del');return}
   if(!prog.length){banner('Önce birkaç blok ekle!','bad');return}
   resetRobot();
   var s=simulate(prog,L);
@@ -673,10 +850,14 @@ function showWin(b,st){
 function showMenu(){
   var h='<div class="card"><h2>Bölümler</h2><p>Her bölümü bitirdikçe yenisinin kilidi açılır. Az blokla çözerek 3 yıldızı topla!</p><div id="lvgrid">';
   for(var i=0;i<NL;i++){var s=save.s[i]||0,lock=i+1>save.u;h+='<button class="lv'+(i===cur?' cur':'')+'" data-i="'+i+'"'+(lock?' disabled':'')+'><b>'+(i+1)+'</b><small>'+(s?'★★★'.slice(0,s):'')+'</small></button>'}
-  h+='</div><div class="row"><button class="btn" id="mClose">Kapat</button><button class="btn pri" id="mRep">📊 Karne</button></div></div>';
+  h+='</div><div class="row"><button class="btn" id="mClose">Kapat</button><button class="btn pri" id="mRep">📊 Karne</button></div><div class="row"><button class="btn" id="mReset">🗑 Tüm bölümleri sıfırla</button></div><p style="font-size:12px;margin-bottom:0">Bu oyun ilerlemeni saklamaz: sayfa yenilenince ya da yeniden açılınca her zaman baştan başlarsın.</p></div>';
   var o=ov(h);
   [].forEach.call(o.querySelectorAll('.lv'),function(b){b.onclick=function(){closeOv();loadLevel(+b.dataset.i)}});
   $('#mClose',o).onclick=closeOv;$('#mRep',o).onclick=showReport;
+  $('#mReset',o).onclick=function(){
+    var c=ov('<div class="card"><h2>Baştan başlansın mı?</h2><p>Tüm bölümlerdeki yıldızlar, kilit durumu ve yazdığın programlar silinir. Bu işlem geri alınamaz.</p><div class="row"><button class="btn" id="rNo">Vazgeç</button><button class="btn pri" id="rYes">Evet, sıfırla</button></div></div>');
+    $('#rNo',c).onclick=showMenu;$('#rYes',c).onclick=function(){closeOv();resetAll()};
+  };
   o.addEventListener('pointerdown',function(e){if(e.target===o)closeOv()});
 }
 var CONC=[['Sıralı komutlar (algoritma)',0,3],['Döngüler (tekrar)',4,8],['Koşullar (eğer)',9,11],['Eğer – değilse kararları',12,13],['Algoritma tasarlama ve labirent çözme',14,24]];
@@ -710,16 +891,17 @@ function loadLevel(i){
   $('#task').innerHTML=sp.task+(sp.max?'<small>Blok sınırı: '+sp.max+' · 3 yıldız için hedef: '+L.par+' blok</small>':'<small>3 yıldız için hedef: '+L.par+' blok</small>');
   $('#hintBtn').dataset.on='';
   renderPal();renderWS();updStars();setRunning(false);fit();resetRobot();closeOv();
+  if(edMode==='c')syncCode();
   banner('Bölüm '+(cur+1)+': '+sp.n,'',1400);
 }
 $('#runBtn').onclick=startRun;
 $('#resetBtn').onclick=function(){if(running)setRunning(false);resetRobot()};
-$('#clearBtn').onclick=function(){if(running)return;prog=[];renderWS();savePg();sfx('del')};
+$('#clearBtn').onclick=function(){if(running)return;prog=[];renderWS();savePg();sfx('del');if(edMode==='c')syncCode()};
 $('#speedBtn').onclick=function(){speedI=(speedI+1)%SPEEDS.length;this.textContent='⏩ '+SPEEDS[speedI]+'×'};
 $('#menuBtn').onclick=showMenu;
 $('#hintBtn').onclick=function(){banner('💡 '+L.spec.hint,'',5200)};
 $('#snd').onclick=function(){mute=!mute;this.textContent=mute?'🔇':'🔊'};
-document.addEventListener('keydown',function(e){if(e.key===' '&&!/BUTTON|SELECT/.test(document.activeElement.tagName)){e.preventDefault();startRun()}});
+document.addEventListener('keydown',function(e){if(e.key===' '&&!/BUTTON|SELECT|TEXTAREA|INPUT/.test(document.activeElement.tagName)){e.preventDefault();startRun()}});
 window.addEventListener('resize',function(){fit()});
 /* döngü */
 var T0=performance.now();
@@ -728,6 +910,8 @@ function loop(now){var t=(now-T0)/1000;stepPlay(now);draw(t);requestAnimationFra
 window.__lab={
   verify:function(){var out=[];for(var i=0;i<NL;i++){var c=compile(i),p=c.spec.ref(),s=simulate(p,c);out.push({lvl:i+1,res:s.res,blocks:count(p),par:c.par,moves:s.moves,size:c.w+'x'+c.h,max:c.spec.max||null,ok:s.res==='win'&&(!c.spec.max||count(p)<=c.spec.max)})}return out},
   load:function(i){loadLevel(i)},
+  parse:function(t){try{var l=parseCode(t);checkProg(l,L.spec);cleanL(l);return{ok:l}}catch(e){return{err:e}}},
+  setEd:setEd,
   solve:function(){prog=clone(L.spec.ref());reid(prog);renderWS();savePg()},
   state:function(){return{cur:cur,prog:prog,save:save}},
   unlockAll:function(){save.u=NL;persist()}
