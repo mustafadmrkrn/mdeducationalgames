@@ -23,7 +23,7 @@ button.go{width:100%;margin-top:18px;border:0;border-radius:16px;padding:16px;fo
 button.go:disabled{opacity:.6;cursor:wait}
 .err{margin-top:12px;min-height:22px;text-align:center;color:#ff8aa8;font-weight:800}
 .note{margin-top:10px;text-align:center;color:#ffd166;font-weight:800;font-size:14px}
-.links{margin-top:16px;display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:800}
+.seg{display:flex;gap:6px;background:#0b0e24;border-radius:14px;padding:4px;margin:12px 0}.seg button{flex:1;border:0;background:none;color:#9aa2d6;font:900 14px 'Nunito Sans',sans-serif;padding:10px;border-radius:11px;cursor:pointer}.seg button.on{background:#2a3170;color:#fff}.seg.r button.on{background:linear-gradient(135deg,#ff2a70,#ff6a3d)}.info{background:#10291f;border:1px solid #1f7a5d;color:#bff5e4;border-radius:14px;padding:14px;font-weight:700;line-height:1.5;margin-top:6px}.hint{margin-top:6px;color:#9aa2d6;font-size:12px;font-weight:700}.ok{color:#34d399!important}.links{margin-top:16px;display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:800}
 .links a{color:#9aa2d6;text-decoration:none}.links a:hover{color:#fff}
 .me{text-align:center}.me b{color:#34d399}
 .me .row{display:flex;gap:10px;margin-top:16px}.me .row a,.me .row button{flex:1;border:0;border-radius:14px;padding:13px;font:900 15px 'Nunito Sans',sans-serif;text-decoration:none;color:#fff;cursor:pointer;background:#2a3170;text-align:center}
@@ -35,32 +35,56 @@ button.go:disabled{opacity:.6;cursor:wait}
 <script>
 (function(){
   var A=window.MDGAuth,box=document.getElementById('box'),q=new URLSearchParams(location.search);
+  var mode='in',role=q.get('s')?'stu':'stu';
   function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function fe(ex){return ex.message==='Failed to fetch'?'İnternet bağlantını kontrol et (sayfa kendi site adresinde açılmalı)':ex.message}
   function me(){
     var s=A.student;
     box.innerHTML='<div class="me"><div class="logo">👋</div><h1>Merhaba, <b>'+esc(s.student.name)+'</b>!</h1><p class="sub">'+esc(s.cls.name)+' sınıfına giriş yaptın.</p>'+
       '<div class="row"><a class="p" href="index.html">🎮 Oyunlara git</a><button id="out">Çıkış yap</button></div></div>';
     document.getElementById('out').onclick=function(){A.logout(false);A.student=null;location.reload()};
   }
-  function form(){
-    box.innerHTML='<div class="logo">🎓</div><h1>Öğrenci Girişi</h1><p class="sub">Öğretmeninin verdiği kartı kullan.</p>'+
-      (q.get('sure')?'<div class="note">⏰ Oturum süren doldu, tekrar giriş yap.</div>':'')+
-      '<form id="f" autocomplete="off"><label for="c">SINIF KODU</label><input id="c" class="code" maxlength="8" inputmode="text" autocapitalize="characters" required>'+
-      '<label for="u">KULLANICI ADI</label><input id="u" autocapitalize="off" autocorrect="off" spellcheck="false" required>'+
-      '<label for="p">ŞİFRE</label><input id="p" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" required>'+
-      '<button class="go" id="go" type="submit">Giriş yap</button><div class="err" id="err"></div></form>'+
-      '<div class="links"><a href="index.html">← Misafir olarak oyna</a><a href="ogretmen.html">Öğretmen girişi</a></div>'+
-      '<a href="ogretmen.html" style="display:block;margin-top:14px;text-align:center;padding:12px;border-radius:14px;background:#2a3170;color:#fff;font-weight:900;text-decoration:none">👩‍🏫 Öğretmenim — hesap oluştur</a>';
-    var c=document.getElementById('c');c.value=(q.get('s')||'').toUpperCase();
-    if(c.value)document.getElementById('u').focus();else c.focus();
-    document.getElementById('f').onsubmit=function(e){
-      e.preventDefault();var go=document.getElementById('go'),er=document.getElementById('err');er.textContent='';go.disabled=true;go.textContent='Giriş yapılıyor…';
-      A.login(c.value,document.getElementById('u').value,document.getElementById('p').value).then(function(){location.href='index.html'},function(ex){
-        go.disabled=false;go.textContent='Giriş yap';er.textContent=ex.message==='Failed to fetch'?'İnternet bağlantını kontrol et':ex.message;
-      });
+  function draw(){
+    var up=mode==='up',stu=role==='stu',h='<div class="logo">🎓</div><h1>'+(up?'Hesap Oluştur':'Giriş Yap')+'</h1>'+
+      '<div class="seg"><button type="button" data-k="in" class="'+(up?'':'on')+'">Giriş yap</button><button type="button" data-k="up" class="'+(up?'on':'')+'">Hesap oluştur</button></div>'+
+      '<div class="seg r"><button type="button" data-r="stu" class="'+(stu?'on':'')+'">🎒 Öğrenci</button><button type="button" data-r="tch" class="'+(stu?'':'on')+'">👩‍🏫 Eğitmen</button></div>'+
+      (q.get('sure')?'<div class="note">⏰ Oturum süren doldu, tekrar giriş yap.</div>':'');
+    if(stu&&up){
+      h+='<div class="info">Öğrenci hesabını <b>eğitmenin</b> oluşturur. Eğitmeninin verdiği öğrenci kartındaki kullanıcı adı ve şifre ile <b>Giriş yap</b> sekmesinden girebilirsin.</div><button class="go" type="button" id="toin">Giriş yap sekmesine geç</button>';
+    }else{
+      h+='<form id="f" autocomplete="on">';
+      if(stu)h+='<label for="u">KULLANICI ADI</label><input id="u" autocapitalize="off" autocorrect="off" spellcheck="false" required><label for="p">ŞİFRE</label><input id="p" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" required>'+(q.get('s')?'<input id="c" type="hidden" value="'+esc(q.get('s').toUpperCase())+'">':'');
+      else{
+        if(up)h+='<label for="nm">ADIN SOYADIN</label><input id="nm" required autocomplete="name">';
+        h+='<label for="em">E-POSTA</label><input id="em" type="email" required autocomplete="email"><label for="pw">ŞİFRE</label><input id="pw" type="password" minlength="6" required autocomplete="'+(up?'new-password':'current-password')+'">';
+        if(up)h+='<label for="tc">EĞİTMEN KODU</label><input id="tc" class="code" placeholder="OGRT-XXXXXX" required autocapitalize="characters"><div class="hint">Eğitmen kodunu site yöneticisinden alabilirsin.</div>';
+      }
+      h+='<button class="go" id="go" type="submit">'+(up?'Hesabı oluştur':'Giriş yap')+'</button><div class="err" id="err"></div></form>';
+    }
+    h+='<div class="links"><a href="index.html">← Misafir olarak oyna</a></div>';
+    box.innerHTML=h;
+    [].forEach.call(box.querySelectorAll('[data-k]'),function(b){b.onclick=function(){mode=b.dataset.k;draw()}});
+    [].forEach.call(box.querySelectorAll('[data-r]'),function(b){b.onclick=function(){role=b.dataset.r;draw()}});
+    var ti=document.getElementById('toin');if(ti)ti.onclick=function(){mode='in';draw()};
+    var f=document.getElementById('f');if(!f)return;
+    var first=f.querySelector('input:not([type=hidden])');if(first)first.focus();
+    f.onsubmit=function(e){
+      e.preventDefault();var go=document.getElementById('go'),er=document.getElementById('err'),v=function(i){return document.getElementById(i).value};
+      er.className='err';er.textContent='';go.disabled=true;var old=go.textContent;go.textContent='Lütfen bekle…';
+      var p;
+      if(stu)p=A.login((document.getElementById('c')||{}).value||'',v('u'),v('p')).then(function(){location.href='index.html'});
+      else if(!up)p=A.teacher.signIn(v('em').trim(),v('pw')).then(function(){location.href='ogretmen.html'});
+      else{
+        try{localStorage.setItem('tch_pending',JSON.stringify({code:v('tc').trim().toUpperCase(),name:v('nm').trim()}))}catch(x){}
+        p=A.teacher.signUp(v('em').trim(),v('pw')).then(function(r){
+          if(r.session){location.href='ogretmen.html';return}
+          go.disabled=false;go.textContent=old;er.className='ok err';er.textContent='Hesap oluşturuldu. E-postana gelen doğrulama bağlantısına tıkla, sonra Giriş yap sekmesinden gir.';
+        });
+      }
+      p.catch(function(ex){go.disabled=false;go.textContent=old;var m=fe(ex);if(/Invalid login/i.test(m))m='E-posta ya da şifre hatalı';if(/already registered/i.test(m))m='Bu e-posta zaten kayıtlı, Giriş yap sekmesini dene';er.textContent=m});
     };
   }
-  if(A.student)me();else form();
+  if(A.student)me();else draw();
 })();
 </script>
 </body>

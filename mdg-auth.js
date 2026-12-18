@@ -117,7 +117,7 @@
       wipe();
       var sv = r.saves || {}; Object.keys(sv).forEach(function (k) { if (SYNC.test(k)) _set.call(localStorage, k, sv[k]); });
       _set.call(localStorage, DIRTY, '1');
-      var s = { token: r.token, student: r.student, cls: { name: r['class'].name, modules: r['class'].modules || [] }, code: String(code).toUpperCase() };
+      var s = { token: r.token, student: r.student, cls: { name: r['class'].name, modules: r['class'].modules || [] }, code: String((r['class'] && r['class'].code) || code || '').toUpperCase() };
       _set.call(sessionStorage, SESS, JSON.stringify(s));
       return s;
     });
