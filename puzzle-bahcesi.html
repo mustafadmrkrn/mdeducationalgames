@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
+<script src="mdg-auth.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Puzzle Bahçesi | MD Education Games</title>
@@ -339,7 +340,7 @@ function finish(){
   const tb=t<L.par?Math.round(50*(1-t/L.par)):0,pb=G.mistakes===0?20:0,total=G.score+tb+pb;
   const st=(t<=L.par&&G.mistakes<=1)?3:(t<=L.par*1.6&&G.mistakes<=3)?2:1;
   const prev=SAVE.prog[G.lv]||{stars:0,best:0,time:null},rec=total>prev.best;
-  SAVE.prog[G.lv]={stars:Math.max(prev.stars,st),best:Math.max(prev.best,total),time:prev.time?Math.min(prev.time,t):t};store.set(KEY,SAVE);
+  SAVE.prog[G.lv]={stars:Math.max(prev.stars,st),best:Math.max(prev.best,total),time:prev.time?Math.min(prev.time,t):t};store.set(KEY,SAVE);window.MDGAuth&&MDGAuth.report({level:G.lv+1,ok:true,stars:st,score:total,secs:t});
   setScore(total);$('#tm').className=t<=L.par?'good':'late';
   const next=G.lv<LEVELS.length-1;
   $('#ov').innerHTML=`<div class="res"><div style="font-size:14px;font-weight:800;letter-spacing:.1em;color:var(--mint)">SEVİYE ${G.lv+1} TAMAMLANDI</div><h2>${st===3?'Mükemmel!':st===2?'Çok iyi!':'Tamamlandı!'}</h2>

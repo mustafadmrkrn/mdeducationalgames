@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
+<script src="mdg-auth.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Renkli Kareler | MD Education Games</title>
@@ -475,7 +476,7 @@ function endLevel(){
   const avg=S.res.reduce((a,r)=>a+r.sec,0)/total;
   const prev=SAVE.prog[L.no]||{stars:0,best:0};
   const rec=S.score>prev.best;
-  SAVE.prog[L.no]={stars:Math.max(prev.stars,stars),best:Math.max(prev.best,S.score)};persist();
+  SAVE.prog[L.no]={stars:Math.max(prev.stars,stars),best:Math.max(prev.best,S.score)};persist();window.MDGAuth&&MDGAuth.report({level:L.no,ok:stars>=2,stars:stars,score:S.score});
   /* karışıklık analizi */
   const conf=Object.entries(S.conf).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>{const [a,b]=k.split('>');return `<li><b>${nm(a)}</b> rengini <b>${nm(b)}</b> ile ${v} kez karıştırdın.</li>`});
   const missed=[...new Set(S.res.filter(r=>!r.ok).map(r=>nm(r.ans)))];

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
+<script src="mdg-auth.js"></script>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Yılan Macerası | MD Education Games</title>
@@ -1595,6 +1596,7 @@
       gameState = 'GAMEOVER'; acc = 0; checkBest();
       const total = correctCount + wrongCount, accPct = total ? Math.round((correctCount / total) * 100) : 0;
       const stars = win ? (accPct >= 90 ? 3 : accPct >= 70 ? 2 : 1) : 0;
+      window.MDGAuth&&MDGAuth.report({level:'görev',ok:!!win,stars:stars,score:score,payload:{acc:accPct}});
       if (win) {
         sound.playBonusSound();
         for (let k = 0; k < 6; k++) setTimeout(() => burst(rnd(tile * 2, boardSize - tile * 2), rnd(tile * 2, boardSize / 2), pickOne(['#ff4e7d', '#45dfa4', '#fbbf24', '#38bdf8', '#a855f7']), 26, 5), k * 140);

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
+<script src="mdg-auth.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Açı Kuşu | MD Education Games</title>
@@ -727,7 +728,7 @@ function analyze(s){
 function finishRun(){
   var s=play.sim,r=play.res;running=false;setRunBtn();$('#editor').classList.remove('locked');
   if(r==='win'){sfx('win');confetti(L.nest[0],L.nest[1]);banner('🎉 Kuş yuvasına ulaştı!','ok',1400);var a=attempts;setTimeout(function(){onWin(a)},1100);return}
-  sfx('fail');
+  sfx('fail');window.MDGAuth&&MDGAuth.report({level:cur+1,ok:false,stars:0});
   if(L.seq){var lp=s.path[s.path.length-1];var m0=(r==='hit'?'⚡ Kuş fırtına bulutuna / duvara çarptı!':r==='out'?'Kuş haritadan çıktı.':'Kuş yuvaya ulaşamadı.');banner(m0+'<br>Kuş son olarak <b>x='+Math.round(lp.x)+', y='+Math.round(lp.y)+'</b> konumundaydı'+(L.worm&&!lp.hw?' ve <b>solucanı almamıştı</b>':'')+'. Açıları ve adım sayılarını kontrol et.','bad',5200);if(attempts>=2&&hintsShown<attempts-1)revealHint();setTimeout(function(){if(!running){play=null;birdF=0}},1700);return}
   var an=analyze(s),msg='';
   if(r==='hit')msg='⚡ Kuş fırtına bulutuna çarptı!';else if(r==='out')msg='Kuş haritadan çıktı.';else msg='Kuş yuvaya ulaşamadı.';
@@ -746,6 +747,7 @@ function finishRun(){
 function starsFor(a){return a<=1?3:a<=3?2:1}
 function onWin(a){
   var st=starsFor(a),prev=save.s[cur]||0;if(st>prev)save.s[cur]=st;if(save.u<cur+2&&cur+1<NL)save.u=cur+2;persist();updStars();
+  window.MDGAuth&&MDGAuth.report({level:cur+1,ok:true,stars:st,score:st,payload:{attempts:a}});
   showWin(a,st);play=null;birdF=0;
 }
 /* ============================================================

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
+<script src="mdg-auth.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Blok Kodlama | MD Education Games</title>
@@ -422,6 +423,7 @@ function win(){
   var old=save.l[S.lv],isBest=!old||r.tot>old.p;
   if(isBest)save.l[S.lv]={s:Math.max(r.st,old?old.s:0),p:r.tot,t:Math.round(r.t),b:r.b};else if(r.st>old.s)old.s=r.st;
   store.set(KEY,save);updScore();buildDots();
+  window.MDGAuth&&MDGAuth.report({level:S.lv+1,ok:true,stars:r.st,score:r.tot,secs:r.t,blocks:r.b});
   var last=S.lv===LV.length-1;
   var gain=['Sıralama','Sıralama','Sıralama','Döngü','Döngü','Döngü','Döngü','Koşul','Koşul','Koşul','İç içe döngü','Koşul + döngü','Algoritma','Algoritma','Algoritma'][S.lv];
   var timeLine=r.t<=L.par?'Hedef süreden hızlısın!':r.t<=L.par*2?'Biraz daha hızlı olursan tam bonus!':'Süre bonusu yok — tekrar dene.';

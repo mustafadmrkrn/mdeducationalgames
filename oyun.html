@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="tr"><head><meta charset="utf-8">
+<html lang="tr"><head>
+<script src="mdg-auth.js"></script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Oyun | MD Education Games</title>
 <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -266,6 +267,7 @@ const T=(f,ms)=>{const i=setInterval(f,ms);timers.push(i);return i},TO=(f,ms)=>{
 const stop=()=>{timers.forEach(i=>{clearInterval(i);clearTimeout(i)});timers=[];keyH=null};
 function timed(s){let t=s;info('⏱ '+t+' sn');T(()=>{t--;info('⏱ '+t+' sn');if(t<=0)end('Süre doldu!')},1000)}
 function end(msg){stop();let b=score;try{b=Math.max(score,+localStorage.getItem('b-'+Q)||0);localStorage.setItem('b-'+Q,b)}catch(e){}
+window.MDGAuth&&MDGAuth.report({level:'oyun',ok:true,score:score});
 const o=document.createElement('div');o.className='ov';o.innerHTML=`<div><h2>${msg}</h2><p>Puanın: <b>${score}</b> · En iyi: <b>${b}</b></p><button class="btn" onclick="start()">Tekrar Oyna</button> <a class="btn2" data-noconfirm href="${BACK}">Oyunlara Dön</a></div>`;st.appendChild(o)}
 document.addEventListener('keydown',e=>{if(keyH){if(e.key.startsWith('Arrow')||e.key==' ')e.preventDefault();keyH(e)}});
 const G={};

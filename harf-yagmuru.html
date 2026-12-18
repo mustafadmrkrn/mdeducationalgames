@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
+<script src="mdg-auth.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Harf Yağmuru | MD Education Games</title>
@@ -380,7 +381,7 @@ function finish(won){
   const att=S.hits+S.wrong+S.miss,acc=att?Math.round(S.hits/att*100):0,lpm=S.playT>3?Math.round(S.hits/(S.playT/60)):0;
   const stars=won?(acc>=90&&S.hearts>=2?3:acc>=75?2:1):(S.level>=3?1:0);
   const rec=S.score>SAVE.best;
-  SAVE.runs++;SAVE.best=Math.max(SAVE.best,S.score);SAVE.stars=Math.max(SAVE.stars,stars);SAVE.bestLevel=Math.max(SAVE.bestLevel,S.level);store.set(KEY,SAVE);
+  SAVE.runs++;SAVE.best=Math.max(SAVE.best,S.score);SAVE.stars=Math.max(SAVE.stars,stars);SAVE.bestLevel=Math.max(SAVE.bestLevel,S.level);store.set(KEY,SAVE);window.MDGAuth&&MDGAuth.report({level:'seviye '+S.level,ok:!!won,stars:stars,score:S.score,secs:S.playT,payload:{acc:acc,lpm:lpm}});
   const kaz=acc>=90?'Harfleri doğru buluyorsun, klavye bilgin güçlü.':acc>=70?'Harflerin çoğunu doğru buldun; karıştırdıklarını tekrar et.':'Harflerin yerini tanımaya devam et; sol/sağ el renklerine bak.';
   const hiz=lpm>=30?'Hızın çok iyi.':lpm>=15?'Hızın gelişiyor.':'Önce doğruluk, hız sonra gelir.';
   const gel=S.miss>S.wrong?'Damlalar suya düşmeden yakalamak için biraz daha hızlı ol.':S.wrong>3?'Tuşa basmadan önce harfi bul, acele etme.':'Harika gidiyorsun, bir üst seviyeye hazırsın.';

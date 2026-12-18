@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Öğretmen Paneli | MD Education Games</title>
+<script src="mdg-auth.js"></script>
+<script src="vendor/qr/qrcode.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0d1f;--p1:#12162f;--p2:#1a1f40;--p3:#242a55;--ln:rgba(150,165,255,.18);--pk:#ff2a70;--gn:#34d399;--cy:#22d3ee;--yl:#ffd166;--tx:#eef0ff;--mu:#9aa2d6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--tx);font-family:'Nunito Sans',system-ui,sans-serif}
+body{background:radial-gradient(900px 500px at 0 -10%,#ff2a7026,transparent 60%),radial-gradient(900px 600px at 100% 110%,#22d3ee1a,transparent 60%),var(--bg);min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--cy)}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:12px 18px;background:#0e1230ee;border-bottom:1px solid var(--ln);backdrop-filter:blur(8px)}
+.top b{font-size:11px;letter-spacing:.24em;color:var(--pk);display:block}.top h1{margin:0;font-size:19px;font-weight:900}
+.top .sp{flex:1}.top .who{color:var(--mu);font-weight:800;font-size:13px}
+.wrap{max-width:1100px;margin:0 auto;padding:18px}
+.btn{border:0;border-radius:12px;padding:10px 16px;font-weight:900;font-size:14px;background:var(--p3);color:#fff;cursor:pointer;transition:.12s;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:#2f3770;transform:translateY(-1px)}.btn.pri{background:linear-gradient(135deg,var(--pk),#ff6a3d)}.btn.gn{background:linear-gradient(135deg,var(--gn),#10b981);color:#04261b}.btn.sm{padding:6px 10px;font-size:12px;border-radius:9px}.btn.dg{background:#3a1626;color:#ff8aa8}
+.card{background:linear-gradient(160deg,#1c2145cc,#11152fcc);border:1px solid var(--ln);border-radius:20px;padding:18px}
+h2{margin:0 0 10px;font-size:22px;font-weight:900}h3{margin:0 0 8px;font-size:16px;font-weight:900}
+.mu{color:var(--mu);font-weight:700}
+input[type=text],input[type=email],input[type=password],textarea,select{width:100%;background:#0b0e24;border:2px solid var(--ln);border-radius:12px;padding:11px 13px;font-weight:700;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--cy)}
+textarea{min-height:130px;resize:vertical;line-height:1.5}
+label.l{display:block;margin:10px 0 4px;font-size:11px;letter-spacing:.16em;font-weight:900;color:#ff7aa6}
+.auth{max-width:440px;margin:40px auto}.tabs{display:flex;gap:6px;margin-bottom:14px}.tabs button{flex:1}.tabs .on{background:var(--cy);color:#06222a}
+.err{color:#ff8aa8;font-weight:800;min-height:20px;margin-top:8px}.ok{color:var(--gn);font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.cls{cursor:pointer;transition:.15s}.cls:hover{transform:translateY(-3px);border-color:var(--cy)}
+.cls .nm{font-size:20px;font-weight:900}.cls .cd{display:inline-block;margin-top:6px;background:#0b0e24;border:1px dashed var(--cy);border-radius:10px;padding:4px 10px;font:900 15px monospace;letter-spacing:.15em;color:var(--cy)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.chip{background:var(--p3);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800}
+.nav{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}.nav button{border:1px solid var(--ln);background:var(--p1);border-radius:12px;padding:9px 14px;font-weight:900;cursor:pointer}.nav .on{background:var(--cy);color:#06222a;border-color:transparent}
+table{width:100%;border-collapse:collapse}th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--ln);font-weight:700;font-size:14px;vertical-align:middle}th{font-size:11px;letter-spacing:.12em;color:var(--mu);text-transform:uppercase;white-space:nowrap}
+.scroll{overflow-x:auto}
+.mod{display:flex;gap:12px;align-items:flex-start;background:var(--p1);border:2px solid var(--ln);border-radius:14px;padding:12px;cursor:pointer;margin-bottom:8px}.mod.on{border-color:var(--gn);background:#10291f}
+.mod input{width:22px;height:22px;margin-top:2px;accent-color:#34d399;flex:none}.mod .e{font-size:24px}.mod b{display:block}.mod small{color:var(--mu);font-weight:700}
+.bar{height:8px;border-radius:8px;background:#2d3566;overflow:hidden;min-width:70px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--pk),var(--yl))}
+.pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:900;background:var(--p3)}.pill.g{background:#10291f;color:var(--gn)}.pill.w{background:#2e2610;color:var(--yl)}.pill.r{background:#3a1626;color:#ff8aa8}
+.ov{position:fixed;inset:0;z-index:100;background:rgba(5,7,20,.8);backdrop-filter:blur(5px);display:grid;place-items:center;padding:14px;overflow:auto}
+.modal{width:min(760px,100%);max-height:94vh;overflow:auto;background:linear-gradient(160deg,#272e63,#12162f);border:1px solid var(--ln);border-radius:24px;padding:20px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.linkbox{display:flex;gap:8px;align-items:center;background:#0b0e24;border:1px solid var(--ln);border-radius:12px;padding:8px 12px;word-break:break-all;font:800 14px monospace;color:var(--cy)}
+.note{background:#2a2410;border:1px solid #5a4a14;color:var(--yl);border-radius:12px;padding:10px 12px;font-weight:700;font-size:13px;line-height:1.5}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}.stat div{background:var(--p1);border:1px solid var(--ln);border-radius:14px;padding:10px 12px}.stat b{display:block;font-size:24px}.stat small{color:var(--mu);font-weight:800}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:#11131e;padding:10px 18px;border-radius:999px;font-weight:900;z-index:300}
+/* kartlar */
+#cards{display:none}
+.cardsheet{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.scard{background:#fff;color:#11131e;border:2px dashed #888;border-radius:14px;padding:12px 14px;display:flex;gap:12px;align-items:center;page-break-inside:avoid;break-inside:avoid}
+.scard .t{flex:1;min-width:0}.scard small{display:block;font-weight:900;letter-spacing:.14em;color:#c01050;font-size:9px}.scard h4{margin:0 0 4px;font-size:18px}
+.scard .f{font:800 13px monospace;margin-top:3px;word-break:break-all}.scard .f b{font:900 15px monospace}.scard .q{flex:none;width:92px;height:92px}.scard .q svg,.scard .q img{width:100%;height:100%}
+.scard .u{font:700 9px sans-serif;color:#555;margin-top:5px;word-break:break-all}
+@media print{
+  body{background:#fff!important}body>*{display:none!important}#cards{display:block!important}
+  #cards .pn{display:none}.cardsheet{gap:8px}.scard{border:1.5px dashed #888}
+  @page{size:A4;margin:10mm}
+}
+@media (max-width:700px){.cardsheet{grid-template-columns:1fr}.wrap{padding:12px}th,td{padding:7px 6px;font-size:13px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div><b>MD EDUCATION</b><h1>Öğretmen Paneli</h1></div>
+  <span class="sp"></span><span class="who" id="who"></span>
+  <a class="btn sm" href="index.html">🎮 Oyunlar</a>
+  <button class="btn sm" id="out" hidden>Çıkış</button>
+</header>
+<main class="wrap" id="app"></main>
+<div id="cards"></div>
+<div class="toast" id="toast" hidden></div>
+<script>
+(function(){
+'use strict';
+var A=window.MDGAuth,T=A.teacher,app=document.getElementById('app');
+function $(s,r){return(r||document).querySelector(s)}function $$(s,r){return[].slice.call((r||document).querySelectorAll(s))}
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function toast(t){var e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){e.hidden=true},2600)}
+function fail(e){return e&&e.message==='Failed to fetch'?'İnternet bağlantını kontrol et':(e&&e.message)||'Bir hata oluştu'}
+
+var GN={'mouse-1':'Renkli Kareler','mouse-2':'Küçük Ressam','mouse-3':'Balon Şenliği','mouse-4':'Puzzle Bahçesi','mouse-5':'Tavşancık Koş!','mouse-6':'Hafıza Kartları','mouse-7':'Kum Saati',
+ 'klavye-1':'Meyve Sepeti','klavye-2':'Harf Yağmuru','klavye-3':'Labirentten Kaçış','klavye-4':'Kelimelerin Gücü','klavye-5':'Kayıp Harfler','klavye-6':'Kayıp Semboller',
+ 'etk-1':'Think Steps','etk-2':'Bilim Kaşifleri','etk-3':'Kodlama Macerası','etk-4':'Uzay & Gezegenler','etk-5':'Blok Kodlama','yilan':'Yılan Macerası',
+ 'sinif9-1':'Yazı Ustası','puz-1':'Bilgi Puzzle','lab-1':'Kod Labirenti','ang-1':'Açı Kuşu','mbot-1':'mBot Simülatör'};
+var TOT={'lab-1':25,'ang-1':20,'mbot-1':12,'puz-1':8};
+var KAZ={'lab-1':'algoritma, döngü ve koşul','ang-1':'açı kavramı, döngü ve koşullar','mbot-1':'sensör mantığı ve blok/Python kodlama','puz-1':'bilgi ve muhakeme','sinif9-1':'on parmak yazma',
+ mouse:'fare kontrolü ve el-göz koordinasyonu',klavye:'klavye tanıma ve yazma hızı',etk:'mantık ve temel kodlama'};
+function modName(id){var m=A.mods.filter(function(x){return x.id===id})[0];return m?m.t:id}
+function modOfGame(g){return A.modOf(g)}
+function rel(d){if(!d)return'—';var s=(Date.now()-new Date(d).getTime())/1000,dy=Math.floor(s/86400);if(s<90)return'şimdi';if(s<3600)return Math.floor(s/60)+' dk önce';if(dy<1)return'bugün';if(dy===1)return'dün';return dy+' gün önce'}
+function mins(s){s=+s||0;return s<60?Math.round(s)+' sn':Math.round(s/60)+' dk'}
+function linkFor(code){return new URL('giris.html',location.href).href+'?s='+code}
+function qrSvg(text){try{var q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){return''}}
+function download(name,text){var b=new Blob(['\ufeff'+text],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}
+function csv(rows){return rows.map(function(r){return r.map(function(c){c=String(c==null?'':c);return/[;"\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(';')}).join('\r\n')}
+
+var st={cls:null,tab:'ogr',students:[],mods:[]};
+
+/* ---------- giriş / kayıt ---------- */
+function authView(){
+  $('#who').textContent='';$('#out').hidden=true;
+  app.innerHTML='<div class="auth card"><h2 style="text-align:center">👩‍🏫 Öğretmen Girişi</h2><div class="tabs"><button class="btn on" data-t="in">Giriş yap</button><button class="btn" data-t="up">Kayıt ol</button></div><form id="af" autocomplete="on"></form></div>';
+  var mode='in';
+  function draw(){
+    $$('.tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.t===mode)});
+    $('#af').innerHTML=(mode==='up'?'<label class="l">ADIN SOYADIN</label><input type="text" id="nm" required autocomplete="name">':'')+
+      '<label class="l">E-POSTA</label><input type="email" id="em" required autocomplete="email"><label class="l">ŞİFRE</label><input type="password" id="pw" minlength="6" required autocomplete="'+(mode==='up'?'new-password':'current-password')+'">'+
+      (mode==='up'?'<label class="l">ÖĞRETMEN KODU</label><input type="text" id="tc" required placeholder="OGRT-XXXXXX" autocapitalize="characters"><div class="mu" style="margin-top:6px;font-size:12px">Öğretmen kodunu site yöneticisinden alabilirsin.</div>':'')+
+      '<button class="btn pri" style="width:100%;justify-content:center;margin-top:14px;padding:13px" type="submit">'+(mode==='up'?'Hesap oluştur':'Giriş yap')+'</button><div class="err" id="er"></div>';
+  }
+  $$('.tabs button').forEach(function(b){b.onclick=function(){mode=b.dataset.t;draw()}});draw();
+  $('#af').onsubmit=function(e){
+    e.preventDefault();var er=$('#er');er.textContent='';er.className='err';var em=$('#em').value.trim(),pw=$('#pw').value;
+    var btn=$('button[type=submit]');btn.disabled=true;
+    var p;
+    if(mode==='up'){
+      var nm=$('#nm').value.trim(),tc=$('#tc').value.trim();
+      localStorage.setItem('tch_pending',JSON.stringify({code:tc,name:nm}));
+      p=T.signUp(em,pw).then(function(r){
+        if(!r.session){er.className='ok err';er.textContent='Hesap oluşturuldu. E-postana gelen doğrulama bağlantısına tıkla, sonra “Giriş yap” sekmesinden gir.';btn.disabled=false;throw 'stop'}
+      }).then(boot);
+    }else p=T.signIn(em,pw).then(boot);
+    p.catch(function(x){if(x==='stop')return;btn.disabled=false;var m=fail(x);if(/Invalid login/i.test(m))m='E-posta ya da şifre hatalı';if(/already registered/i.test(m))m='Bu e-posta zaten kayıtlı, giriş yapmayı dene';er.textContent=m});
+  };
+}
+function codeView(){
+  app.innerHTML='<div class="auth card"><h2 style="text-align:center">🔑 Öğretmen kodu</h2><p class="mu" style="text-align:center">Hesabını öğretmen olarak etkinleştirmek için site yöneticisinden aldığın kodu gir.</p><form id="cf"><label class="l">ÖĞRETMEN KODU</label><input type="text" id="tc" required placeholder="OGRT-XXXXXX" autocapitalize="characters"><label class="l">ADIN SOYADIN</label><input type="text" id="nm" required><button class="btn pri" style="width:100%;justify-content:center;margin-top:14px" type="submit">Etkinleştir</button><div class="err" id="er"></div></form><p style="text-align:center"><button class="btn sm" id="lo">Çıkış</button></p></div>';
+  $('#lo').onclick=function(){T.signOut();authView()};
+  $('#cf').onsubmit=function(e){e.preventDefault();T.rpc('mdg_claim_teacher',{p_code:$('#tc').value,p_name:$('#nm').value}).then(function(ok){if(ok){localStorage.removeItem('tch_pending');boot()}else $('#er').textContent='Kod hatalı'},function(x){$('#er').textContent=fail(x)})};
+}
+function boot(){
+  var s=T.session();if(!s){authView();return}
+  T.rpc('mdg_is_teacher',{}).then(function(is){
+    if(is)return true;
+    var pend=null;try{pend=JSON.parse(localStorage.getItem('tch_pending')||'null')}catch(e){}
+    if(pend&&pend.code)return T.rpc('mdg_claim_teacher',{p_code:pend.code,p_name:pend.name||''}).then(function(ok){localStorage.removeItem('tch_pending');return ok});
+    return false;
+  }).then(function(is){if(!is){codeView();return}
+    $('#who').textContent=(s.user&&s.user.email)||'';$('#out').hidden=false;home();
+  }).catch(function(x){authView();var er=$('#er');if(er)er.textContent=fail(x)});
+}
+$('#out').onclick=function(){T.signOut();authView()};
+
+/* ---------- sınıf listesi ---------- */
+function home(){
+  st.cls=null;
+  app.innerHTML='<div class="row" style="justify-content:space-between;margin-bottom:14px"><h2 style="margin:0">Sınıflarım</h2><button class="btn pri" id="nc">➕ Yeni sınıf</button></div><div id="list" class="mu">Yükleniyor…</div>';
+  $('#nc').onclick=newClass;
+  T.get('mdg_classes?select=id,name,code,modules,created_at,mdg_students(count)&order=created_at.desc').then(function(rows){
+    if(!rows.length){$('#list').innerHTML='<div class="card" style="text-align:center;padding:36px"><div style="font-size:54px">🏫</div><h3>İlk sınıfını oluştur</h3><p class="mu">Sınıf oluştur, öğrencilerini ekle, açmak istediğin oyunları seç ve tek bir link paylaş.</p><button class="btn pri" id="nc2">➕ Yeni sınıf</button></div>';$('#nc2').onclick=newClass;return}
+    $('#list').className='grid';$('#list').innerHTML=rows.map(function(c){var n=c.mdg_students&&c.mdg_students[0]?c.mdg_students[0].count:0;
+      return '<div class="card cls" data-id="'+c.id+'"><div class="nm">'+esc(c.name)+'</div><span class="cd">'+esc(c.code)+'</span><div class="chips"><span class="chip">👥 '+n+' öğrenci</span><span class="chip">🎮 '+c.modules.length+' modül</span></div></div>'}).join('');
+    $$('.cls').forEach(function(e){e.onclick=function(){openClass(rows.filter(function(c){return c.id===e.dataset.id})[0])}});
+  }).catch(function(x){$('#list').textContent=fail(x)});
+}
+function modPicker(sel){
+  return A.mods.map(function(m){var on=sel.indexOf(m.id)>=0;
+    return '<label class="mod'+(on?' on':'')+'"><input type="checkbox" value="'+m.id+'"'+(on?' checked':'')+'><span class="e">'+m.e+'</span><span><b>'+esc(m.t)+'</b><small>'+esc(m.d)+'</small></span></label>'}).join('');
+}
+function bindPicker(root){$$('.mod input',root).forEach(function(i){i.onchange=function(){i.closest('.mod').classList.toggle('on',i.checked)}})}
+function picked(root){return $$('.mod input:checked',root).map(function(i){return i.value})}
+function modal(html){var o=document.createElement('div');o.className='ov';o.innerHTML='<div class="modal">'+html+'</div>';document.body.appendChild(o);o.addEventListener('mousedown',function(e){if(e.target===o)o.remove()});return o}
+function newClass(){
+  var o=modal('<h2>➕ Yeni sınıf</h2><label class="l">SINIF ADI</label><input type="text" id="cn" maxlength="60" placeholder="Örn. 5-A Kodlama">'+
+    '<label class="l">AÇIK OLACAK OYUNLAR</label><div id="mp">'+modPicker(A.mods.map(function(m){return m.id}))+'</div>'+
+    '<div class="row" style="margin-top:12px"><button class="btn" id="ca">Vazgeç</button><button class="btn pri" id="cs">Oluştur</button></div><div class="err" id="er"></div>');
+  bindPicker(o);$('#ca',o).onclick=function(){o.remove()};
+  $('#cn',o).focus();
+  $('#cs',o).onclick=function(){var n=$('#cn',o).value.trim();if(!n){$('#er',o).textContent='Sınıf adı gir';return}
+    T.rpc('mdg_teacher_create_class',{p_name:n,p_modules:picked(o)}).then(function(c){o.remove();openClass(c,'ogr')},function(x){$('#er',o).textContent=fail(x)})};
+}
+
+/* ---------- sınıf ekranı ---------- */
+function openClass(c,tab){st.cls=c;st.tab=tab||'ogr';drawClass()}
+function drawClass(){
+  var c=st.cls;
+  app.innerHTML='<div class="row" style="margin-bottom:6px"><button class="btn sm" id="bk">← Sınıflar</button><h2 style="margin:0 0 0 6px">'+esc(c.name)+'</h2><span class="pill" style="font:900 14px monospace;letter-spacing:.14em;color:var(--cy)">'+esc(c.code)+'</span><span class="sp" style="flex:1"></span><button class="btn sm dg" id="dc">🗑 Sınıfı sil</button></div>'+
+    '<div class="nav">'+[['ogr','👥 Öğrenciler'],['mod','🎮 Oyunlar'],['rap','📊 Gelişim raporu'],['lnk','🔗 Sınıf linki']].map(function(t){return '<button data-t="'+t[0]+'" class="'+(st.tab===t[0]?'on':'')+'">'+t[1]+'</button>'}).join('')+'</div><div id="pane"></div>';
+  $('#bk').onclick=home;
+  $('#dc').onclick=function(){if(confirm('“'+c.name+'” sınıfı, öğrencileri ve tüm sonuçları silinsin mi? Bu işlem geri alınamaz.'))T.del('mdg_classes?id=eq.'+c.id).then(home,function(x){toast(fail(x))})};
+  $$('.nav button').forEach(function(b){b.onclick=function(){st.tab=b.dataset.t;drawClass()}});
+  ({ogr:paneStudents,mod:paneMods,rap:paneReport,lnk:paneLink})[st.tab]();
+}
+function loadStudents(){return T.get('mdg_students?class_id=eq.'+st.cls.id+'&select=id,name,username,last_login,created_at&order=name').then(function(r){st.students=r;return r})}
+
+function paneStudents(){
+  var p=$('#pane');
+  p.innerHTML='<div class="card"><h3>Öğrenci ekle</h3><p class="mu" style="margin:0 0 8px">Her satıra bir öğrenci adı yaz (ya da listeyi yapıştır). Kullanıcı adı ve şifreler otomatik oluşturulur.</p><textarea id="names" placeholder="Elif Kaya&#10;Mehmet Çelik&#10;Zeynep Yıldız"></textarea><div class="row" style="margin-top:10px"><button class="btn pri" id="add">Öğrencileri ekle ve kartları oluştur</button><span class="err" id="er" style="margin:0"></span></div></div><div class="card" style="margin-top:14px"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Sınıf listesi</h3><span class="mu" id="cnt"></span></div><div class="scroll" id="tb" style="margin-top:8px">Yükleniyor…</div><div class="note" style="margin-top:12px">🔐 Güvenlik için şifreler yalnızca oluşturulduğunda görünür. Kartı kaybolan öğrenci için “Yeni şifre” ile yeni bir kart oluştur.</div></div>';
+  $('#add').onclick=function(){
+    var names=$('#names').value.split(/\r?\n/).map(function(s){return s.trim()}).filter(Boolean);if(!names.length){$('#er').textContent='En az bir isim yaz';return}
+    var b=$('#add');b.disabled=true;$('#er').textContent='';
+    T.rpc('mdg_teacher_add_students',{p_class:st.cls.id,p_names:names}).then(function(rows){b.disabled=false;$('#names').value='';showCards(rows);list()},function(x){b.disabled=false;$('#er').textContent=fail(x)});
+  };
+  function list(){loadStudents().then(function(r){
+    $('#cnt').textContent=r.length+' öğrenci';
+    $('#tb').innerHTML=r.length?'<table><thead><tr><th>Ad</th><th>Kullanıcı adı</th><th>Son giriş</th><th></th></tr></thead><tbody>'+r.map(function(s){return '<tr><td><b>'+esc(s.name)+'</b></td><td style="font-family:monospace">'+esc(s.username)+'</td><td>'+rel(s.last_login)+'</td><td style="text-align:right;white-space:nowrap"><button class="btn sm" data-a="pw" data-id="'+s.id+'">🔑 Yeni şifre</button> <button class="btn sm" data-a="dt" data-id="'+s.id+'">📊</button> <button class="btn sm dg" data-a="del" data-id="'+s.id+'">🗑</button></td></tr>'}).join('')+'</tbody></table>':'<p class="mu">Henüz öğrenci yok.</p>';
+    $$('#tb button').forEach(function(b){b.onclick=function(){var s=r.filter(function(x){return x.id===b.dataset.id})[0];
+      if(b.dataset.a==='pw'){if(confirm(s.name+' için yeni şifre oluşturulsun mu? Eski şifre geçersiz olur.'))T.rpc('mdg_teacher_reset_password',{p_student:s.id}).then(showCards,function(x){toast(fail(x))})}
+      else if(b.dataset.a==='dt')studentDetail(s);
+      else if(confirm(s.name+' silinsin mi? Tüm sonuçları da silinir.'))T.del('mdg_students?id=eq.'+s.id).then(list,function(x){toast(fail(x))});
+    }});
+  },function(x){$('#tb').textContent=fail(x)})}
+  list();
+}
+function showCards(rows){
+  var link=linkFor(st.cls.code),q=qrSvg(link),short=link.replace(/^https?:\/\//,'');
+  var html='<div class="cardsheet">'+rows.map(function(r){return '<div class="scard"><div class="t"><small>MD EDUCATION GAMES · '+esc(st.cls.name.toUpperCase())+'</small><h4>'+esc(r.name)+'</h4><div class="f">Sınıf kodu: <b>'+esc(st.cls.code)+'</b></div><div class="f">Kullanıcı adı: <b>'+esc(r.username)+'</b></div><div class="f">Şifre: <b>'+esc(r.password)+'</b></div><div class="u">'+esc(short)+'</div></div><div class="q">'+q+'</div></div>'}).join('')+'</div>';
+  $('#cards').innerHTML='<div class="pn"></div>'+html;
+  var o=modal('<h2>🪪 Öğrenci kartları</h2><div class="note" style="margin-bottom:10px">Şifreler bu ekrandan sonra bir daha gösterilmez. Şimdi yazdır ya da kaydet.</div><div class="row" style="margin-bottom:12px"><button class="btn pri" id="pr">🖨️ Kartları yazdır</button><button class="btn" id="dl">⬇ Excel (CSV) olarak indir</button><button class="btn" id="cl">Kapat</button></div><div class="cardsheet" style="grid-template-columns:1fr">'+rows.map(function(r){return '<div class="scard"><div class="t"><small>'+esc(st.cls.name.toUpperCase())+'</small><h4>'+esc(r.name)+'</h4><div class="f">Kullanıcı adı: <b>'+esc(r.username)+'</b></div><div class="f">Şifre: <b>'+esc(r.password)+'</b></div></div></div>'}).join('')+'</div>');
+  $('#pr',o).onclick=function(){window.print()};
+  $('#dl',o).onclick=function(){download('ogrenci-kartlari-'+st.cls.code+'.csv',csv([['Ad','Sınıf kodu','Kullanıcı adı','Şifre','Giriş linki']].concat(rows.map(function(r){return[r.name,st.cls.code,r.username,r.password,link]}))))};
+  $('#cl',o).onclick=function(){o.remove();$('#cards').innerHTML=''};
+}
+
+function paneMods(){
+  var p=$('#pane');
+  p.innerHTML='<div class="card"><h3>Sınıfın oynayabileceği oyunlar</h3><p class="mu" style="margin:0 0 10px">İşaretlemediğin oyunlar öğrencilere kilitli görünür. Değişiklik, öğrenciler sayfayı yenilediğinde ya da yeni bir oyun açtığında geçerli olur.</p><div id="mp">'+modPicker(st.cls.modules)+'</div><div class="row" style="margin-top:12px"><button class="btn gn" id="sv">💾 Kaydet</button><button class="btn sm" id="all">Hepsini seç</button><button class="btn sm" id="none">Hiçbirini seçme</button><span class="ok" id="ok"></span></div></div>';
+  bindPicker(p);
+  function setAll(v){$$('.mod input',p).forEach(function(i){i.checked=v;i.closest('.mod').classList.toggle('on',v)})}
+  $('#all').onclick=function(){setAll(true)};$('#none').onclick=function(){setAll(false)};
+  $('#sv').onclick=function(){var m=picked(p);T.patch('mdg_classes?id=eq.'+st.cls.id,{modules:m}).then(function(){st.cls.modules=m;$('#ok').textContent='✓ Kaydedildi';setTimeout(function(){var o=$('#ok');if(o)o.textContent=''},2000)},function(x){toast(fail(x))})};
+}
+
+function paneLink(){
+  var link=linkFor(st.cls.code);
+  $('#pane').innerHTML='<div class="card"><h3>🔗 Öğrenci giriş linki</h3><p class="mu" style="margin:0 0 10px">Bu linki öğrencilere gönder ya da QR kodu göster. Sınıf kodu otomatik gelir, öğrenci sadece kullanıcı adı ve şifresini yazar.</p><div class="linkbox"><span style="flex:1">'+esc(link)+'</span><button class="btn sm" id="cp">Kopyala</button></div><div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-top:16px"><div style="width:190px;height:190px;background:#fff;padding:10px;border-radius:14px">'+qrSvg(link)+'</div><div class="mu" style="flex:1;min-width:200px">Sınıf kodu<div style="font:900 34px monospace;letter-spacing:.2em;color:var(--cy)">'+esc(st.cls.code)+'</div></div></div></div>';
+  $('#cp').onclick=function(){(navigator.clipboard?navigator.clipboard.writeText(link):Promise.reject()).then(function(){toast('Link kopyalandı')},function(){toast('Kopyalanamadı, linki elle seç')})};
+}
+
+/* ---------- gelişim raporu ---------- */
+function paneReport(){
+  var p=$('#pane');p.innerHTML='<div class="mu">Rapor hazırlanıyor…</div>';
+  Promise.all([loadStudents(),T.rpc('mdg_teacher_class_report',{p_class:st.cls.id})]).then(function(r){
+    var students=r[0],rep=r[1],by={};
+    rep.forEach(function(x){(by[x.student_id]=by[x.student_id]||{})[x.game]=x});
+    function agg(sid){var g=by[sid]||{},a={done:0,stars:0,att:0,secs:0,last:null,mods:{}};
+      Object.keys(g).forEach(function(k){var x=g[k],m=modOfGame(k);a.done+=x.levels_done;a.stars+=x.stars;a.att+=x.attempts;a.secs+=+x.secs||0;if(!a.last||x.last_at>a.last)a.last=x.last_at;
+        var mm=a.mods[m]=a.mods[m]||{done:0,stars:0,att:0,secs:0,games:{}};mm.done+=x.levels_done;mm.stars+=x.stars;mm.att+=x.attempts;mm.secs+=+x.secs||0;mm.games[k]=x});
+      return a}
+    var rows=students.map(function(s){return{s:s,a:agg(s.id)}});
+    var act=rows.filter(function(x){return x.a.att>0}).length,tdone=rows.reduce(function(t,x){return t+x.a.done},0),tst=rows.reduce(function(t,x){return t+x.a.stars},0),tsec=rows.reduce(function(t,x){return t+x.a.secs},0);
+    var mods=st.cls.modules.length?st.cls.modules:[];
+    var head='<tr><th>Öğrenci</th>'+mods.map(function(m){return '<th>'+esc(modName(m))+'</th>'}).join('')+'<th>Toplam</th><th>Süre</th><th>Son etkinlik</th></tr>';
+    var body=rows.map(function(x){var a=x.a;
+      return '<tr class="rr" data-id="'+x.s.id+'" style="cursor:pointer"><td><b>'+esc(x.s.name)+'</b></td>'+mods.map(function(m){var mm=a.mods[m];
+        if(!mm)return '<td class="mu">—</td>';var tot=TOT[m];
+        return '<td>'+(tot?'<div class="bar"><i style="width:'+Math.min(100,Math.round(mm.done/tot*100))+'%"></i></div>':'')+'<small class="mu">'+mm.done+(tot?'/'+tot:'')+' bölüm · ★'+mm.stars+'</small></td>'}).join('')+
+        '<td><span class="pill '+(a.done?'g':'w')+'">'+a.done+' bölüm</span> <span class="pill">★ '+a.stars+'</span></td><td>'+(a.secs?mins(a.secs):'—')+'</td><td>'+(a.att?rel(a.last):'<span class="pill r">oynamadı</span>')+'</td></tr>'}).join('');
+    p.innerHTML='<div class="stat"><div><b>'+students.length+'</b><small>Öğrenci</small></div><div><b>'+act+'</b><small>Oynayan</small></div><div><b>'+tdone+'</b><small>Tamamlanan bölüm</small></div><div><b>'+tst+'</b><small>Toplam yıldız</small></div><div><b>'+mins(tsec)+'</b><small>Toplam süre</small></div></div>'+
+      '<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 style="margin:0">'+esc(st.cls.name)+' · Gelişim raporu</h3><span class="row"><button class="btn sm" id="ex">⬇ Excel (CSV)</button><button class="btn sm" id="pr">🖨️ Yazdır</button></span></div>'+
+      (students.length?'<div class="scroll"><table><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div><p class="mu" style="margin:10px 0 0;font-size:13px">Bir öğrenciye tıklayarak bölüm bölüm ayrıntıyı ve gelişim notunu gör.</p>':'<p class="mu">Bu sınıfta henüz öğrenci yok.</p>')+'</div>';
+    $$('.rr',p).forEach(function(tr){tr.onclick=function(){studentDetail(students.filter(function(s){return s.id===tr.dataset.id})[0])}});
+    var ex=$('#ex');if(ex)ex.onclick=function(){download('gelisim-'+st.cls.code+'.csv',csv([['Öğrenci','Kullanıcı adı'].concat(mods.map(function(m){return modName(m)+' (bölüm/yıldız)'})).concat(['Toplam bölüm','Toplam yıldız','Süre (dk)','Son etkinlik'])].concat(rows.map(function(x){return[x.s.name,x.s.username].concat(mods.map(function(m){var mm=x.a.mods[m];return mm?mm.done+' / '+mm.stars:''})).concat([x.a.done,x.a.stars,Math.round(x.a.secs/60),x.a.last?new Date(x.a.last).toLocaleString('tr-TR'):''])}))))};
+    var pr=$('#pr');if(pr)pr.onclick=function(){$('#cards').innerHTML='<h2 style="color:#000">'+esc(st.cls.name)+' · Gelişim raporu</h2>'+'<table style="width:100%;border-collapse:collapse;color:#000;font:13px sans-serif"><thead>'+head.replace(/<th>/g,'<th style="border:1px solid #999;padding:5px;text-align:left">')+'</thead><tbody>'+rows.map(function(x){return '<tr><td style="border:1px solid #999;padding:5px">'+esc(x.s.name)+'</td>'+mods.map(function(m){var mm=x.a.mods[m];return '<td style="border:1px solid #999;padding:5px">'+(mm?mm.done+' bölüm · ★'+mm.stars:'—')+'</td>'}).join('')+'<td style="border:1px solid #999;padding:5px">'+x.a.done+' bölüm · ★'+x.a.stars+'</td><td style="border:1px solid #999;padding:5px">'+(x.a.secs?mins(x.a.secs):'—')+'</td><td style="border:1px solid #999;padding:5px">'+(x.a.att?rel(x.a.last):'—')+'</td></tr>'}).join('')+'</tbody></table>';window.print();setTimeout(function(){$('#cards').innerHTML=''},500)};
+  }).catch(function(x){p.innerHTML='<div class="err">'+esc(fail(x))+'</div>'});
+}
+function studentDetail(s){
+  var o=modal('<h2>📊 '+esc(s.name)+'</h2><div class="mu">Yükleniyor…</div>');
+  T.rpc('mdg_teacher_student_detail',{p_student:s.id}).then(function(rows){
+    var byG={};rows.forEach(function(r){(byG[r.game]=byG[r.game]||[]).push(r)});
+    var gs=Object.keys(byG),notes=[],html='';
+    gs.forEach(function(g){
+      var L=byG[g],done=L.filter(function(x){return x.ok}).length,stars=L.reduce(function(t,x){return t+(x.ok?x.stars:0)},0),att=L.reduce(function(t,x){return t+x.attempts},0),tot=TOT[g];
+      var hard=L.filter(function(x){return x.attempts>=4||(!x.ok&&x.attempts>=2)}).map(function(x){return x.level});
+      var avg=done?(stars/done):0;
+      var n='<b>'+esc(GN[g]||g)+'</b>: '+done+(tot?' / '+tot:'')+' bölüm tamamladı'+(done?', bölüm başına ortalama '+avg.toFixed(1)+' yıldız':'')+'.';
+      if(hard.length)n+=' '+hard.slice(0,4).join(', ')+'. bölümlerde birden çok deneme yaptı; bu konuda destek verilebilir.';
+      else if(done&&avg>=2.6)n+=' Çok başarılı; bir sonraki seviyeye geçebilir.';
+      notes.push(n);
+      html+='<h3 style="margin-top:14px">'+esc(GN[g]||g)+'</h3><div class="scroll"><table><thead><tr><th>Bölüm</th><th>Durum</th><th>Yıldız</th><th>Deneme</th><th>En iyi süre</th><th>Blok</th></tr></thead><tbody>'+L.map(function(x){return '<tr><td>'+esc(x.level)+'</td><td>'+(x.ok?'<span class="pill g">tamam</span>':'<span class="pill r">başarısız</span>')+'</td><td style="color:var(--yl)">'+(x.ok&&x.stars?'★'.repeat(Math.min(3,x.stars)):'—')+'</td><td>'+x.attempts+'</td><td>'+(x.best_secs!=null?mins(x.best_secs):'—')+'</td><td>'+(x.best_blocks!=null?x.best_blocks:'—')+'</td></tr>'}).join('')+'</tbody></table></div>'});
+    var mk={};gs.forEach(function(g){var m=modOfGame(g);if(KAZ[g])mk[KAZ[g]]=1;else if(KAZ[m])mk[KAZ[m]]=1});
+    $('.modal',o).innerHTML='<div class="row" style="justify-content:space-between"><h2 style="margin:0">📊 '+esc(s.name)+'</h2><button class="btn sm" id="cl">Kapat</button></div><div class="mu" style="margin:4px 0 10px">Kullanıcı adı: <b style="font-family:monospace">'+esc(s.username)+'</b> · Son giriş: '+rel(s.last_login)+'</div>'+
+      (gs.length?'<div class="card" style="background:#10291f;border-color:#1f7a5d"><h3 style="color:#8ff3d8">🌱 Gelişim notu</h3>'+notes.map(function(n){return '<p style="margin:4px 0;font-weight:700;line-height:1.5">'+n+'</p>'}).join('')+(Object.keys(mk).length?'<p class="mu" style="margin:8px 0 0">Geliştirdiği beceriler: '+Object.keys(mk).join(', ')+'.</p>':'')+'</div>'+html:'<p class="mu">Bu öğrenci henüz oyun oynamadı.</p>');
+    $('#cl',o).onclick=function(){o.remove()};
+  }).catch(function(x){$('.modal',o).innerHTML='<div class="err">'+esc(fail(x))+'</div>'});
+}
+
+boot();
+})();
+</script>
+</body>
+</html>

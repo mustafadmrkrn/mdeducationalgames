@@ -216,9 +216,11 @@
     var w = world, st = w.status;
     if (st === 'won') {
       var stars = cust ? 0 : starsFor(w.t), k = lvKey(); if (stars > (save.s[k] || 0)) save.s[k] = stars; if (!save.b[k] || w.t < save.b[k]) save.b[k] = Math.round(w.t * 10) / 10; persist(); renderChips();
+      if (window.MDGAuth && !cust) MDGAuth.report({ level: lvKey(), ok: true, stars: stars, secs: w.t, score: stars });
       sfx('win'); log('🏆 ' + w.reason + ' (' + w.t.toFixed(1) + ' sn)', 'ok'); banner('🎉 ' + w.reason, 'ok', 1500);
       setTimeout(function () { showWin(stars); }, 1300);
     } else {
+      if (window.MDGAuth && !cust) MDGAuth.report({ level: lvKey(), ok: false, stars: 0, secs: w.t });
       sfx('fail'); log('❌ ' + w.reason, 'err'); banner(failMsg(w), 'bad', 6000);
       if (attempts >= 2 && hintsShown < attempts - 1) { hintsShown++; renderHints(); }
     }

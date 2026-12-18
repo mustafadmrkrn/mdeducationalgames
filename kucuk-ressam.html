@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
+<script src="mdg-auth.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Küçük Ressam | MD Education Games</title>
@@ -522,7 +523,7 @@ function endMission(){
   const N=rs.reduce((a,r)=>a+r.n,0),K=rs.reduce((a,r)=>a+r.k,0),acc=K/N,bonus=acc>=.8?20:0;if(bonus)S.score+=bonus;
   const stars=acc>=.9?3:acc>=.7?2:1,avg=rs.reduce((a,r)=>a+r.sec,0)/rs.length;
   const prev=SAVE.prog[M.no]||{stars:0,best:0},rec=S.score>prev.best;
-  SAVE.prog[M.no]={stars:Math.max(prev.stars,stars),best:Math.max(prev.best,S.score)};persist();
+  SAVE.prog[M.no]={stars:Math.max(prev.stars,stars),best:Math.max(prev.best,S.score)};persist();window.MDGAuth&&MDGAuth.report({level:M.no,ok:stars>=2,stars:stars,score:S.score});
   const pass=stars>=2;let note='';
   if(M.no===1){const hard=rs.filter(r=>!r.ok||r.stars<3).map(r=>r.label),pr=rs.filter(r=>r.prec).reduce((a,r)=>a+r.prec,0)/Math.max(1,rs.filter(r=>r.prec).length);
     note=`<ul><li>El hassasiyetin: <b>%${Math.round(pr*100)}</b></li>${hard.length?`<li>Daha çok çalışılacak şekiller: <b>${hard.join(', ')}</b></li>`:'<li>Tüm şekilleri çok düzgün çizdin! 🎉</li>'}</ul>`}

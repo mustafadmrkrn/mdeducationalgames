@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
+<script src="mdg-auth.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Yazı Ustası | MD Education Games</title>
@@ -518,6 +519,7 @@ function finish(){
   if(!old||r.tot>old.p)save.l[S.lv]={s:Math.max(r.st,old?old.s:0),p:r.tot,w:r.w,a:r.a};else if(r.st>old.s)old.s=r.st;
   save.h.push({l:S.lv,w:r.w,a:r.a});save.h=save.h.slice(-40);
   store.set(KEY,save);buildDots();updStats();inp.blur();
+  window.MDGAuth&&MDGAuth.report({level:S.lv+1,ok:true,stars:r.st,score:r.tot,secs:r.t/1000,payload:{wpm:r.w,acc:r.a}});
   var newRank=rank(),last=S.lv===LV.length-1,endOfStage=last||LV[S.lv+1].st!==L.st;
   var note=r.a<90?'Doğruluğun biraz düşük. Hızlanmadan önce hatasız yazmaya odaklan.':r.w<L.tw?'Doğru yazıyorsun! Biraz daha pratikle hedef hıza ulaşabilirsin.':'Harika! Hem hızlı hem doğru yazdın.';
   setTimeout(function(){

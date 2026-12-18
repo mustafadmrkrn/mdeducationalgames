@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
+<script src="mdg-auth.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kayıp Semboller | MD Education Games</title>
@@ -384,7 +385,7 @@ function finish(won){
   S.state='over';S.R=null;
   const att=S.hits+S.wrong+S.miss,acc=att?Math.round(S.hits/att*100):0,noh=S.hits?Math.round(S.ok.size/Math.max(1,new Set([...S.ok,...S.rev]).size)*100):0;
   const stars=won?(acc>=90&&S.hearts>=2?3:acc>=75?2:1):(S.level>=3?1:0);
-  const rec=S.score>SAVE.best;SAVE.runs++;SAVE.best=Math.max(SAVE.best,S.score);SAVE.stars=Math.max(SAVE.stars,stars);store.set(KEY,SAVE);
+  const rec=S.score>SAVE.best;SAVE.runs++;SAVE.best=Math.max(SAVE.best,S.score);SAVE.stars=Math.max(SAVE.stars,stars);store.set(KEY,SAVE);window.MDGAuth&&MDGAuth.report({level:'seviye '+S.level,ok:!!won,stars:stars,score:S.score,payload:{acc:acc}});
   const rev=[...S.rev].filter(c=>!S.ok.has(c));
   const kaz=acc>=90?'Sembolleri ve tuş kombinasyonlarını çok iyi biliyorsun.':acc>=70?'Çoğu sembolü doğru buldun; karıştırdıklarını tekrar et.':'Sembollerin yerlerini ve Shift / AltGr kombinasyonlarını tekrar çalış.';
   const gel=S.hintN>S.hits*.6?'İpuçlarına bakmadan bulmayı dene; önce adını oku, sonra tuşu düşün.':S.miss>S.wrong?'Süre dolmadan karar vermeye çalış, hızını artır.':S.wrong>3?'Tuşa basmadan önce Shift veya AltGr gerekip gerekmediğini düşün.':'Harika gidiyorsun, sembolleri ezbere biliyorsun.';

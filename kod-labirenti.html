@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
+<script src="mdg-auth.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Kod Labirenti | MD Education Games</title>
@@ -489,9 +490,12 @@ function simulate(prog,L){
    ============================================================ */
 var SK='mdg_lab_v1',save={s:{},b:{},u:1,p:{}};
 /* Ortak bilgisayarlar için: ilerleme hiçbir yerde saklanmaz, her açılışta sıfırdan başlar. Eski kayıtlar da silinir. */
-try{localStorage.removeItem(SK)}catch(e){}
-function persist(){}
-function resetAll(){save.s={};save.b={};save.u=1;save.p={};loadLevel(0);toast('Tüm bölümler sıfırlandı')}
+/* Giriş yapmış öğrenci için ilerleme hesabına kaydedilir (mdg-auth.js senkronlar). */
+var STU=!!(window.MDGAuth&&!MDGAuth.guest);
+if(STU){try{var _sv=JSON.parse(localStorage.getItem(SK)||'null');if(_sv&&_sv.s){save.s=_sv.s||{};save.b=_sv.b||{};save.u=_sv.u||1;save.p=_sv.p||{}}}catch(e){}}
+else{try{localStorage.removeItem(SK)}catch(e){}}
+function persist(){if(STU){try{localStorage.setItem(SK,JSON.stringify(save))}catch(e){}}}
+function resetAll(){save.s={};save.b={};save.u=1;save.p={};persist();loadLevel(0);toast('Tüm bölümler sıfırlandı')}
 function totalStars(){var t=0;for(var k in save.s)t+=save.s[k];return t}
 function updStars(){$('#stars').textContent='★ '+totalStars()+'/'+(NL*3)}
 /* ============================================================
@@ -813,6 +817,7 @@ function finishRun(){
   var r=pl.res,s=pl.sim;pl=null;clearHi();
   if(r==='win'){setRunning(false);onWin(s)}
   else{
+    window.MDGAuth&&MDGAuth.report({level:cur+1,ok:false,stars:0});
     setRunning(false);
     banner(r==='crash'?'💥 Duvara çarptın! Yolu kontrol et.':r==='loop'?'🔄 Program bitmiyor (sonsuz döngü?). Blokları kontrol et.':'🤔 Program bitti ama portala varamadın.','bad',2600);
     setTimeout(function(){if(!running)resetRobot()},1300);
@@ -824,6 +829,7 @@ function onWin(s){
   var b=count(prog),st=starsFor(b),prev=save.s[cur]||0;
   if(st>prev)save.s[cur]=st;if(!save.b[cur]||b<save.b[cur])save.b[cur]=b;
   if(save.u<cur+2&&cur+1<NL)save.u=cur+2;persist();updStars();
+  window.MDGAuth&&MDGAuth.report({level:cur+1,ok:true,stars:st,blocks:b,score:st});
   glow=1;sfx('win');confetti(ox+(L.gx+.5)*ts,oy+(L.gy+.5)*ts);
   banner('✨ Portala ulaştın!','ok',1400);
   setTimeout(function(){showWin(b,st)},1100);

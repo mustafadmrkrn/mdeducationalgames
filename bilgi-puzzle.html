@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
+<script src="mdg-auth.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bilgi Puzzle | MD Education Games</title>
@@ -303,6 +304,7 @@ function win(){
   var prev=save.l[S.lv],best=!prev||pts>prev.p;
   if(best){save.l[S.lv]={p:pts,s:st,t:Math.round(sec)};store()}else if(prev&&st>prev.s){prev.s=st;store()}
   var last=S.lv===LV.length-1;
+  window.MDGAuth&&MDGAuth.report({level:S.lv+1,ok:true,stars:st,score:pts,secs:sec,payload:{checks:S.checks}});
   $('#winCard').innerHTML='<div class="sub">BULMACA '+(S.lv+1)+' / '+LV.length+' TAMAMLANDI</div><h2>'+L.t+'</h2>'+starsHTML(st)+
    '<div class="bd"><div><span>Temel puan</span><b>100</b></div><div class="pos"><span>🎯 Deneme ('+S.checks+')</span><b>+'+acc+'</b></div><div class="pos"><span>⏱ Süre '+fmt(S.el)+'</span><b>+'+tb+'</b></div><div class="tot"><span>Bulmaca puanı</span><b>'+pts+'</b></div></div>'+
    (best&&prev?'<div class="gain"><b>Yeni rekor!</b> Önceki en iyi: '+prev.p+'</div>':'')+
