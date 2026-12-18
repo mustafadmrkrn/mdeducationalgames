@@ -192,8 +192,6 @@
         p.className = 'mdg-pill'; p.innerHTML = '<span>👤 <b></b> · <span class="k"></span></span><button type="button">Çıkış</button>';
         p.querySelector('b').textContent = S.student.name; p.querySelector('.k').textContent = S.cls.name;
         p.querySelector('button').onclick = function () { stuLogout(true); };
-      } else if (F === 'index.html') {
-        p.className = 'mdg-pill g'; p.innerHTML = '<a href="giris.html">🎓 Öğrenci / Öğretmen girişi</a>';
       } else p = null;
       if (p) document.body.appendChild(p);
     }
