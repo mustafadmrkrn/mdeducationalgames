@@ -118,7 +118,7 @@ function authView(){
     var btn=$('button[type=submit]');btn.disabled=true;
     var p;
     if(mode==='up'){
-      var nm=$('#nm').value.trim(),tc=$('#tc').value.trim();
+      var nm=$('#nm').value.trim(),tc='';
       localStorage.setItem('tch_pending',JSON.stringify({code:tc,name:nm}));
       p=T.signUp(em,pw).then(function(r){
         if(!r.session){er.className='ok err';er.textContent='Hesap oluşturuldu. E-postana gelen doğrulama bağlantısına tıkla, sonra “Giriş yap” sekmesinden gir.';btn.disabled=false;throw 'stop'}
@@ -137,7 +137,7 @@ function boot(){
   T.rpc('mdg_is_teacher',{}).then(function(is){
     if(is)return true;
     var pend=null;try{pend=JSON.parse(localStorage.getItem('tch_pending')||'null')}catch(e){}
-    if(pend&&pend.code)return T.rpc('mdg_claim_teacher',{p_code:pend.code,p_name:pend.name||''}).then(function(ok){localStorage.removeItem('tch_pending');return ok});
+    return T.rpc('mdg_claim_teacher',{p_code:(pend&&pend.code)||'',p_name:(pend&&pend.name)||''}).then(function(ok){localStorage.removeItem('tch_pending');return ok});
     return false;
   }).then(function(is){if(!is){codeView();return}
     $('#who').textContent=(s.user&&s.user.email)||'';$('#out').hidden=false;home();

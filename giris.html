@@ -57,7 +57,6 @@ button.go:disabled{opacity:.6;cursor:wait}
       else{
         if(up)h+='<label for="nm">ADIN SOYADIN</label><input id="nm" required autocomplete="name">';
         h+='<label for="em">E-POSTA</label><input id="em" type="email" required autocomplete="email"><label for="pw">ŞİFRE</label><input id="pw" type="password" minlength="6" required autocomplete="'+(up?'new-password':'current-password')+'">';
-        if(up)h+='<label for="tc">EĞİTMEN KODU</label><input id="tc" class="code" placeholder="OGRT-XXXXXX" required autocapitalize="characters"><div class="hint">Eğitmen kodunu site yöneticisinden alabilirsin.</div>';
       }
       h+='<button class="go" id="go" type="submit">'+(up?'Hesabı oluştur':'Giriş yap')+'</button><div class="err" id="err"></div></form>';
     }
@@ -75,7 +74,7 @@ button.go:disabled{opacity:.6;cursor:wait}
       if(stu)p=A.login((document.getElementById('c')||{}).value||'',v('u'),v('p')).then(function(){location.href='index.html'});
       else if(!up)p=A.teacher.signIn(v('em').trim(),v('pw')).then(function(){location.href='ogretmen.html'});
       else{
-        try{localStorage.setItem('tch_pending',JSON.stringify({code:v('tc').trim().toUpperCase(),name:v('nm').trim()}))}catch(x){}
+        try{localStorage.setItem('tch_pending',JSON.stringify({code:'',name:v('nm').trim()}))}catch(x){}
         p=A.teacher.signUp(v('em').trim(),v('pw')).then(function(r){
           if(r.session){location.href='ogretmen.html';return}
           go.disabled=false;go.textContent=old;er.className='ok err';er.textContent='Hesap oluşturuldu. E-postana gelen doğrulama bağlantısına tıkla, sonra Giriş yap sekmesinden gir.';
