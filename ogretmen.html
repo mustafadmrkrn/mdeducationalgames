@@ -102,6 +102,7 @@ var st={cls:null,tab:'ogr',students:[],mods:[]};
 
 /* ---------- giriş / kayıt ---------- */
 function authView(){
+  location.replace('giris.html?r=tch');return;
   $('#who').textContent='';$('#out').hidden=true;
   app.innerHTML='<div class="auth card"><h2 style="text-align:center">👩‍🏫 Öğretmen Girişi</h2><div class="tabs"><button class="btn on" data-t="in">Giriş yap</button><button class="btn" data-t="up">Kayıt ol</button></div><form id="af" autocomplete="on"></form></div>';
   var mode='in';

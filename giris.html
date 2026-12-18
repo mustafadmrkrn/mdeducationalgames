@@ -35,7 +35,7 @@ button.go:disabled{opacity:.6;cursor:wait}
 <script>
 (function(){
   var A=window.MDGAuth,box=document.getElementById('box'),q=new URLSearchParams(location.search);
-  var mode='in',role=q.get('s')?'stu':'stu';
+  var mode='in',role=q.get('r')==='tch'?'tch':'stu';
   function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function fe(ex){return ex.message==='Failed to fetch'?'İnternet bağlantını kontrol et (sayfa kendi site adresinde açılmalı)':ex.message}
   function me(){
