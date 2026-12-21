@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<script src="mdg-auth.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kod Atölyesi | MD Education Games</title>
+<meta name="description" content="Kod Atölyesi: gerçek Python yazarak kahramanı 10 seviyede bayrağa ulaştır. Fonksiyon, döngü, koşul ve liste öğren.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050816;--p1:#0b1230;--p2:#121b42;--p3:#1b2658;--ln:rgba(120,160,255,.16);--cy:#22d3ee;--vi:#a78bfa;--am:#fbbf24;--gr:#34d399;--pk:#ff2a70;--tx:#e8eeff;--mu:#8f9bc9}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%;background:var(--bg);font-family:'Nunito Sans',system-ui,sans-serif;color:var(--tx)}
+body{background:radial-gradient(1200px 700px at 12% -10%,#16256b55,transparent 60%),radial-gradient(900px 600px at 100% 110%,#ff2a7022,transparent 60%),var(--bg);min-height:100vh}
+button,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#top{position:sticky;top:0;z-index:30;height:58px;display:flex;align-items:center;gap:14px;padding:0 14px 0 66px;border-bottom:1px solid var(--ln);background:linear-gradient(#0a1030ee,#070b22ee);backdrop-filter:blur(8px)}
+.tab{position:absolute;top:0;left:0;z-index:20;display:grid;place-items:center;width:58px;height:58px;background:rgba(255,255,255,.95);color:#11131e;border:0;text-decoration:none;box-shadow:0 8px 22px rgba(0,0,0,.4);border-bottom-right-radius:18px}
+.tab:hover{transform:scale(1.05)}.tab svg{width:26px;height:26px}
+#title{display:flex;flex-direction:column;line-height:1.1;min-width:0}
+#title b{font-size:11px;letter-spacing:.24em;color:var(--cy);font-weight:900}
+#lvname{font-size:clamp(15px,2.4vw,20px);font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#topr{margin-left:auto;display:flex;align-items:center;gap:8px}
+.pill{display:flex;align-items:center;gap:6px;border:1px solid var(--ln);background:var(--p2);border-radius:999px;padding:7px 13px;font-weight:900;font-size:13px}
+#stars{color:var(--am)}
+main{max-width:1180px;margin:0 auto;padding:14px}
+#chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+#chips button{display:flex;flex-direction:column;align-items:center;min-width:46px;border:1px solid var(--ln);background:var(--p2);border-radius:12px;padding:6px 10px;line-height:1.15;font-weight:900}
+#chips button.on{background:linear-gradient(135deg,var(--pk),#ff6a3d);border-color:transparent}
+#chips small{font-size:10px;color:var(--am)}#chips .on small{color:#fff}
+#chips button:disabled{opacity:.4;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:linear-gradient(160deg,#121b42cc,#0b1230cc);border:1px solid var(--ln);border-radius:20px;padding:16px}
+h2{margin:0 0 6px;font-size:20px;font-weight:900}
+.tag{display:inline-block;background:rgba(34,211,238,.14);color:var(--cy);border-radius:999px;padding:3px 11px;font-size:12px;font-weight:900}
+.amac{color:var(--tx);font-weight:700;line-height:1.5;margin:10px 0}
+.map{background:#0a0f2c;border:1px solid var(--ln);border-radius:14px;padding:10px;display:flex;justify-content:center}.map canvas{max-width:100%;height:auto;border-radius:8px}
+.tools{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:10px;flex-wrap:wrap}
+select{background:var(--p2);border:1px solid var(--ln);border-radius:10px;padding:6px 10px}
+.btn{border:0;border-radius:12px;padding:11px 16px;font-weight:900;font-size:14px;background:var(--p3);display:inline-flex;gap:6px;align-items:center}
+.btn:hover{filter:brightness(1.15)}.btn:disabled{opacity:.55;cursor:wait}
+.btn.go{background:linear-gradient(135deg,var(--pk),#ff6a3d);box-shadow:0 8px 22px rgba(255,42,112,.35)}.btn.ok{background:linear-gradient(135deg,var(--gr),#10b981);color:#04261b}
+.mut{color:var(--mu);font-size:13px;font-weight:700}
+.editor{display:flex;border:1px solid var(--ln);border-radius:14px;overflow:hidden;background:#070b22;height:320px;margin-top:8px}
+.editor:focus-within{outline:2px solid var(--cy)}
+.editor pre{margin:0;padding:12px 8px;color:#5f6cae;text-align:right;font:14px/21px 'JetBrains Mono',ui-monospace,Consolas,monospace;background:#050818;overflow:hidden;min-width:36px;user-select:none}
+.editor textarea{flex:1;min-width:0;border:0;outline:0;resize:none;background:transparent;color:#e8eeff;font:14px/21px 'JetBrains Mono',ui-monospace,Consolas,monospace;padding:12px;white-space:pre;overflow:auto;tab-size:4;-webkit-user-select:text;user-select:text}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#con{margin-top:12px;background:#050818;border:1px solid var(--ln);color:#d7dcff;border-radius:12px;padding:10px 12px;font:13px/1.5 'JetBrains Mono',ui-monospace,Consolas,monospace;min-height:84px;max-height:190px;overflow:auto}
+.k-hata{color:#ff9bb0}.k-uyari{color:#ffd37a}.k-basari{color:#7ee8a8;font-weight:700}.k-bilgi{color:#9aa3d8}.k-cikti{color:#d7dcff;white-space:pre-wrap}
+.hint{background:#2a2410;border:1px solid #5a4a14;color:#ffe9a8;border-radius:12px;padding:10px 12px 10px 30px;margin:12px 0 0;font-weight:700;line-height:1.5}
+details{margin-top:12px}summary{cursor:pointer;font-weight:900;color:var(--cy)}details ul{margin:8px 0 0;padding-left:20px;line-height:1.8}
+code{background:#0b1230;border:1px solid var(--ln);padding:1px 7px;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:13px;color:#7ee8dc}
+.note{font-size:12px;color:var(--mu);font-weight:700;margin-top:6px}
+</style>
+</head>
+<body>
+<header id="top">
+  <a class="tab" href="lise-oyunlari.html" aria-label="Lise oyunlarına dön"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
+  <div id="title"><b>KOD ATÖLYESİ</b><span id="lvname"></span></div>
+  <div id="topr"><span class="pill" id="stars">★ 0</span></div>
+</header>
+<main>
+  <div id="chips"></div>
+  <div class="grid">
+    <section class="card">
+      <h2 id="h2"></h2><span class="tag" id="konu"></span>
+      <p class="amac" id="amac"></p>
+      <div class="map"><canvas id="kcanvas"></canvas></div>
+      <div class="tools"><label class="mut">Hız <select id="khiz"><option value="0">Yavaş</option><option value="1" selected>Normal</option><option value="2">Hızlı</option><option value="3">Anında</option></select></label><button class="btn" id="kreset" type="button">↺ Haritayı sıfırla</button></div>
+      <p class="mut" style="margin:10px 0 0">💎 kristal: üstünden geçince toplanır · 🔺 kırmızı sivri: tuzak · yeşil halka: bitiş</p>
+    </section>
+    <section class="card">
+      <h2>Python kodun</h2>
+      <div class="editor"><pre id="kno" aria-hidden="true"></pre><textarea id="kkod" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" maxlength="3000" aria-label="Python kodu"></textarea></div>
+      <div class="note">Tab girinti ekler. Editörden çıkmak için Esc'ye, sonra Tab'a bas. Çalıştırmak için Ctrl+Enter.</div>
+      <div class="acts"><button class="btn go" id="kcal" type="button">▶ Çalıştır</button><button class="btn" id="kbas" type="button">Başlangıç kodu</button><button class="btn" id="kip" type="button">💡 İpucu</button><button class="btn ok" id="ksonraki" type="button" hidden>Sonraki seviye ▶</button></div>
+      <ul class="hint" id="khint" hidden></ul>
+      <div id="con" role="log" aria-live="polite"></div>
+      <details><summary>Kullanabileceğin komutlar</summary><ul>
+        <li><code>ileri_git(n)</code> n adım ileri gider (n yazmazsan 1 adım)</li><li><code>sola_don()</code> sola döner</li><li><code>saga_don()</code> sağa döner</li>
+        <li><code>yol_acik()</code> önünde duvar yoksa True</li><li><code>tuzak_onde()</code> önünde tuzak varsa True</li><li><code>bitis_burada()</code> bayrağın üstündeysen True</li></ul></details>
+      <div class="note">Kodlar tarayıcında gerçek Python ile çalışır. Koduna ad, telefon gibi kişisel bilgi yazma.</div>
+    </section>
+  </div>
+</main>
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s);
+const E=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='mdg_kod_atolyesi_v1';
+/* Seviyeler */
+const KSEVIYE=[
+{ad:'İlk adım',konu:'Fonksiyon çağırma',yon:1,par:4,amac:'Kahramanı bitiş bayrağına ulaştır.',
+ harita:['######','S...F#','######'],
+ baslangic:'# Kahramanı bayrağa kadar yürüt\nileri_git()\n',
+ ipucu:['ileri_git() kahramana bir adım attırır.','Parantezin içine sayı yazarsan o kadar adım atar: ileri_git(3).']},
+{ad:'Dönüş yap',konu:'Sıralı komutlar',yon:1,par:5,amac:'Bayrağa ulaş. Kahraman dönmeden yön değiştirmez.',
+ harita:['S...#.','###.#.','.F..#.'],
+ baslangic:'ileri_git(3)\n# şimdi sağa dönmen gerekiyor\n',
+ ipucu:['saga_don() ve sola_don() kahramanı çevirir, adım attırmaz.','Önce 3 adım ileri, sonra sağa dön, 2 adım ileri, sağa dön, 2 adım ileri.']},
+{ad:'Döngü',konu:'for döngüsü',yon:1,par:5,amac:'Kristallerin hepsini topla ve bayrağa ulaş. Kristal üstünden geçince toplanır.',
+ harita:['S.###','#*.##','##.*#','###.*','####F'],
+ baslangic:'# Aynı hareketleri tekrar tekrar yazmak yerine döngü kullan\nfor i in range(4):\n    ileri_git()\n',
+ ipucu:['for i in range(4): altındaki girintili satırları 4 kez çalıştırır.','Merdiven deseni: ileri, sağa dön, ileri, sola dön. Bunu 4 kez tekrar et.']},
+{ad:'Değişken',konu:'Değişkenler',yon:1,par:4,amac:'Kristalleri topla, bayrağa ulaş. Yol kenarı hep aynı uzunlukta.',
+ harita:['S.*...','#####.','#####*','#####.','#####.','#####F'],
+ baslangic:'uzunluk = 5\n# uzunluk değişkenini iki yerde kullan\n',
+ ipucu:['Değişken bir değeri saklar: uzunluk = 5. Sonra ileri_git(uzunluk) yazabilirsin.','İleri git, sağa dön, yine ileri git.']},
+{ad:'Duvara kadar',konu:'while döngüsü',yon:1,par:5,amac:'Ne kadar yürüyeceğini bilmiyorsun: yol açık olduğu sürece ilerle.',
+ harita:['S.*.....','#######.','#######.','#######*','#######F'],
+ baslangic:'# Önün açık olduğu sürece ilerle\nwhile yol_acik():\n    \n',
+ ipucu:['yol_acik() önünde duvar yoksa True verir.','while yol_acik(): altına ileri_git() yaz. Duvara gelince sağa dön ve tekrar et.']},
+{ad:'Karar ver',konu:'if ve else',yon:1,par:6,amac:'Spiral yolu bitişe kadar takip et. Bayrak merkezde.',
+ harita:['S..*...','######.','..*.F#.','.#####*','..*....'],
+ baslangic:'while not bitis_burada():\n    # önün açıksa ilerle, değilse sağa dön\n',
+ ipucu:['bitis_burada() bayrağın üstündeysen True verir. not onu tersine çevirir.','if yol_acik(): ileri_git() değilse (else:) saga_don().']},
+{ad:'Kendi komutun',konu:'def ile fonksiyon',yon:1,par:11,amac:'Tuzaklara basma. Üç tuzağı aşmak için kendi atla() komutunu yaz.',
+ harita:['..*..*..*.','S.^..^..^F','..........'],
+ baslangic:'def atla():\n    # tuzağın üstünden dolaşan hareketleri buraya yaz\n    pass\n\n',
+ ipucu:['Tuzağı dolaşmak için: sola dön, ileri, sağa dön, 2 ileri, sağa dön, ileri, sola dön.','Bu 7 satırı def atla(): içine yaz. Sonra: for i in range(3): ileri_git() ve atla().']},
+{ad:'Karar ve komut',konu:'while, if ve fonksiyon',yon:1,par:13,amac:'Tuzaklar düzensiz yerlerde. Tuzak varsa atla(), yoksa ilerle.',
+ harita:['..*.*...*.*.','S.^.^...^.^F','............'],
+ baslangic:'def atla():\n    sola_don()\n    ileri_git()\n    saga_don()\n    ileri_git(2)\n    saga_don()\n    ileri_git()\n    sola_don()\n\n# Şimdi tuzak_onde() ile karar veren döngüyü yaz\n',
+ ipucu:['tuzak_onde() önündeki karede tuzak varsa True verir.','while not bitis_burada(): içinde if tuzak_onde(): atla() değilse ileri_git().']},
+{ad:'Liste',konu:'Liste ve for',yon:1,par:8,amac:'Komut listesini oku ve kahramana uygula: i = ileri, s = sağa dön, l = sola dön.',
+ harita:['S*.#','##.#','##*.','###F'],
+ baslangic:'komutlar = ["i", "i", "s", "i", "i", "l", "i", "s", "i"]\n# her komutu sırayla uygula\nfor k in komutlar:\n    \n',
+ ipucu:['for k in komutlar: listedeki her öğeyi sırayla k adıyla verir.','if k == "i": ... elif k == "s": ... else: ... ile hangi komut olduğuna karar ver.']},
+{ad:'Labirent',konu:'Hepsi bir arada',yon:1,par:5,amac:'Çıkış bayrağını bul. Her labirentte işleyen bir kural yaz: duvarı hep sağında tut.',
+ harita:['#########','#S..#...#','###.#.#.#','#.*.#.#.#','#.#####.#','#.#.*.#.#','#.#.#.#.#','#*..#..F#','#########'],
+ baslangic:'# Sağ el kuralı: önce sağa dön, yol kapalıysa yol açılana kadar sola dön\nwhile not bitis_burada():\n    \n',
+ ipucu:['Her adımda önce saga_don() yap. Önün kapalıysa while not yol_acik(): sola_don() ile açık yönü bul.','Sonra ileri_git(). Hepsi 5 satıra sığar.']}
+];
+
+KSEVIYE.forEach(L=>{L.g=L.harita.length;L.w=L.harita[0].length});
+const KAT={s:1,hiz:1,calisiyor:false,sonuc:null,tok:0,tabCik:false,ipucu:false,konsol:[]};
+const kodSatir=t=>t.split('\n').filter(x=>x.trim()&&!x.trim().startsWith('#')).length;
+const yildizlar=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+
+/* Kayıt: yalnızca giriş yapmış öğrencide kalıcı (ortak bilgisayarlarda her açılış sıfırdan) */
+const STU=!!(window.MDGAuth&&!MDGAuth.guest);
+let save={y:{},k:{}};
+if(STU){try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&v.y){save.y=v.y;save.k=v.k||{}}}catch(e){}}
+else{try{localStorage.removeItem(KEY)}catch(e){}}
+function persist(){if(STU){try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}}
+const kodMetni=s=>(KAT.kod&&KAT.kod[s]!=null)?KAT.kod[s]:(save.k[s]!=null?save.k[s]:KSEVIYE[s-1].baslangic);
+KAT.kod={};
+function toplamY(){return Object.values(save.y).reduce((a,b)=>a+b,0)}
+function nDone(){return Object.keys(save.y).length}
+
+/* Python, ayrı bir işçide çalışır: sayfa donmaz, giriş bilgilerine erişemez */
+function kodIsci(){
+let py=null;
+const ILK=`
+import traceback
+class _Dur(Exception): pass
+def _c(ad):
+    r=_eylem(ad)
+    if isinstance(r,str): raise _Dur(r)
+    return r
+def ileri_git(adim=1):
+    if type(adim) is not int or adim<1: raise ValueError("adım sayısı 1 veya daha büyük bir tam sayı olmalı")
+    for _ in range(adim): _c('ileri')
+def sola_don(): _c('sol')
+def saga_don(): _c('sag')
+def yol_acik(): return bool(_c('yol'))
+def tuzak_onde(): return bool(_c('tuzak'))
+def bitis_burada(): return bool(_c('bitis'))
+def _girdi(*a): raise RuntimeError("input() bu atölyede kullanılamaz")
+_API={k:globals()[k] for k in ('ileri_git','sola_don','saga_don','yol_acik','tuzak_onde','bitis_burada')}
+_API['input']=_girdi
+def _satir(e):
+    n=None
+    for f in traceback.extract_tb(e.__traceback__):
+        if f.filename=='kod': n=f.lineno
+    return n
+def _calistir(kod):
+    ns=dict(_API); ns['__name__']='__main__'
+    try:
+        exec(compile(kod,'kod','exec'),ns)
+        return None
+    except SyntaxError as e:
+        ad='Girinti hatası' if isinstance(e,IndentationError) else 'Sözdizimi hatası'
+        return ('Satır '+str(e.lineno)+': ' if e.lineno else '')+ad+' ('+str(e.msg)+')'
+    except _Dur as e:
+        n=_satir(e)
+        return ('Satır '+str(n)+': ' if n else '')+str(e)
+    except BaseException as e:
+        n=_satir(e); m=str(e); t=type(e).__name__
+        if isinstance(e,NameError): m="'"+str(getattr(e,'name',''))+"' adı tanımlı değil. Yazımı kontrol et."
+        elif isinstance(e,ZeroDivisionError): m='Sıfıra bölme yapıldı.'
+        elif isinstance(e,RecursionError): m='Fonksiyon kendini sonsuza kadar çağırıyor.'
+        return ('Satır '+str(n)+': ' if n else '')+t+': '+m
+`;
+onmessage=async e=>{
+ const m=e.data;
+ if(m.t=='yukle'){
+  try{const {loadPyodide}=await import(m.taban+'pyodide.mjs');py=await loadPyodide({indexURL:m.taban});py.runPython(ILK);postMessage({t:'hazir'})}
+  catch(er){postMessage({t:'yukleme-hata',m:String(er)})}
+  return}
+ if(m.t=='calistir'){
+  try{
+   const grid=m.harita.map(r=>r.split('')),H=grid.length,W=grid[0].length,olaylar=[],cikti=[];
+   let x=0,y=0,d=m.yon,kalan=0,sayac=0;
+   grid.forEach((r,j)=>r.forEach((c,i)=>{if(c=='S'){x=i;y=j;grid[j][i]='.'}if(c=='*')kalan++}));
+   const dx=[0,1,0,-1],dy=[-1,0,1,0],h=(a,b)=>b<0||b>=H||a<0||a>=W?'#':grid[b][a];
+   py.globals.set('_eylem',ad=>{
+    if(++sayac>m.sinir)return 'Çok fazla hareket yapıldı; döngün hiç bitmiyor olabilir.';
+    if(ad=='sol'){d=(d+3)%4;olaylar.push({e:'d',d});return}
+    if(ad=='sag'){d=(d+1)%4;olaylar.push({e:'d',d});return}
+    if(ad=='bitis')return h(x,y)=='F';
+    const nx=x+dx[d],ny=y+dy[d],c=h(nx,ny);
+    if(ad=='yol')return c!='#';
+    if(ad=='tuzak')return c=='^';
+    if(c=='#')return 'Kahraman duvara çarptı.';
+    x=nx;y=ny;olaylar.push({e:'m',x,y,d});
+    if(c=='*'){grid[y][x]='.';kalan--;olaylar.push({e:'g',x,y})}
+    if(c=='^'){olaylar.push({e:'f'});return 'Kahraman tuzağa düştü.'}
+   });
+   py.setStdout({batched:s=>{if(cikti.length<40)cikti.push(s)}});
+   py.setStderr({batched:s=>{if(cikti.length<40)cikti.push(s)}});
+   const hata=py.globals.get('_calistir')(m.kod)||null;
+   postMessage({t:'sonuc',olaylar,hata,cikti,kalan,basari:!hata&&h(x,y)=='F'&&kalan==0,bayrak:h(x,y)=='F'});
+  }catch(er){postMessage({t:'sonuc',olaylar:[],hata:'İç hata: '+er,cikti:[],kalan:0,basari:false})}
+ }
+};
+}
+let kw=null,kwHazir=null,kwBekle=null;
+function kwAc(){
+ if(kwHazir)return kwHazir;
+ kwHazir=new Promise((ok,no)=>{
+  try{kw=new Worker(URL.createObjectURL(new Blob(['('+kodIsci.toString()+')()'],{type:'text/javascript'})),{type:'module'})}catch(e){return no(e)}
+  kw.onmessage=e=>{const m=e.data;if(m.t=='hazir')ok();else if(m.t=='yukleme-hata')no(new Error(m.m));else if(m.t=='sonuc'&&kwBekle)kwBekle(m)};
+  kw.onerror=()=>no(new Error('işçi'));
+  kw.postMessage({t:'yukle',taban:new URL('pyodide/',location.href).href});
+ });
+ kwHazir.catch(()=>{try{kw&&kw.terminate()}catch(_){}kw=null;kwHazir=null});
+ return kwHazir}
+function kwKapat(){try{kw&&kw.terminate()}catch(_){}kw=null;kwHazir=null;kwBekle=null}
+
+
+const KT=L=>Math.max(28,Math.min(64,Math.floor(560/Math.max(L.w,L.g))));
+function kBaslangic(L){const s={x:0,y:0,d:L.yon,gems:new Set(),olu:false};L.harita.forEach((r,j)=>[...r].forEach((c,i)=>{if(c=='S'){s.x=i;s.y=j}if(c=='*')s.gems.add(i+','+j)}));return s}
+function kCiz(L,s,fx=s.x,fy=s.y){
+ const cv=document.getElementById('kcanvas');if(!cv)return;const g=cv.getContext('2d'),T=KT(L);
+ g.clearRect(0,0,cv.width,cv.height);
+ L.harita.forEach((r,j)=>[...r].forEach((c,i)=>{
+  const X=i*T,Y=j*T;
+  if(c=='#'){g.fillStyle='#2b3470';g.fillRect(X,Y,T,T);g.fillStyle='#3b4690';g.fillRect(X+2,Y+2,T-4,T*.38);g.fillStyle='#12183a';g.fillRect(X,Y+T-4,T,4)}
+  else{g.fillStyle=(i+j)%2?'#141c44':'#18214d';g.fillRect(X,Y,T,T)}
+  if(c=='F'){g.fillStyle='#0f9d8f';g.beginPath();g.arc(X+T/2,Y+T/2,T*.38,0,7);g.fill();g.fillStyle='#7ee8dc';g.beginPath();g.arc(X+T/2,Y+T/2,T*.26,0,7);g.fill();g.fillStyle='#fff';g.fillRect(X+T*.47,Y+T*.28,T*.05,T*.44);g.beginPath();g.moveTo(X+T*.52,Y+T*.28);g.lineTo(X+T*.74,Y+T*.38);g.lineTo(X+T*.52,Y+T*.48);g.fill()}
+  if(c=='^'){g.fillStyle='#d63a3a';for(let k=0;k<3;k++){g.beginPath();g.moveTo(X+T*(.12+k*.28),Y+T*.82);g.lineTo(X+T*(.26+k*.28),Y+T*.3);g.lineTo(X+T*(.4+k*.28),Y+T*.82);g.fill()}}
+  if(c=='S'){g.strokeStyle='#4b5aa8';g.lineWidth=2;g.strokeRect(X+4,Y+4,T-8,T-8)}
+  if(s.gems.has(i+','+j)){const cx=X+T/2,cy=Y+T/2,r2=T*.26;g.fillStyle='#ffb02e';g.beginPath();g.moveTo(cx,cy-r2);g.lineTo(cx+r2,cy);g.lineTo(cx,cy+r2);g.lineTo(cx-r2,cy);g.fill();g.fillStyle='#ffe08a';g.beginPath();g.moveTo(cx,cy-r2);g.lineTo(cx+r2*.5,cy-r2*.2);g.lineTo(cx,cy);g.lineTo(cx-r2*.5,cy-r2*.2);g.fill()}
+ }));
+ const cx=(fx+.5)*T,cy=(fy+.5)*T,b=T*.34,v=[[0,-1],[1,0],[0,1],[-1,0]][s.d];
+ g.fillStyle=s.olu?'#8a8fa8':'#22d3ee';g.beginPath();g.roundRect(cx-b,cy-b,b*2,b*2,T*.14);g.fill();
+ g.fillStyle='#e8fbff';g.beginPath();g.roundRect(cx-b*.72+v[0]*b*.2,cy-b*.72+v[1]*b*.2,b*1.44,b*1.44,T*.1);g.fill();
+ g.fillStyle='#1c1a2e';const px=-v[1],py=v[0];
+ for(const q of [-1,1]){g.beginPath();g.arc(cx+v[0]*b*.42+px*q*b*.34,cy+v[1]*b*.42+py*q*b*.34,T*.055,0,7);g.fill()}
+ g.fillStyle='#ff2a70';g.beginPath();g.moveTo(cx+v[0]*(b+T*.12),cy+v[1]*(b+T*.12));g.lineTo(cx+v[0]*b+px*T*.1,cy+v[1]*b+py*T*.1);g.lineTo(cx+v[0]*b-px*T*.1,cy+v[1]*b-py*T*.1);g.fill();
+ if(s.olu){g.fillStyle='#d63a3a';g.font=`700 ${T*.5}px sans-serif`;g.textAlign='center';g.fillText('✕',cx,cy+T*.18)}
+}
+function kUygula(s,e){if(e.e=='m'){s.x=e.x;s.y=e.y;s.d=e.d}else if(e.e=='d')s.d=e.d;else if(e.e=='g')s.gems.delete(e.x+','+e.y);else if(e.e=='f')s.olu=true}
+function kAnim(L,olaylar,hiz,bitti){
+ const tok=++KAT.tok,s=kBaslangic(L),n=olaylar.length;let dur=[380,200,80,0][hiz];if(n&&dur*n>15000)dur=15000/n;
+ if(!dur||!n){olaylar.forEach(e=>kUygula(s,e));kCiz(L,s);return bitti()}
+ let i=0,t0=null,a=null;
+ const kare=ts=>{if(tok!=KAT.tok||!document.getElementById('kcanvas'))return;
+  if(i>=n){kCiz(L,s);return bitti()}
+  const e=olaylar[i];if(t0==null){t0=ts;a={x:s.x,y:s.y};kUygula(s,e)}
+  const sure=e.e=='m'?dur:dur*.5,p=Math.min(1,(ts-t0)/sure);
+  kCiz(L,s,e.e=='m'?a.x+(s.x-a.x)*p:s.x,e.e=='m'?a.y+(s.y-a.y)*p:s.y);
+  if(p>=1){i++;t0=null}
+  requestAnimationFrame(kare)};
+ requestAnimationFrame(kare)}
+
+
+
+/* Konsol */
+function kKonsol(){const k=$('#con');k.innerHTML=KAT.konsol.map(([t,m])=>`<div class="k-${t}">${E(m)}</div>`).join('')||'<div class="k-bilgi">Kodunu yaz ve Çalıştır\'a bas.</div>';k.scrollTop=k.scrollHeight}
+function kYaz(t,m){KAT.konsol.push([t,m]);if(KAT.konsol.length>60)KAT.konsol.shift();kKonsol()}
+function kDurumBtn(){const b=$('#kcal');b.disabled=KAT.calisiyor;b.textContent=KAT.calisiyor?'Çalışıyor…':'▶ Çalıştır'}
+function kSayac(){const t=$('#kkod'),n=$('#kno');n.textContent=Array.from({length:t.value.split('\n').length},(_,i)=>i+1).join('\n');n.scrollTop=t.scrollTop}
+
+function chips(){
+ const open=Math.min(KSEVIYE.length,nDone()+1);
+ $('#chips').innerHTML=KSEVIYE.map((L,i)=>{const y=save.y[i+1];return `<button type="button" data-v="${i+1}" class="${i+1==KAT.s?'on':''}" ${i+1>open&&STU?'disabled':''} aria-label="Seviye ${i+1}: ${E(L.ad)}${y?', '+y+' yıldız':''}"><b>${i+1}</b>${y?`<small>${'★'.repeat(y)}</small>`:''}</button>`}).join('');
+ $('#stars').textContent='★ '+toplamY()+' · '+nDone()+'/'+KSEVIYE.length;
+}
+function yukle(){
+ const L=KSEVIYE[KAT.s-1],T=KT(L),cv=$('#kcanvas');cv.width=L.w*T;cv.height=L.g*T;
+ $('#lvname').textContent='Seviye '+KAT.s+' · '+L.ad;$('#h2').textContent='Seviye '+KAT.s+': '+L.ad;$('#konu').textContent=L.konu;$('#amac').textContent=L.amac;
+ $('#kkod').value=kodMetni(KAT.s);kSayac();
+ const h=$('#khint');h.hidden=!KAT.ipucu;h.innerHTML=KAT.ipucu?L.ipucu.map(x=>`<li>${E(x)}</li>`).join(''):'';
+ $('#ksonraki').hidden=!(KAT.sonuc&&KAT.s<KSEVIYE.length);
+ kCiz(L,kBaslangic(L));kKonsol();kDurumBtn();chips();
+}
+
+async function kodCalistir(){
+ if(KAT.calisiyor)return;const L=KSEVIYE[KAT.s-1],t=$('#kkod');
+ const kod=t.value,sev=KAT.s;KAT.kod[sev]=kod;KAT.calisiyor=true;KAT.sonuc=null;KAT.konsol=[];kDurumBtn();
+ if(window.MDG)window.MDG.started=true;
+ const kapat=()=>{KAT.calisiyor=false;kDurumBtn()};
+ kYaz('bilgi',kw?'Çalışıyor…':'Python motoru hazırlanıyor… (ilk seferde birkaç saniye sürer)');
+ try{await kwAc()}catch(e){kYaz('hata','Python motoru bu sayfada açılamadı. Oyunu kendi site adresinden (GitHub Pages) aç; Claude önizlemesinde Python dosyaları yüklenmeyebilir.');return kapat()}
+ const t0=Date.now();
+ const sonuc=await new Promise(ok=>{
+  const z=setTimeout(()=>{kwKapat();ok({olaylar:[],hata:'Kodun çok uzun sürdü; sonsuz bir döngü olabilir. Motor yeniden başlatıldı.',cikti:[],kalan:0,basari:false,zaman:true})},8000);
+  kwBekle=m=>{clearTimeout(z);kwBekle=null;ok(m)};
+  kw.postMessage({t:'calistir',kod,harita:L.harita,yon:L.yon,sinir:1500})});
+ KAT.konsol=[];
+ const hiz=+$('#khiz').value;
+ kAnim(L,sonuc.olaylar,hiz,()=>{
+  if(sev!=KAT.s)return kapat();
+  sonuc.cikti.forEach(m=>kYaz('cikti',m));
+  if(sonuc.hata){kYaz('hata',sonuc.hata);window.MDGAuth&&MDGAuth.report({game:'kod-1',level:sev,ok:false,stars:0})}
+  else if(!sonuc.basari){kYaz('uyari',!sonuc.bayrak?'Kahraman bitiş bayrağına ulaşmadı.':`Bayrağa ulaştın ama ${sonuc.kalan} kristal toplanmadı.`);window.MDGAuth&&MDGAuth.report({game:'kod-1',level:sev,ok:false,stars:0})}
+  else{
+   const satir=kodSatir(kod),y=satir<=L.par?3:satir<=L.par+3?2:1;
+   KAT.sonuc={y,satir};kYaz('basari',`Tebrikler! ${yildizlar(y)}  ·  ${satir} satır (3 yıldız için en fazla ${L.par})`);
+   save.y[sev]=Math.max(y,save.y[sev]||0);save.k[sev]=kod;persist();
+   window.MDGAuth&&MDGAuth.report({game:'kod-1',level:sev,ok:true,stars:y,score:y,blocks:satir,secs:(Date.now()-t0)/1000});
+   $('#ksonraki').hidden=sev>=KSEVIYE.length;chips();
+  }
+  kapat()});
+}
+
+/* Olaylar */
+document.addEventListener('input',e=>{if(e.target.id=='kkod'){KAT.kod[KAT.s]=e.target.value;kSayac()}});
+document.addEventListener('scroll',e=>{if(e.target.id=='kkod')$('#kno').scrollTop=e.target.scrollTop},true);
+$('#khiz').onchange=e=>{KAT.hiz=+e.target.value};
+document.addEventListener('keydown',e=>{const t=e.target;if(t.id!='kkod')return;
+ if(e.key=='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();return kodCalistir()}
+ if(e.key=='Escape'){KAT.tabCik=true;return}
+ if(e.key=='Tab'&&!e.shiftKey&&!KAT.tabCik){e.preventDefault();const a=t.selectionStart,b=t.selectionEnd;t.value=t.value.slice(0,a)+'    '+t.value.slice(b);t.selectionStart=t.selectionEnd=a+4;KAT.kod[KAT.s]=t.value;kSayac();return}
+ KAT.tabCik=false});
+$('#kcal').onclick=kodCalistir;
+$('#kreset').onclick=()=>{KAT.tok++;KAT.konsol=[];KAT.sonuc=null;kCiz(KSEVIYE[KAT.s-1],kBaslangic(KSEVIYE[KAT.s-1]));kKonsol()};
+$('#kbas').onclick=()=>{if(KAT.calisiyor)return;KAT.kod[KAT.s]=KSEVIYE[KAT.s-1].baslangic;KAT.konsol=[];KAT.sonuc=null;yukle()};
+$('#kip').onclick=()=>{KAT.ipucu=!KAT.ipucu;const h=$('#khint'),L=KSEVIYE[KAT.s-1];h.hidden=!KAT.ipucu;h.innerHTML=KAT.ipucu?L.ipucu.map(x=>`<li>${E(x)}</li>`).join(''):''};
+function git(n){if(KAT.calisiyor){kYaz('bilgi','Çalışan kod bitince seviye değiştir');return}KAT.tok++;KAT.s=n;KAT.konsol=[];KAT.sonuc=null;KAT.ipucu=false;yukle()}
+$('#ksonraki').onclick=()=>git(Math.min(KSEVIYE.length,KAT.s+1));
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b&&!b.disabled)git(+b.dataset.v)});
+KAT.s=Math.min(KSEVIYE.length,nDone()+1);
+yukle();
+window.__kod={state:()=>({s:KAT.s,save}),load:git,
+  solve:code=>{KAT.kod[KAT.s]=code;$('#kkod').value=code;return kodCalistir()},KSEVIYE};
+})();
+</script>
+<script data-game="kod-1">
+/* MD Education Games – ortak oyun kabuğu
+   1) Her oyuna girişte bilgilendirme (tanıtım) ekranı
+   2) Oyundan çıkarken "Emin misiniz?" onay ekranı
+   Kullanım: <script src="mdg-shell.js" data-game="mouse-1"><\/script> (oyun.html'de ?g= parametresinden okunur) */
+(function () {
+  'use strict';
+  var SCR = document.currentScript;
+  var KEY = (SCR && SCR.getAttribute('data-game')) || new URLSearchParams(location.search).get('g') || '';
+  var M = 'mouse-oyunlari.html', K = 'klavye-oyunlari.html', E = 'etkilesimli-oyunlar.html';
+  var INFO = {
+    'mouse-1': { t: 'Renkli Kareler', back: M, bg: ['#fde68a', '#f9a8d4', '#a5b4fc'], main: '🎨', em: ['🟥', '🟦', '🟨', '🟩'],
+      d: 'Renkli Kareler, çocukların renkleri tanıması ve ayırt etmesi için hazırlanmış eğlenceli bir mouse oyunudur. İstenen rengi bulup tıklarsın; doğru cevaplarda puan kazanır, yanlışlarda puan kaybedersin. Seviyeler ilerledikçe renkler zorlaşır ve süre devreye girer.',
+      k: ['Renk tanıma', 'Dikkat', 'Hızlı karar verme'] },
+    'mouse-2': { t: 'Küçük Ressam', back: M, bg: ['#bbf7d0', '#fef9c3', '#fbcfe8'], main: '🧒', em: ['🖌️', '🎨', '🖍️', '🌈'],
+      d: 'Küçük Ressam, çocukların dijital ortamda özgürce hayal kurup resim yapabilecekleri yaratıcı bir sanat oyunudur. İzini sür, boya atölyesinde renkleri doğru yerlere uygula, noktaları birleştir ve sonunda serbest atölyede kendi resmini çiz. Oyun renk uyumu, şekil tanıma ve motor becerilerini geliştirir.',
+      k: ['Yaratıcılık', 'Şekil tanıma', 'El-göz koordinasyonu'] },
+    'mouse-3': { t: 'Balon Şenliği', back: M, bg: ['#bae6fd', '#e0f2fe', '#fbcfe8'], main: '🎈', em: ['🎈', '☁️', '🎉', '⭐'],
+      d: 'Balon Şenliği’nde gökyüzüne yükselen renkli balonları fareyle patlatırsın. 30 saniye içinde olabildiğince çok balon patlat ve puanını yükselt. Hızlı ol, hiçbir balonu kaçırma!',
+      k: ['Hız', 'Fare kontrolü', 'Dikkat'] },
+    'mouse-4': { t: 'Puzzle Bahçesi', back: M, bg: ['#bbf7d0', '#86efac', '#fde68a'], main: '🧩', em: ['🌸', '🦋', '🌻', '🍀'],
+      d: 'Puzzle Bahçesi’nde örnek resme bakarak karışık parçaları sürükleyip yapboz alanındaki doğru yerlere bırakırsın. Her seviyede farklı bir resim seni bekler. Süreni tut: ne kadar hızlı ve hatasız tamamlarsan o kadar çok puan ve yıldız kazanırsın.',
+      k: ['Parça-bütün ilişkisi', 'Görsel dikkat', 'Problem çözme'] },
+    'mouse-5': { t: 'Tavşancık Koş!', back: M, bg: ['#d9f99d', '#bef264', '#fde68a'], main: '🐰', em: ['🥕', '🦊', '🌿', '🕳️'],
+      d: 'Tavşancık Koş!’ta deliklerden çıkan tavşanlara hızlıca tıklarsın ama tilkilere dokunmamaya dikkat et! Süre dolmadan en yüksek puanı topla.',
+      k: ['Refleks', 'Ayırt etme', 'Dikkat'] },
+    'mouse-6': { t: 'Hafıza Kartları', back: M, bg: ['#fecdd3', '#fed7aa', '#fef08a'], main: '🃏', em: ['🍎', '🍊', '🍇', '🍓'],
+      d: 'Hafıza Kartları’nda kartları çevirip aynı meyve çiftlerini bulursun. Kartların yerini aklında tut, en az hamlede tüm çiftleri eşleştir.',
+      k: ['Hafıza', 'Dikkat', 'Eşleştirme'] },
+    'mouse-7': { t: 'Kum Saati', back: M, bg: ['#fde68a', '#fbcfe8', '#bae6fd'], main: '⏳', em: ['🏖️', '🌈', '⬇️', '✨'],
+      d: 'Kum Saati’nda tüm ekran kum alanındır. Fareyi (ya da parmağını) basılı tut, kum aksın; dokundukça kumun rengi değişir ve renkli katmanlar oluşur. Oklarla yerçekimini aşağı, yukarı, sağa ya da sola çevir, kumun nasıl yer değiştirdiğini izle. Yaptığın resmi kaydedebilirsin.',
+      k: ['Basılı tutma ve sürükleme', 'Hassas fare kontrolü', 'Yaratıcılık ve yerçekimi'] },
+    'klavye-1': { t: 'Meyve Sepeti', back: K, bg: ['#fed7aa', '#fde68a', '#bbf7d0'], main: '🧺', em: ['🍎', '🍌', '🍇', '🍓'],
+      d: 'Meyve Sepeti, on parmak klavye yazmayı eğlenerek öğretir. Parmaklarını ana sıraya yerleştir (sol el A S D F, sağ el J K L Ş) ve düşen meyvenin harfine kendi parmağınla bas. Harfler on parmak düzenine göre sırayla gelir: önce ana sıra, sonra üst sıra, sonra alt sıra.',
+      k: ['On parmak yazma', 'Harf tanıma', 'Hız ve doğruluk'] },
+    'klavye-2': { t: 'Harf Yağmuru', back: K, bg: ['#c7d2fe', '#bfdbfe', '#99f6e4'], main: '🐸', em: ['💧', '☔', '🌧️', '🪷'],
+      d: 'Harf Yağmuru’nda gökten yağan damlaların üzerindeki harfi klavyede bul; Kurbi kurbağa dilini uzatıp damlayı yakalasın. On parmak yazma düzenine göre ilerlersin: parmaklarını ana sıraya (sol el A S D F, sağ el J K L Ş) koy, harfleri sırayla öğren: ana sıra, üst sıra, alt sıra.',
+      k: ['On parmak yazma', 'Hız', 'Konsantrasyon'] },
+    'klavye-3': { t: 'Labirentten Kaçış', back: K, bg: ['#fde68a', '#fcd34d', '#fdba74'], main: '🐭', em: ['🧀', '🧱', '➡️', '⭐'],
+      d: 'Ok tuşları veya W A S D ile minik fareyi labirentte yürüt ve peynire ulaştır. Duvarlara çarpmadan en kısa yolu bul.',
+      k: ['Yön bulma', 'Planlama', 'Klavye kontrolü'] },
+    'klavye-4': { t: 'Kelimelerin Gücü', back: K, bg: ['#e9d5ff', '#fbcfe8', '#fde68a'], main: '🎼', em: ['🎸', '🎹', '🥁', '🎻'],
+      d: 'Müzik aletlerinin adlarındaki eksik harfi klavyeden yazarak kelimeyi tamamla. Doğru yazdıkça puan kazan ve yeni kelimelere geç.',
+      k: ['Kelime bilgisi', 'Yazım', 'Klavye kullanımı'] },
+    'klavye-5': { t: 'Kayıp Harfler', back: K, bg: ['#a7f3d0', '#bae6fd', '#fef08a'], main: '🔤', em: ['📚', '✏️', '🐟', '🌼'],
+      d: 'Karışık verilen harfleri doğru sıraya dizip kelimeyi klavyeden yaz. Resim ve harf ipuçlarından yararlan, kelimeyi çöz.',
+      k: ['Sözcük kurma', 'Yazım', 'Dikkat'] },
+    'klavye-6': { t: 'Kayıp Semboller', back: K, bg: ['#c7d2fe', '#ddd6fe', '#fbcfe8'], main: '🤖', em: ['#️⃣', '❓', '➕', '＠'],
+      d: 'Kayıp Semboller, klavyedeki noktalama ve özel işaretleri tanımanı sağlar. Hologramda beliren sembolün adını öğren, Shift ve AltGr tuşlarıyla doğru kombinasyonu bul. Önce noktalama, sonra işlem işaretleri, özel işaretler ve parantezler gelir.',
+      k: ['Sembol tanıma', 'Shift / AltGr kullanımı', 'Klavye bilgisi'] },
+    'etk-1': { t: 'Think Steps', back: E, bg: ['#fef08a', '#bbf7d0', '#a5f3fc'], main: '🧠', em: ['➕', '➖', '✖️', '➗'],
+      d: 'Think Steps’te işlemleri adım adım düşünerek çözersin. Her adımda doğru sonuca ulaş, mantıksal düşünme becerini geliştir.',
+      k: ['Mantık', 'İşlem becerisi', 'Adım adım düşünme'] },
+    'etk-2': { t: 'Bilim Kaşifleri', back: E, bg: ['#a7f3d0', '#99f6e4', '#c7d2fe'], main: '🧪', em: ['⚗️', '🔬', '💧', '🧫'],
+      d: 'Bilim Kaşifleri’nde iki sıvıyı karıştırarak hedef rengi elde etmeye çalışırsın. Denemeler yap, renklerin nasıl karıştığını keşfet.',
+      k: ['Deney yapma', 'Renk karışımı', 'Merak'] },
+    'etk-3': { t: 'Kodlama Macerası', back: E, bg: ['#bfdbfe', '#ddd6fe', '#fbcfe8'], main: '🤖', em: ['⭐', '➡️', '⬆️', '🧩'],
+      d: 'Komutları doğru sıraya dizerek robotu yıldıza ulaştır. Algoritmik düşünmeyi eğlenerek öğren.',
+      k: ['Algoritma', 'Sıralama', 'Problem çözme'] },
+    'etk-4': { t: 'Uzay & Gezegenler', back: E, bg: ['#312e81', '#4c1d95', '#1e3a8a'], main: '🚀', em: ['🪐', '🌍', '☄️', '🌙'],
+      d: 'Güneş sistemi hakkındaki sorulara cevap vererek uzay bilgini sına. Gezegenleri tanı, doğru cevaplarla puan topla.',
+      k: ['Fen bilgisi', 'Merak', 'Genel kültür'] },
+    'etk-5': { t: 'Blok Kodlama', back: E, bg: ['#a7f3d0', '#fbcfe8', '#fde68a'], main: '🧩', em: ['🤖', '🔁', '❓', '⭐'],
+      d: 'Blokları sürükleyip birleştirerek Rover robotun labirentten çıkmasını sağla. 15 bölümde sıralama, döngü ve koşulları öğren. Ne kadar hızlı çözersen o kadar çok ödül kazanırsın!',
+      k: ['Algoritma ve sıralama', 'Döngü (tekrar)', 'Koşul (eğer / değilse)'] },
+    'sinif9-1': { t: 'Yazı Ustası', back: 'lise-oyunlari.html', bg: ['#fde68a', '#fbcfe8', '#a5f3fc'], main: '⌨️', em: ['✍️', '📖', 'ş', '🏆'],
+      d: 'Ana sıra (home row) tuşlarıyla başla; harflerden kelimelere, cümlelere ve paragraflara 100 bölümde ilerle. Hızını (KDK), doğruluğunu ve seviyeni takip et!',
+      k: ['On parmak klavye kullanımı', 'Hız ve doğruluk', 'Doğru yazım ve noktalama'] },
+    'puz-1': { t: 'Bilgi Puzzle', back: 'lise-oyunlari.html', bg: ['#ddd6fe', '#fbcfe8', '#a5f3fc'], main: '🧩', em: ['🐾', '🪐', '🍂', '🔺'],
+      d: 'Kartları doğru bilgi parçalarıyla tamamla! Hayvanlar, gezegenler, mevsimler, şekiller ve daha fazlası: 8 bulmacada parçaları sürükleyip yerine yerleştir, Kontrol Et’e bas. Az denemeyle ve hızlı çözersen daha çok puan kazanırsın.',
+      k: ['Eşleştirme ve sınıflandırma', 'Genel kültür', 'Dikkat ve mantık'] },
+    'lab-1': { t: 'Kod Labirenti', back: 'lise-oyunlari.html', bg: ['#c7d2fe', '#a5f3fc', '#fbcfe8'], main: '🤖', em: ['🧭', '🔁', '❓', '🪐'],
+      d: 'Blokları sürükleyip birleştirerek robotu uzay istasyonundaki labirentten portala ulaştır. 25 bölümde komutları sıralamayı, döngüleri ve “eğer – değilse” kararlarını öğren. Ne kadar az blokla çözersen o kadar çok yıldız kazanırsın.',
+      k: ['Algoritma ve sıralama', 'Döngü ve koşullar', 'Problem çözme ve hata ayıklama'] },
+    'ang-1': { t: 'Açı Kuşu', back: 'lise-oyunlari.html', bg: ['#fed7aa', '#fbcfe8', '#c4b5fd'], main: '🐦', em: ['📐', '🧭', '🪱', '🪺'],
+      d: 'Kuşu önce solucana, sonra yuvasına ulaştır! “yön” bloğuyla açıyı ayarla: 0° doğu, 90° kuzey, 180° batı, 270° güney. İletkiyle açı ölç, “eğer – değilse” ve x/y konumu koşullarıyla kuşa karar vermeyi öğret. 20 bölümde açıları, döngüleri ve koşulları adım adım keşfet.',
+      k: ['Açı ve yön kavramı', 'Döngü (tekrarla)', 'Koşullar ve koordinatlar'] },
+    'kod-1': { t: 'Kod Atölyesi', back: 'lise-oyunlari.html', bg: ['#c7d2fe', '#a5f3fc', '#fbcfe8'], main: '🐍', em: ['🏁', '💎', '🔁', '🧩'],
+      d: 'Gerçek Python yazarak kahramanı bayrağa ulaştır! ileri_git(), saga_don() gibi komutlarla başla; 10 seviyede döngü, değişken, koşul, fonksiyon ve liste öğren. Kodun ne kadar kısaysa o kadar çok yıldız kazanırsın.',
+      k: ['Python ile programlama', 'Döngü, koşul ve fonksiyon', 'Problem çözme ve hata ayıklama'] },
+    'mbot-1': { t: 'mBot Simülatör', back: 'lise-oyunlari.html', bg: ['#a5f3fc', '#c7d2fe', '#fbcfe8'], main: '🤖', em: ['🧩', '🐍', '📏', '🥋'],
+      d: 'mBot robotunu önce simülasyonda programla! Sürükle-bırak bloklarla ya da Python yazarak çizgi izleme, engelden kaçış ve sumo güreşi görevlerini çöz. Ultrasonik ve çizgi sensörlerini oku, kararlar ver, kodunu test et.',
+      k: ['Algoritma ve sensör mantığı', 'Blok ve Python kodlama', 'Problem çözme ve test etme'] },
+    'yilan': { t: 'Yılan Macerası', back: E, bg: ['#99f6e4', '#bbf7d0', '#fde68a'], main: '🐍', em: ['🍎', '🍇', '🐇', '🌿'],
+      d: 'Yılan Macerası’nda turkuaz yılanı yönlendirerek bahçedeki meyveleri ve hayvanları yakala. Büyüdükçe dikkatli ol, kendine çarpma!',
+      k: ['Yön bulma', 'Refleks', 'Planlama'] }
+  };
+  KEY = KEY || (/yilan/.test(location.pathname) ? 'yilan' : '');
+  var I = INFO[KEY];
+  if (!I) return;
+
+  var css = [
+    '#mdgIntro,#mdgExit{font-family:"Nunito Sans","Segoe UI",system-ui,sans-serif}',
+    '#mdgIntro{position:fixed;inset:0;z-index:10000;overflow:hidden;display:flex;align-items:center;justify-content:flex-end;padding:4vh 4vw}',
+    '#mdgIntro .m_art{position:absolute;inset:0;background:linear-gradient(135deg,var(--a),var(--b) 55%,var(--c))}',
+    '#mdgIntro .m_blob{position:absolute;border-radius:50%;filter:blur(30px);opacity:.55;background:#fff}',
+    '#mdgIntro .m_tbl{position:absolute;left:0;right:0;bottom:0;height:20vh;background:linear-gradient(#e2a867,#b97b3c);box-shadow:inset 0 10px 24px rgba(0,0,0,.18)}',
+    '#mdgIntro .m_main{position:absolute;left:8vw;bottom:12vh;font-size:min(46vh,34vw);line-height:1;filter:drop-shadow(0 24px 24px rgba(0,0,0,.28));animation:mdgBob 3.4s ease-in-out infinite}',
+    '#mdgIntro .m_fl{position:absolute;font-size:min(11vh,9vw);filter:drop-shadow(0 8px 10px rgba(0,0,0,.25));animation:mdgBob 4s ease-in-out infinite}',
+    '@keyframes mdgBob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-14px) rotate(2deg)}}',
+    '#mdgIntro .m_bk{position:absolute;top:4vh;left:3vw;width:64px;height:64px;border-radius:50%;background:#d6285a;display:grid;place-items:center;text-decoration:none;box-shadow:0 8px 22px rgba(0,0,0,.35);transition:transform .15s}',
+    '#mdgIntro .m_bk:hover{transform:scale(1.08)}#mdgIntro .m_bk svg{width:34px;height:34px}',
+    '#mdgIntro .m_card{position:relative;width:min(520px,46vw);max-height:92vh;overflow:auto;background:rgba(32,34,40,.82);backdrop-filter:blur(8px);color:#fff;border-radius:28px;padding:30px 34px 28px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.4)}',
+    '#mdgIntro .m_br{font-weight:900;font-size:28px;letter-spacing:-.01em;background:linear-gradient(90deg,#ff4e7d,#a855f7);-webkit-background-clip:text;background-clip:text;color:transparent;margin:0}',
+    '#mdgIntro h1{margin:2px 0 14px;font-size:clamp(28px,3.4vw,40px);font-weight:800;text-shadow:0 0 14px rgba(255,42,112,.55)}',
+    '#mdgIntro p{margin:0;font-size:clamp(15px,1.5vw,18px);line-height:1.7;color:#f3f4f6}',
+    '#mdgIntro .m_chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:18px 0 8px}',
+    '#mdgIntro .m_chips span{background:rgba(52,211,153,.18);color:#6ee7b7;border-radius:999px;padding:5px 14px;font-weight:800;font-size:13px}',
+    '#mdgIntro .m_go{display:inline-flex;align-items:center;gap:10px;margin-top:18px;border:0;cursor:pointer;font:inherit;font-weight:800;font-size:clamp(18px,2vw,24px);color:#fff;padding:14px 34px;border-radius:20px;background:linear-gradient(#6fdc8c,#4ccb6f);box-shadow:0 8px 20px rgba(52,211,153,.35);transition:transform .15s}',
+    '#mdgIntro .m_go:hover{transform:translateY(-2px) scale(1.03)}#mdgIntro .m_go svg{width:30px;height:30px}',
+    '#mdgIntro .m_go:focus-visible,#mdgIntro .m_bk:focus-visible{outline:4px solid #38bdf8;outline-offset:3px}',
+    '@media(max-width:820px){#mdgIntro{align-items:flex-end;justify-content:center;padding:3vh 4vw}#mdgIntro .m_card{width:100%;max-height:62vh;padding:22px}#mdgIntro .m_main{left:50%;transform:translateX(-50%);bottom:auto;top:12vh;font-size:30vw;animation:none}#mdgIntro .m_fl{display:none}#mdgIntro .m_bk{width:52px;height:52px}}',
+    /* çıkış penceresi */
+    '#mdgExit{position:fixed;inset:0;z-index:10001;display:grid;place-items:center;padding:20px;background:rgba(2,4,12,.72);backdrop-filter:blur(3px)}',
+    '#mdgExit[hidden]{display:none}',
+    '#mdgExit .m_box{background:#fff;border:5px solid #e8301f;border-radius:36px;padding:38px 34px 32px;max-width:640px;width:100%;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.55);animation:mdgPop .25s ease-out}',
+    '@keyframes mdgPop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}',
+    '#mdgExit h2{margin:0 0 16px;color:#e8301f;font-size:clamp(26px,4vw,40px);font-weight:700;line-height:1.3}',
+    '#mdgExit p{margin:0 0 28px;color:#2b2b2b;font-size:clamp(16px,2.2vw,22px);line-height:1.6}',
+    '#mdgExit .m_row{display:flex;gap:18px;justify-content:center;flex-wrap:wrap}',
+    '#mdgExit button{font:inherit;cursor:pointer;border:0;border-radius:999px;height:62px;color:#fff;font-size:clamp(17px,2vw,22px);transition:transform .15s}',
+    '#mdgExit button:hover{transform:translateY(-2px)}',
+    '#mdgExit .m_no{background:#6f7680;padding:0 42px;box-shadow:0 8px 18px rgba(0,0,0,.2)}',
+    '#mdgExit .m_yes{background:#e8301f;box-shadow:inset 0 0 0 4px #b3220f,0 8px 18px rgba(232,48,31,.4);display:flex;align-items:center;gap:14px;padding:0 30px 0 4px;font-weight:700}',
+    '#mdgExit .m_yes i{width:54px;height:54px;border-radius:50%;background:#f27474;border:3px solid #111;display:grid;place-items:center;font-style:normal}',
+    '#mdgExit .m_yes i svg{width:30px;height:30px}',
+    '#mdgExit button:focus-visible{outline:4px solid #38bdf8;outline-offset:3px}',
+    '@media(prefers-reduced-motion:reduce){#mdgIntro *,#mdgExit *{animation:none!important;transition:none!important}}'
+  ].join('\n');
+  var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+
+  var ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>';
+  var BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M9 4 3 10l6 6V12c5 0 9 1 12 8-1-8-5-13-12-13z"/></svg>';
+  var XSVG = '<svg viewBox="0 0 24 24" stroke-linecap="round" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="#111" stroke-width="7"/><path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="4"/></svg>';
+
+  /* ---- tanıtım ekranı ---- */
+  var flPos = [[38, 10], [42, 52], [18, 8], [44, 31]];
+  var intro = document.createElement('div');
+  intro.id = 'mdgIntro'; intro.setAttribute('role', 'dialog'); intro.setAttribute('aria-modal', 'true'); intro.setAttribute('aria-label', I.t + ' tanıtım');
+  intro.innerHTML =
+    '<div class="m_art" style="--a:' + I.bg[0] + ';--b:' + I.bg[1] + ';--c:' + I.bg[2] + '">' +
+      '<span class="m_blob" style="width:34vw;height:34vw;left:-8vw;top:-10vw"></span>' +
+      '<span class="m_blob" style="width:22vw;height:22vw;left:36vw;top:8vh;opacity:.35"></span>' +
+      '<div class="m_tbl"></div>' +
+      '<div class="m_main" aria-hidden="true">' + I.main + '</div>' +
+      I.em.map(function (e, i) { return '<span class="m_fl" aria-hidden="true" style="left:' + flPos[i][0] + 'vw;top:' + flPos[i][1] + 'vh;animation-delay:-' + (i * .9) + 's">' + e + '</span>'; }).join('') +
+    '</div>' +
+    '<a class="m_bk" data-noconfirm href="' + I.back + '" aria-label="Oyunlara dön">' + BACK + '</a>' +
+    '<div class="m_card"><p class="m_br">MD Education Games</p><h1>' + I.t + '</h1><p>' + I.d + '</p>' +
+    '<div class="m_chips" aria-label="Kazanımlar">' + I.k.map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</div>' +
+    '<button class="m_go" type="button">Devam Et ' + ARROW + '</button></div>';
+  document.body.appendChild(intro);
+  var prevOv = document.body.style.overflow; document.body.style.overflow = 'hidden';
+  var go = intro.querySelector('.m_go');
+  function begin() {
+    if (!intro.parentNode) return;
+    intro.remove(); document.body.style.overflow = prevOv;
+    window.MDG.started = true;
+    document.dispatchEvent(new Event('mdg:continue'));
+  }
+  go.addEventListener('click', begin);
+  setTimeout(function () { go.focus({ preventScroll: true }); }, 50);
+  document.addEventListener('keydown', function (e) {
+    if (intro.parentNode && (e.key === 'Enter' || e.key === ' ') && document.activeElement !== intro.querySelector('.m_bk')) { e.preventDefault(); e.stopPropagation(); begin(); }
+  }, true);
+
+  /* ---- çıkış onayı ---- */
+  var ex = document.createElement('div'); ex.id = 'mdgExit'; ex.hidden = true;
+  ex.setAttribute('role', 'alertdialog'); ex.setAttribute('aria-modal', 'true'); ex.setAttribute('aria-labelledby', 'mdgExT');
+  ex.innerHTML = '<div class="m_box"><h2 id="mdgExT"></h2><p id="mdgExP"></p><div class="m_row"><button class="m_no" type="button"></button><button class="m_yes" type="button"><i>' + XSVG + '</i><span></span></button></div></div>';
+  document.body.appendChild(ex);
+  var onOk = null, onNo = null, lastFocus = null;
+  function close(cancel) { ex.hidden = true; var n = onNo; onOk = null; onNo = null; if (cancel === true && n) n(); if (lastFocus && lastFocus.focus) try { lastFocus.focus({ preventScroll: true }); } catch (e) {} }
+  ex.querySelector('.m_no').addEventListener('click', function () { close(true); });
+  ex.querySelector('.m_yes').addEventListener('click', function () { var f = onOk; close(); if (f) f(); });
+  ex.addEventListener('click', function (e) { if (e.target === ex) close(true); });
+  document.addEventListener('keydown', function (e) {
+    if (!ex.hidden) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); }
+      else if (e.key === 'Tab') { var b = [ex.querySelector('.m_no'), ex.querySelector('.m_yes')], i = b.indexOf(document.activeElement); e.preventDefault(); b[(i + (e.shiftKey ? -1 : 1) + 2) % 2].focus(); }
+      else e.stopPropagation();
+    }
+  }, true);
+  function ask(o) {
+    o = o || {}; lastFocus = document.activeElement;
+    ex.querySelector('h2').textContent = o.title || 'Oyundan Çıkmak İstediğinizden Emin misiniz?';
+    ex.querySelector('p').textContent = o.text || 'Oyundan çıktığınızda tüm ilerlemeniz sıfırlanacak.';
+    ex.querySelector('.m_no').textContent = o.cancel || 'Vazgeç';
+    ex.querySelector('.m_yes span').textContent = o.ok || 'Oyundan Çık';
+    onOk = o.onOk || null; onNo = o.onNo || null; ex.hidden = false; ex.querySelector('.m_no').focus();
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a || a.hasAttribute('data-noconfirm') || a.target === '_blank' || a.hasAttribute('download')) return;
+    var h = a.getAttribute('href'); if (!h || h.charAt(0) === '#' || /^(javascript|mailto|tel):/i.test(h)) return;
+    e.preventDefault(); e.stopPropagation();
+    ask({ onOk: function () { location.href = a.href; } });
+  }, true);
+
+  window.MDG = { ask: ask, started: false, info: I, key: KEY, begin: begin };
+})();
+
+</script>
+</body>
+</html>

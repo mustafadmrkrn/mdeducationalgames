@@ -85,9 +85,9 @@ function fail(e){return e&&e.message==='Failed to fetch'?'Sunucuya ulaşılamad�
 var GN={'mouse-1':'Renkli Kareler','mouse-2':'Küçük Ressam','mouse-3':'Balon Şenliği','mouse-4':'Puzzle Bahçesi','mouse-5':'Tavşancık Koş!','mouse-6':'Hafıza Kartları','mouse-7':'Kum Saati',
  'klavye-1':'Meyve Sepeti','klavye-2':'Harf Yağmuru','klavye-3':'Labirentten Kaçış','klavye-4':'Kelimelerin Gücü','klavye-5':'Kayıp Harfler','klavye-6':'Kayıp Semboller',
  'etk-1':'Think Steps','etk-2':'Bilim Kaşifleri','etk-3':'Kodlama Macerası','etk-4':'Uzay & Gezegenler','etk-5':'Blok Kodlama','yilan':'Yılan Macerası',
- 'sinif9-1':'Yazı Ustası','puz-1':'Bilgi Puzzle','lab-1':'Kod Labirenti','ang-1':'Açı Kuşu','mbot-1':'mBot Simülatör'};
-var TOT={'lab-1':25,'ang-1':20,'mbot-1':12,'puz-1':8};
-var KAZ={'lab-1':'algoritma, döngü ve koşul','ang-1':'açı kavramı, döngü ve koşullar','mbot-1':'sensör mantığı ve blok/Python kodlama','puz-1':'bilgi ve muhakeme','sinif9-1':'on parmak yazma',
+ 'sinif9-1':'Yazı Ustası','puz-1':'Bilgi Puzzle','lab-1':'Kod Labirenti','ang-1':'Açı Kuşu','mbot-1':'mBot Simülatör','kod-1':'Kod Atölyesi'};
+var TOT={'kod-1':10,'lab-1':25,'ang-1':20,'mbot-1':12,'puz-1':8};
+var KAZ={'kod-1':'Python ile programlama, döngü ve koşul','lab-1':'algoritma, döngü ve koşul','ang-1':'açı kavramı, döngü ve koşullar','mbot-1':'sensör mantığı ve blok/Python kodlama','puz-1':'bilgi ve muhakeme','sinif9-1':'on parmak yazma',
  mouse:'fare kontrolü ve el-göz koordinasyonu',klavye:'klavye tanıma ve yazma hızı',etk:'mantık ve temel kodlama'};
 function modName(id){var m=A.mods.filter(function(x){return x.id===id})[0];return m?m.t:id}
 function modOfGame(g){return A.modOf(g)}
