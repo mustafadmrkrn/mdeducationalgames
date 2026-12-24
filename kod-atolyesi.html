@@ -5,6 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kod Atölyesi | MD Education Games</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' blob: https://iykxfpnwvtpntnanaear.supabase.co; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:">
 <meta name="description" content="Kod Atölyesi: gerçek Python yazarak kahramanı 10 seviyede bayrağa ulaştır. Fonksiyon, döngü, koşul ve liste öğren.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -51,6 +52,7 @@ select{min-height:44px;background:var(--p2);border:1px solid var(--ln);border-ra
 .editor:focus-within{outline:2px solid var(--cy)}
 .editor pre{margin:0;padding:12px 8px;color:#7b88cc;text-align:right;font:14px/21px 'JetBrains Mono',ui-monospace,Consolas,monospace;background:#050818;overflow:hidden;min-width:36px;user-select:none}
 .editor textarea{flex:1;min-width:0;border:0;outline:0;resize:none;background:transparent;color:#e8eeff;font:14px/21px 'JetBrains Mono',ui-monospace,Consolas,monospace;padding:12px;white-space:pre;overflow:auto;tab-size:4;-webkit-user-select:text;user-select:text}
+.sym{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.sym button{min-height:40px;min-width:44px;padding:0 12px;border:1px solid var(--ln);background:var(--p2);border-radius:10px;font:700 15px 'JetBrains Mono',monospace}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 #con{margin-top:12px;scroll-margin-top:70px;background:#050818;border:1px solid var(--ln);color:#d7dcff;border-radius:12px;padding:10px 12px;font:13px/1.5 'JetBrains Mono',ui-monospace,Consolas,monospace;min-height:96px;max-height:190px;overflow:auto}
 .k-hata{color:#ff9bb0}.k-uyari{color:#ffd37a}.k-basari{color:#7ee8a8;font-weight:700}.k-bilgi{color:#9aa3d8}.k-cikti{color:#d7dcff;white-space:pre-wrap}
@@ -79,7 +81,7 @@ code{background:#0b1230;border:1px solid var(--ln);padding:1px 7px;border-radius
     <section class="card">
       <h2>Python kodun</h2>
       <div class="editor"><pre id="kno" aria-hidden="true"></pre><textarea id="kkod" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" wrap="off" maxlength="3000" aria-label="Python kodu"></textarea></div>
-      <div class="note">Tab girinti ekler. Editörden çıkmak için Esc'ye, sonra Tab'a bas. Çalıştırmak için Ctrl+Enter.</div>
+      <div class="sym" id="sym" aria-label="Sık kullanılan semboller"><button type="button" data-i="    ">⇥ girinti</button><button type="button" data-i=":">:</button><button type="button" data-i="()">( )</button><button type="button" data-i="&quot;&quot;">" "</button><button type="button" data-i="=">=</button><button type="button" data-i="==">==</button></div><div class="note">Tab girinti ekler. Editörden çıkmak için Esc'ye, sonra Tab'a bas. Çalıştırmak için Ctrl+Enter.</div>
       <div class="acts"><button class="btn go" id="kcal" type="button">▶ Çalıştır</button><button class="btn" id="kbas" type="button">Başlangıç kodu</button><button class="btn" id="kip" type="button" aria-controls="khint" aria-expanded="false">💡 İpucu</button><button class="btn ok" id="ksonraki" type="button" hidden>Sonraki seviye ▶</button></div>
       <ul class="hint" id="khint" hidden></ul>
       <div id="con" role="log" aria-live="polite"></div>
@@ -110,7 +112,7 @@ const KSEVIYE=[
  harita:['S.###','#*.##','##.*#','###.*','####F'],
  baslangic:'# Aynı hareketleri tekrar tekrar yazmak yerine döngü kullan\nfor i in range(4):\n    ileri_git()\n',
  ipucu:['for i in range(4): altındaki girintili satırları 4 kez çalıştırır.','Merdiven deseni: ileri, sağa dön, ileri, sola dön. Bunu 4 kez tekrar et.']},
-{ad:'Değişken',konu:'Değişkenler',yon:1,par:4,amac:'Kristalleri topla, bayrağa ulaş. Yol kenarı hep aynı uzunlukta.',
+{ad:'Değişken',konu:'Değişkenler',yon:1,par:4,amac:'Kristalleri topla, bayrağa ulaş. Her kenar aynı uzunlukta.',
  harita:['S.*...','#####.','#####*','#####.','#####.','#####F'],
  baslangic:'uzunluk = 5\n# uzunluk değişkenini iki yerde kullan\n',
  ipucu:['Değişken bir değeri saklar: uzunluk = 5. Sonra ileri_git(uzunluk) yazabilirsin.','İleri git, sağa dön, yine ileri git.']},
@@ -121,7 +123,7 @@ const KSEVIYE=[
 {ad:'Karar ver',konu:'if ve else',yon:1,par:6,amac:'Spiral yolu bitişe kadar takip et. Bayrak merkezde.',
  harita:['S..*...','######.','..*.F#.','.#####*','..*....'],
  baslangic:'while not bitis_burada():\n    # önün açıksa ilerle, değilse sağa dön\n',
- ipucu:['bitis_burada() bayrağın üstündeysen True verir. not onu tersine çevirir.','if yol_acik(): ileri_git() değilse (else:) saga_don().']},
+ ipucu:['bitis_burada() bayrağın üstündeysen True verir. not onu tersine çevirir.','yol açıksa ileri_git() yaz, değilse (else:) saga_don() yaz.']},
 {ad:'Kendi komutun',konu:'def ile fonksiyon',yon:1,par:11,amac:'Tuzaklara basma. Üç tuzağı aşmak için kendi atla() komutunu yaz.',
  harita:['..*..*..*.','S.^..^..^F','..........'],
  baslangic:'def atla():\n    # tuzağın üstünden dolaşan hareketleri buraya yaz\n    pass\n\n',
@@ -133,15 +135,15 @@ const KSEVIYE=[
 {ad:'Liste',konu:'Liste ve for',yon:1,par:8,amac:'Komut listesini oku ve kahramana uygula: i = ileri, s = sağa dön, l = sola dön.',
  harita:['S*.#','##.#','##*.','###F'],
  baslangic:'komutlar = ["i", "i", "s", "i", "i", "l", "i", "s", "i"]\n# her komutu sırayla uygula\nfor k in komutlar:\n    \n',
- ipucu:['for k in komutlar: listedeki her öğeyi sırayla k adıyla verir.','if k == "i": ... elif k == "s": ... else: ... ile hangi komut olduğuna karar ver.']},
-{ad:'Labirent',konu:'Hepsi bir arada',yon:1,par:5,amac:'Çıkış bayrağını bul. Her labirentte işleyen bir kural yaz: duvarı hep sağında tut.',
+ ipucu:['for k in komutlar: listedeki her öğeyi sırayla k adıyla verir.','if k == "i": ... ile komutun "i" olup olmadığına bak. Başka bir seçenek için elif k == "s": yazılır; "elif", "değilse ve eğer" demektir. Hiçbiri değilse else: kullan.']},
+{ad:'Labirent',konu:'Hepsi bir arada',yon:1,par:5,amac:'Çıkış bayrağını bul. Bir kural yaz: duvarı hep sağında tut. Bu kural her labirentte işler.',
  harita:['#########','#S..#...#','###.#.#.#','#.*.#.#.#','#.#####.#','#.#.*.#.#','#.#.#.#.#','#*..#..F#','#########'],
  baslangic:'# Sağ el kuralı: önce sağa dön, yol kapalıysa yol açılana kadar sola dön\nwhile not bitis_burada():\n    \n',
- ipucu:['Her adımda önce saga_don() yap. Önün kapalıysa while not yol_acik(): sola_don() ile açık yönü bul.','Sonra ileri_git(). Hepsi 5 satıra sığar.']}
+ ipucu:['Kural şu: önce sağa dönmeyi dene. Önün kapalıysa yol açılana kadar sola dön. Sonra bir adım ilerle.','Bunu kodla yazarken: önce saga_don(), sonra while not yol_acik(): sola_don(), sonra ileri_git(). Hepsini while not bitis_burada(): içine koy.']}
 ];
 
 KSEVIYE.forEach(L=>{L.g=L.harita.length;L.w=L.harita[0].length});
-const KAT={s:1,hiz:1,calisiyor:false,sonuc:null,tok:0,tabCik:false,ipucu:false,konsol:[]};
+const KAT={t0:{},rapor:{},s:1,hiz:1,calisiyor:false,sonuc:null,tok:0,tabCik:false,ipucu:false,konsol:[]};
 const kodSatir=t=>t.split('\n').filter(x=>x.trim()&&!x.trim().startsWith('#')).length;
 const yildizlar=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 
@@ -174,6 +176,15 @@ def saga_don(): _c('sag')
 def yol_acik(): return bool(_c('yol'))
 def tuzak_onde(): return bool(_c('tuzak'))
 def bitis_burada(): return bool(_c('bitis'))
+import ast
+def _nstmt(kod):
+    try: return len([n for n in ast.walk(ast.parse(kod)) if isinstance(n,ast.stmt)])
+    except Exception: return None
+_TR=[("expected ':'","Satırın sonunda : (iki nokta) eksik"),("was never closed","Açtığın parantez ya da tırnak kapatılmamış"),("unterminated string literal","Metnin tırnağını kapatmayı unuttun"),("invalid syntax","Yazım hatası: bu satırı kontrol et"),("unexpected indent","Satır gereksiz yere içeriden başlıyor"),("expected an indented block","Bu satırdan sonra girintili bir satır gerekiyor"),("unindent does not match","Girintiler birbiriyle uyuşmuyor"),("unmatched","Fazladan kapanış parantezi var")]
+def _tr(m):
+    for a,b in _TR:
+        if a in m: return b
+    return m
 def _girdi(*a): raise RuntimeError("input() bu atölyede kullanılamaz")
 _API={k:globals()[k] for k in ('ileri_git','sola_don','saga_don','yol_acik','tuzak_onde','bitis_burada')}
 _API['input']=_girdi
@@ -189,13 +200,16 @@ def _calistir(kod):
         return None
     except SyntaxError as e:
         ad='Girinti hatası' if isinstance(e,IndentationError) else 'Sözdizimi hatası'
-        return ('Satır '+str(e.lineno)+': ' if e.lineno else '')+ad+' ('+str(e.msg)+')'
+        return ('Satır '+str(e.lineno)+': ' if e.lineno else '')+ad+' ('+_tr(str(e.msg))+')'
     except _Dur as e:
         n=_satir(e)
         return ('Satır '+str(n)+': ' if n else '')+str(e)
     except BaseException as e:
         n=_satir(e); m=str(e); t=type(e).__name__
-        if isinstance(e,NameError): m="'"+str(getattr(e,'name',''))+"' adı tanımlı değil. Yazımı kontrol et."
+        if isinstance(e,IndexError): m='Listede o sıra numarasında öğe yok.'
+        elif isinstance(e,TypeError): m='Bu işlem bu tür değerlerle yapılamaz ('+m+').'
+        elif isinstance(e,OverflowError): m='Sayı çok büyük.'
+        elif isinstance(e,NameError): m="'"+str(getattr(e,'name',''))+"' adı tanımlı değil. Yazımı kontrol et."
         elif isinstance(e,ZeroDivisionError): m='Sıfıra bölme yapıldı.'
         elif isinstance(e,RecursionError): m='Fonksiyon kendini sonsuza kadar çağırıyor.'
         return ('Satır '+str(n)+': ' if n else '')+t+': '+m
@@ -228,7 +242,7 @@ onmessage=async e=>{
    py.setStdout({batched:s=>{if(cikti.length<40)cikti.push(s)}});
    py.setStderr({batched:s=>{if(cikti.length<40)cikti.push(s)}});
    const hata=py.globals.get('_calistir')(m.kod)||null;
-   postMessage({t:'sonuc',olaylar,hata,cikti,kalan,basari:!hata&&h(x,y)=='F'&&kalan==0,bayrak:h(x,y)=='F'});
+   postMessage({t:'sonuc',satir:py.globals.get('_nstmt')(m.kod),olaylar,hata,cikti,kalan,basari:!hata&&h(x,y)=='F'&&kalan==0,bayrak:h(x,y)=='F'});
   }catch(er){postMessage({t:'sonuc',olaylar:[],hata:'İç hata: '+er,cikti:[],kalan:0,basari:false})}
  }
 };
@@ -397,30 +411,32 @@ function yukle(){
  kCiz(L,kBaslangic(L));kKonsol();kDurumBtn();chips();
 }
 
+function failRapor(sev){const n=Date.now();if(n-(KAT.rapor[sev]||0)<5000)return;KAT.rapor[sev]=n;window.MDGAuth&&MDGAuth.report({game:'kod-1',level:sev,ok:false,stars:0})}
 async function kodCalistir(){
  if(KAT.calisiyor)return;const L=KSEVIYE[KAT.s-1],t=$('#kkod');
  const kod=t.value,sev=KAT.s;KAT.kod[sev]=kod;KAT.calisiyor=true;KAT.sonuc=null;KAT.konsol=[];kDurumBtn();
  if(window.MDG)window.MDG.started=true;if(matchMedia('(max-width:900px)').matches)$('.map').scrollIntoView({behavior:'smooth',block:'center'});
  const kapat=()=>{KAT.calisiyor=false;kDurumBtn()};
  kYaz('bilgi',kw?'Çalışıyor…':'Python motoru hazırlanıyor… (ilk seferde birkaç saniye sürer)');
- try{await kwAc()}catch(e){kYaz('hata','Python motoru bu sayfada açılamadı. Oyunu kendi site adresinden (GitHub Pages) aç; Claude önizlemesinde Python dosyaları yüklenmeyebilir.');return kapat()}
- const t0=Date.now();
- const sonuc=await new Promise(ok=>{
-  const z=setTimeout(()=>{kwKapat();ok({olaylar:[],hata:'Kodun çok uzun sürdü; sonsuz bir döngü olabilir. Motor yeniden başlatıldı.',cikti:[],kalan:0,basari:false,zaman:true})},8000);
+ try{await kwAc()}catch(e){console.warn('Pyodide yüklenemedi',e);kYaz('hata','Python motoru yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile. Sorun sürerse öğretmenine söyle.');return kapat()}
+ if(!KAT.t0[sev])KAT.t0[sev]=Date.now();
+ let sonuc=await new Promise(ok=>{
+  const z=setTimeout(()=>{kwKapat();ok({olaylar:[],hata:'Kodun çok uzun süre çalıştı; sonsuz bir döngü olabilir. Motor yeniden başlatıldı.',cikti:[],kalan:0,basari:false,zaman:true})},8000);
   kwBekle=m=>{clearTimeout(z);kwBekle=null;ok(m)};
   kw.postMessage({t:'calistir',kod,harita:L.harita,yon:L.yon,sinir:1500})});
+ if(!sonuc||!Array.isArray(sonuc.olaylar)||!Array.isArray(sonuc.cikti))sonuc={olaylar:[],hata:'Beklenmeyen bir durum oldu. Tekrar dene.',cikti:[],kalan:0,basari:false};
  KAT.konsol=[];
  const hiz=+$('#khiz').value;
  kAnim(L,sonuc.olaylar,hiz,()=>{
   if(sev!=KAT.s)return kapat();
   sonuc.cikti.forEach(m=>kYaz('cikti',m));
-  if(sonuc.hata){kYaz('hata',sonuc.hata);window.MDGAuth&&MDGAuth.report({game:'kod-1',level:sev,ok:false,stars:0})}
-  else if(!sonuc.basari){kYaz('uyari',!sonuc.bayrak?'Kahraman bitiş bayrağına ulaşmadı.':`Bayrağa ulaştın ama ${sonuc.kalan} kristal toplanmadı.`);window.MDGAuth&&MDGAuth.report({game:'kod-1',level:sev,ok:false,stars:0})}
+  if(sonuc.hata){kYaz('hata',sonuc.hata);failRapor(sev)}
+  else if(!sonuc.basari){kYaz('uyari',!sonuc.bayrak?'Kahraman bitiş bayrağına ulaşmadı.':`Bayrağa ulaştın ama ${sonuc.kalan} kristal toplanmadı.`);failRapor(sev)}
   else{
-   const satir=kodSatir(kod),y=satir<=L.par?3:satir<=L.par+3?2:1;
+   const satir=(typeof sonuc.satir=='number'&&sonuc.satir>0)?sonuc.satir:kodSatir(kod),y=satir<=L.par?3:satir<=L.par+3?2:1;
    KAT.sonuc={y,satir};kYaz('basari',`Tebrikler! ${yildizlar(y)}  ·  ${satir} satır (3 yıldız için en fazla ${L.par})`);
    save.y[sev]=Math.max(y,save.y[sev]||0);save.k[sev]=kod;persist();
-   window.MDGAuth&&MDGAuth.report({game:'kod-1',level:sev,ok:true,stars:y,score:y,blocks:satir,secs:(Date.now()-t0)/1000});
+   window.MDGAuth&&MDGAuth.report({game:'kod-1',level:sev,ok:true,stars:y,score:y,blocks:satir,secs:Math.min(3600,(Date.now()-KAT.t0[sev])/1000)});
    $('#ksonraki').hidden=sev>=KSEVIYE.length;chips();
   }
   kapat()});
@@ -433,17 +449,22 @@ $('#khiz').onchange=e=>{KAT.hiz=+e.target.value};
 document.addEventListener('keydown',e=>{const t=e.target;if(t.id!='kkod')return;
  if(e.key=='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();return kodCalistir()}
  if(e.key=='Escape'){KAT.tabCik=true;return}
+ if(e.key=='Enter'&&!e.ctrlKey&&!e.metaKey){const a=t.selectionStart,ln=t.value.slice(0,a).split('\n').pop(),ind=(ln.match(/^ */)||[''])[0]+(ln.trimEnd().endsWith(':')?'    ':'');e.preventDefault();t.value=t.value.slice(0,a)+'\n'+ind+t.value.slice(t.selectionEnd);t.selectionStart=t.selectionEnd=a+1+ind.length;KAT.kod[KAT.s]=t.value;kSayac();return}
+ if(e.key=='Tab'&&e.shiftKey){e.preventDefault();const a=t.selectionStart,s0=t.value.lastIndexOf('\n',a-1)+1;if(t.value.slice(s0,s0+4)=='    '){t.value=t.value.slice(0,s0)+t.value.slice(s0+4);t.selectionStart=t.selectionEnd=Math.max(s0,a-4);KAT.kod[KAT.s]=t.value;kSayac()}return}
  if(e.key=='Tab'&&!e.shiftKey&&!KAT.tabCik){e.preventDefault();const a=t.selectionStart,b=t.selectionEnd;t.value=t.value.slice(0,a)+'    '+t.value.slice(b);t.selectionStart=t.selectionEnd=a+4;KAT.kod[KAT.s]=t.value;kSayac();return}
  KAT.tabCik=false});
+$('#sym').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const t=$('#kkod'),a=t.selectionStart,z=t.selectionEnd,v=b.dataset.i;t.focus();t.value=t.value.slice(0,a)+v+t.value.slice(z);t.selectionStart=t.selectionEnd=a+(v=='()'||v=='""'?1:v.length);KAT.kod[KAT.s]=t.value;kSayac()});
 $('#kcal').onclick=kodCalistir;
 $('#kreset').onclick=()=>{KAT.tok++;KAT.konsol=[];KAT.sonuc=null;kCiz(KSEVIYE[KAT.s-1],kBaslangic(KSEVIYE[KAT.s-1]));kKonsol()};
 $('#kbas').onclick=()=>{if(KAT.calisiyor)return;if($('#kkod').value!==KSEVIYE[KAT.s-1].baslangic&&!confirm('Yazdığın kod silinip başlangıç koduna dönülsün mü?'))return;KAT.kod[KAT.s]=KSEVIYE[KAT.s-1].baslangic;KAT.konsol=[];KAT.sonuc=null;yukle()};
 $('#kip').onclick=()=>{KAT.ipucu=!KAT.ipucu;$('#kip').setAttribute('aria-expanded',KAT.ipucu);const h=$('#khint'),L=KSEVIYE[KAT.s-1];h.hidden=!KAT.ipucu;h.innerHTML=KAT.ipucu?L.ipucu.map(x=>`<li>${E(x)}</li>`).join(''):''};
-function git(n){if(KAT.calisiyor){kYaz('bilgi','Çalışan kod bitince seviye değiştir');return}KAT.tok++;KAT.s=n;KAT.konsol=[];KAT.sonuc=null;KAT.ipucu=false;yukle()}
+function git(n){if(KAT.calisiyor){kYaz('bilgi','Çalışan kod bitince seviye değiştirebilirsin.');return}KAT.tok++;KAT.s=n;KAT.konsol=[];KAT.sonuc=null;KAT.ipucu=false;yukle()}
 $('#ksonraki').onclick=()=>git(Math.min(KSEVIYE.length,KAT.s+1));
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b&&!b.disabled)git(+b.dataset.v)});
 KAT.s=Math.min(KSEVIYE.length,nDone()+1);
 yukle();
+let onyuk=false;const baslat=()=>{if(onyuk)return;onyuk=true;kwAc().catch(()=>{})};
+['pointerdown','keydown'].forEach(ev=>addEventListener(ev,baslat,{once:true,passive:true}));setTimeout(baslat,5000);
 window.__kod={state:()=>({s:KAT.s,save}),load:git,
   solve:code=>{KAT.kod[KAT.s]=code;$('#kkod').value=code;return kodCalistir()},KSEVIYE};
 })();
