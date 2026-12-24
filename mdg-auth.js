@@ -17,7 +17,7 @@
     { id: 'puz-1', t: 'Bilgi Puzzle', e: '🧠', d: 'Lise · bilgi bulmacası', lise: 1 },
     { id: 'lab-1', t: 'Kod Labirenti', e: '🌀', d: 'Lise · algoritma, 25 bölüm', lise: 1 },
     { id: 'ang-1', t: 'Açı Kuşu', e: '🐦', d: 'Lise · açı ve döngü, 20 bölüm', lise: 1 },
-    { id: 'kod-1', t: 'Kod Atölyesi', e: '🐍', d: 'Lise · gerçek Python, 10 seviye', lise: 1 },
+    { id: 'kod-1', t: 'Kod Atölyesi', e: '🐍', d: 'Lise · gerçek Python, 25 seviye', lise: 1 },
     { id: 'mbot-1', t: 'mBot Simülatör', e: '🤖', d: 'Lise · blok + Python robotik', lise: 1 }
   ];
   var FILEKEY = {

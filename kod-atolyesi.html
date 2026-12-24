@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kod Atölyesi | MD Education Games</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' blob: https://iykxfpnwvtpntnanaear.supabase.co; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:">
-<meta name="description" content="Kod Atölyesi: gerçek Python yazarak kahramanı 10 seviyede bayrağa ulaştır. Fonksiyon, döngü, koşul ve liste öğren.">
+<meta name="description" content="Kod Atölyesi: gerçek Python yazarak kahramanı 25 seviyede bayrağa ulaştır. Fonksiyon, döngü, koşul ve liste öğren.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -27,13 +27,13 @@ button,select{font:inherit;color:inherit}button{cursor:pointer}
 #topr{margin-left:auto;display:flex;align-items:center;gap:8px}
 .pill{display:flex;align-items:center;gap:6px;border:1px solid var(--ln);background:var(--p2);border-radius:999px;padding:7px 13px;font-weight:900;font-size:13px}
 #stars{color:var(--am)}
-main{max-width:1180px;margin:0 auto;padding:14px}
+main{max-width:1500px;margin:0 auto;padding:14px}
 #chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 #chips button{min-height:44px;display:flex;flex-direction:column;align-items:center;min-width:46px;border:1px solid var(--ln);background:var(--p2);border-radius:12px;padding:6px 10px;line-height:1.15;font-weight:900}
 #chips button.on{background:linear-gradient(135deg,#d6154f,#e04a1c);border-color:transparent}
 #chips small{font-size:12px;color:var(--am)}#chips .on small{color:#fff}
 #chips button:disabled{opacity:.4;cursor:not-allowed}
-.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px;align-items:start}
 @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.editor{height:clamp(190px,32vh,320px)}.editor textarea{font-size:16px}#chips{display:grid;grid-template-columns:repeat(5,1fr)}}
 @media(max-width:820px){}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
@@ -41,7 +41,7 @@ main{max-width:1180px;margin:0 auto;padding:14px}
 h2{margin:0 0 6px;font-size:20px;font-weight:900}
 .tag{display:inline-block;background:rgba(34,211,238,.14);color:var(--cy);border-radius:999px;padding:3px 11px;font-size:12px;font-weight:900}
 .amac{color:var(--tx);font-weight:700;line-height:1.5;margin:10px 0}
-.map{background:#070611;border:1px solid var(--ln);border-radius:14px;padding:10px;display:flex;justify-content:center}.map canvas{max-width:100%;height:auto;border-radius:8px}
+.map{min-height:min(62vh,760px);align-items:center;background:#070611;border:1px solid var(--ln);border-radius:14px;padding:10px;display:flex;justify-content:center}.map canvas{max-width:100%;max-height:calc(100vh - 150px);width:auto;height:auto;border-radius:8px}
 .tools{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:10px;flex-wrap:wrap}
 select{min-height:44px;background:var(--p2);border:1px solid var(--ln);border-radius:10px;padding:6px 10px}
 .btn{min-height:44px;border:0;border-radius:12px;padding:11px 16px;font-weight:900;font-size:14px;background:var(--p3);display:inline-flex;gap:6px;align-items:center}
@@ -100,48 +100,523 @@ const E=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','
 const KEY='mdg_kod_atolyesi_v1';
 /* Seviyeler */
 const KSEVIYE=[
-{ad:'İlk adım',konu:'Fonksiyon çağırma',yon:1,par:4,amac:'Kahramanı bitiş bayrağına ulaştır.',
- harita:['######','S...F#','######'],
- baslangic:'# Kahramanı bayrağa kadar yürüt\nileri_git()\n',
- ipucu:['ileri_git() kahramana bir adım attırır.','Parantezin içine sayı yazarsan o kadar adım atar: ileri_git(3).']},
-{ad:'Dönüş yap',konu:'Sıralı komutlar',yon:1,par:5,amac:'Bayrağa ulaş. Kahraman dönmeden yön değiştirmez.',
- harita:['S...#.','###.#.','.F..#.'],
- baslangic:'ileri_git(3)\n# şimdi sağa dönmen gerekiyor\n',
- ipucu:['saga_don() ve sola_don() kahramanı çevirir, adım attırmaz.','Önce 3 adım ileri, sonra sağa dön, 2 adım ileri, sağa dön, 2 adım ileri.']},
-{ad:'Döngü',konu:'for döngüsü',yon:1,par:5,amac:'Kristallerin hepsini topla ve bayrağa ulaş. Kristal üstünden geçince toplanır.',
- harita:['S.###','#*.##','##.*#','###.*','####F'],
- baslangic:'# Aynı hareketleri tekrar tekrar yazmak yerine döngü kullan\nfor i in range(4):\n    ileri_git()\n',
- ipucu:['for i in range(4): altındaki girintili satırları 4 kez çalıştırır.','Merdiven deseni: ileri, sağa dön, ileri, sola dön. Bunu 4 kez tekrar et.']},
-{ad:'Değişken',konu:'Değişkenler',yon:1,par:4,amac:'Kristalleri topla, bayrağa ulaş. Her kenar aynı uzunlukta.',
- harita:['S.*...','#####.','#####*','#####.','#####.','#####F'],
- baslangic:'uzunluk = 5\n# uzunluk değişkenini iki yerde kullan\n',
- ipucu:['Değişken bir değeri saklar: uzunluk = 5. Sonra ileri_git(uzunluk) yazabilirsin.','İleri git, sağa dön, yine ileri git.']},
-{ad:'Duvara kadar',konu:'while döngüsü',yon:1,par:5,amac:'Ne kadar yürüyeceğini bilmiyorsun: yol açık olduğu sürece ilerle.',
- harita:['S.*.....','#######.','#######.','#######*','#######F'],
- baslangic:'# Önün açık olduğu sürece ilerle\nwhile yol_acik():\n    \n',
- ipucu:['yol_acik() önünde duvar yoksa True verir.','while yol_acik(): altına ileri_git() yaz. Duvara gelince sağa dön ve tekrar et.']},
-{ad:'Karar ver',konu:'if ve else',yon:1,par:6,amac:'Spiral yolu bitişe kadar takip et. Bayrak merkezde.',
- harita:['S..*...','######.','..*.F#.','.#####*','..*....'],
- baslangic:'while not bitis_burada():\n    # önün açıksa ilerle, değilse sağa dön\n',
- ipucu:['bitis_burada() bayrağın üstündeysen True verir. not onu tersine çevirir.','yol açıksa ileri_git() yaz, değilse (else:) saga_don() yaz.']},
-{ad:'Kendi komutun',konu:'def ile fonksiyon',yon:1,par:11,amac:'Tuzaklara basma. Üç tuzağı aşmak için kendi atla() komutunu yaz.',
- harita:['..*..*..*.','S.^..^..^F','..........'],
- baslangic:'def atla():\n    # tuzağın üstünden dolaşan hareketleri buraya yaz\n    pass\n\n',
- ipucu:['Tuzağı dolaşmak için: sola dön, ileri, sağa dön, 2 ileri, sağa dön, ileri, sola dön.','Bu 7 satırı def atla(): içine yaz. Sonra: for i in range(3): ileri_git() ve atla().']},
-{ad:'Karar ve komut',konu:'while, if ve fonksiyon',yon:1,par:13,amac:'Tuzaklar düzensiz yerlerde. Tuzak varsa atla(), yoksa ilerle.',
- harita:['..*.*...*.*.','S.^.^...^.^F','............'],
- baslangic:'def atla():\n    sola_don()\n    ileri_git()\n    saga_don()\n    ileri_git(2)\n    saga_don()\n    ileri_git()\n    sola_don()\n\n# Şimdi tuzak_onde() ile karar veren döngüyü yaz\n',
- ipucu:['tuzak_onde() önündeki karede tuzak varsa True verir.','while not bitis_burada(): içinde if tuzak_onde(): atla() değilse ileri_git().']},
-{ad:'Liste',konu:'Liste ve for',yon:1,par:8,amac:'Komut listesini oku ve kahramana uygula: i = ileri, s = sağa dön, l = sola dön.',
- harita:['S*.#','##.#','##*.','###F'],
- baslangic:'komutlar = ["i", "i", "s", "i", "i", "l", "i", "s", "i"]\n# her komutu sırayla uygula\nfor k in komutlar:\n    \n',
- ipucu:['for k in komutlar: listedeki her öğeyi sırayla k adıyla verir.','if k == "i": ... ile komutun "i" olup olmadığına bak. Başka bir seçenek için elif k == "s": yazılır; "elif", "değilse ve eğer" demektir. Hiçbiri değilse else: kullan.']},
-{ad:'Labirent',konu:'Hepsi bir arada',yon:1,par:5,amac:'Çıkış bayrağını bul. Bir kural yaz: duvarı hep sağında tut. Bu kural her labirentte işler.',
- harita:['#########','#S..#...#','###.#.#.#','#.*.#.#.#','#.#####.#','#.#.*.#.#','#.#.#.#.#','#*..#..F#','#########'],
- baslangic:'# Sağ el kuralı: önce sağa dön, yol kapalıysa yol açılana kadar sola dön\nwhile not bitis_burada():\n    \n',
- ipucu:['Kural şu: önce sağa dönmeyi dene. Önün kapalıysa yol açılana kadar sola dön. Sonra bir adım ilerle.','Bunu kodla yazarken: önce saga_don(), sonra while not yol_acik(): sola_don(), sonra ileri_git(). Hepsini while not bitis_burada(): içine koy.']}
+{
+"ad": "İlk adım",
+"konu": "Fonksiyon çağırma",
+"yon": 1,
+"par": 4,
+"amac": "Kahramanı bitiş bayrağına ulaştır.",
+"harita": [
+"######",
+"S...F#",
+"######"
+],
+"baslangic": "# Kahramanı bayrağa kadar yürüt\nileri_git()\n",
+"ipucu": [
+"ileri_git() kahramana bir adım attırır.",
+"Parantezin içine sayı yazarsan o kadar adım atar: ileri_git(3)."
+]
+},
+{
+"ad": "Dönüş yap",
+"konu": "Sıralı komutlar",
+"yon": 1,
+"par": 5,
+"amac": "Bayrağa ulaş. Kahraman dönmeden yön değiştirmez.",
+"harita": [
+"S...#.",
+"###.#.",
+".F..#."
+],
+"baslangic": "ileri_git(3)\n# şimdi sağa dönmen gerekiyor\n",
+"ipucu": [
+"saga_don() ve sola_don() kahramanı çevirir, adım attırmaz.",
+"Önce 3 adım ileri, sonra sağa dön, 2 adım ileri, sağa dön, 2 adım ileri."
+]
+},
+{
+"ad": "Uzun yürüyüş",
+"konu": "Komutları sıralama",
+"yon": 1,
+"par": 7,
+"amac": "Kristalleri topla ve bayrağa ulaş. Yol birkaç kez dönüyor, komutları sırayla yaz.",
+"harita": [
+"##########",
+"#S..*#####",
+"####.#####",
+"####*...*#",
+"########.#",
+"########F#",
+"##########"
+],
+"baslangic": "# Komutları yukarıdan aşağı sırayla yaz\nileri_git(3)\n",
+"ipucu": [
+"Komutlar yukarıdan aşağıya sırayla çalışır.",
+"Önce 3 ileri, sağa dön, 2 ileri, sola dön, 4 ileri, sağa dön, 2 ileri."
+]
+},
+{
+"ad": "Döngü",
+"konu": "for döngüsü",
+"yon": 1,
+"par": 5,
+"amac": "Kristallerin hepsini topla ve bayrağa ulaş. Kristal üstünden geçince toplanır.",
+"harita": [
+"S.###",
+"#*.##",
+"##.*#",
+"###.*",
+"####F"
+],
+"baslangic": "# Aynı hareketleri tekrar tekrar yazmak yerine döngü kullan\nfor i in range(4):\n    ileri_git()\n",
+"ipucu": [
+"for i in range(4): altındaki girintili satırları 4 kez çalıştırır.",
+"Merdiven deseni: ileri, sağa dön, ileri, sola dön. Bunu 4 kez tekrar et."
+]
+},
+{
+"ad": "Kare yolu",
+"konu": "for döngüsü",
+"yon": 1,
+"par": 3,
+"amac": "Köşelerdeki kristalleri topla, bayrağa ulaş. Aynı iki hareketi üç kez tekrar edeceksin.",
+"harita": [
+"######",
+"#S..*#",
+"####.#",
+"####.#",
+"#F..*#",
+"######"
+],
+"baslangic": "# Aynı hareketi üç kez tekrar et\nfor i in range(3):\n    pass  # buraya yaz\n",
+"ipucu": [
+"Her tekrarda: 3 adım ileri, sonra sağa dön.",
+"for i in range(3): altına ileri_git(3) ve saga_don() yaz."
+]
+},
+{
+"ad": "Değişken",
+"konu": "Değişkenler",
+"yon": 1,
+"par": 4,
+"amac": "Kristalleri topla, bayrağa ulaş. Her kenar aynı uzunlukta.",
+"harita": [
+"S.*...",
+"#####.",
+"#####*",
+"#####.",
+"#####.",
+"#####F"
+],
+"baslangic": "uzunluk = 5\n# uzunluk değişkenini iki yerde kullan\n",
+"ipucu": [
+"Değişken bir değeri saklar: uzunluk = 5. Sonra ileri_git(uzunluk) yazabilirsin.",
+"İleri git, sağa dön, yine ileri git."
+]
+},
+{
+"ad": "Büyüyen sarmal",
+"konu": "range(başla, bitir)",
+"yon": 1,
+"par": 3,
+"amac": "Yol her seferinde bir adım uzuyor. Döngü değişkenini adım sayısı olarak kullan.",
+"harita": [
+"########",
+"#*....F#",
+"#.######",
+"#.#S.###",
+"#.##.###",
+"#...*###",
+"########"
+],
+"baslangic": "# i sırayla 1, 2, 3, 4, 5 olacak\nfor i in range(1, 6):\n    pass  # buraya yaz\n",
+"ipucu": [
+"range(1, 6) sayıları 1, 2, 3, 4, 5 olarak verir (6 dahil değil).",
+"Her turda ileri_git(i) yaz, sonra saga_don()."
+]
+},
+{
+"ad": "Duvara kadar",
+"konu": "while döngüsü",
+"yon": 1,
+"par": 5,
+"amac": "Ne kadar yürüyeceğini bilmiyorsun: yol açık olduğu sürece ilerle.",
+"harita": [
+"S.*.....",
+"#######.",
+"#######.",
+"#######*",
+"#######F"
+],
+"baslangic": "# Önün açık olduğu sürece ilerle\nwhile yol_acik():\n    \n",
+"ipucu": [
+"yol_acik() önünde duvar yoksa True verir.",
+"while yol_acik(): altına ileri_git() yaz. Duvara gelince sağa dön ve tekrar et."
+]
+},
+{
+"ad": "Duvara kadar II",
+"konu": "while ve for birlikte",
+"yon": 1,
+"par": 4,
+"amac": "Yol bir sarmal gibi içeri kıvrılıyor. Her kenarın uzunluğunu bilmiyorsun: duvara kadar yürü, sonra dön.",
+"harita": [
+"###########",
+"#S........#",
+"#########.#",
+"###*....#.#",
+"###.###.#.#",
+"###.###F#.#",
+"###.#####.#",
+"###......*#",
+"###########"
+],
+"baslangic": "# 6 kenar var: her kenarda duvara kadar ilerle\nfor i in range(6):\n    pass  # buraya yaz\n",
+"ipucu": [
+"Önce duvara kadar yürü: while yol_acik(): ileri_git()",
+"Sonra saga_don(). İkisini for içine koy."
+]
+},
+{
+"ad": "Karar ver",
+"konu": "if ve else",
+"yon": 1,
+"par": 6,
+"amac": "Spiral yolu bitişe kadar takip et. Bayrak merkezde.",
+"harita": [
+"S..*...",
+"######.",
+"..*.F#.",
+".#####*",
+"..*...."
+],
+"baslangic": "while not bitis_burada():\n    # önün açıksa ilerle, değilse sağa dön\n",
+"ipucu": [
+"bitis_burada() bayrağın üstündeysen True verir. not onu tersine çevirir.",
+"yol açıksa ileri_git() yaz, değilse (else:) saga_don() yaz."
+]
+},
+{
+"ad": "Köşe dönüşü",
+"konu": "İç içe if",
+"yon": 1,
+"par": 8,
+"amac": "Koridor sağa da sola da dönüyor. Köşede hangi yönün açık olduğunu kontrol et.",
+"harita": [
+"############",
+"########*.F#",
+"########.###",
+"########.###",
+"######...###",
+"######*#####",
+"######.#####",
+"######.#####",
+"####...#####",
+"####*#######",
+"####.#######",
+"#S...#######",
+"############"
+],
+"baslangic": "while not bitis_burada():\n    if yol_acik():\n        ileri_git()\n    else:\n        # köşedesin: önce sağı dene\n        pass  # buraya yaz\n",
+"ipucu": [
+"Köşede saga_don() yap. Hâlâ yol kapalıysa yol soldadır.",
+"Sola gitmek için sola_don() iki kez gerekir (sağa dönmüştün)."
+]
+},
+{
+"ad": "Kendi komutun",
+"konu": "def ile fonksiyon",
+"yon": 1,
+"par": 11,
+"amac": "Tuzaklara basma. Üç tuzağı aşmak için kendi atla() komutunu yaz.",
+"harita": [
+"..*..*..*.",
+"S.^..^..^F",
+".........."
+],
+"baslangic": "def atla():\n    # tuzağın üstünden dolaşan hareketleri buraya yaz\n    pass\n\n",
+"ipucu": [
+"Tuzağı dolaşmak için: sola dön, ileri, sağa dön, 2 ileri, sağa dön, ileri, sola dön.",
+"Bu 7 satırı def atla(): içine yaz. Sonra: for i in range(3): ileri_git() ve atla()."
+]
+},
+{
+"ad": "Parametre",
+"konu": "Parametreli fonksiyon",
+"yon": 1,
+"par": 7,
+"amac": "Yolun kenarları farklı uzunlukta. Uzunluğu parametre olarak alan kendi komutunu yaz.",
+"harita": [
+"#######",
+"#F#####",
+"#.#####",
+"#.#S.*#",
+"#.###.#",
+"#.###.#",
+"#*....#",
+"#######"
+],
+"baslangic": "def kenar(uzunluk):\n    pass  # uzunluk kadar ilerle, sonra sağa dön\n\n# kenar(2), kenar(3), kenar(4), kenar(5)\n",
+"ipucu": [
+"def kenar(uzunluk): içinde ileri_git(uzunluk) ve saga_don() kullan.",
+"Sonra kenar(2), kenar(3), kenar(4), kenar(5) diye çağır ya da for ile range(2, 6) kullan."
+]
+},
+{
+"ad": "Karar ve komut",
+"konu": "while, if ve fonksiyon",
+"yon": 1,
+"par": 13,
+"amac": "Tuzaklar düzensiz yerlerde. Tuzak varsa atla(), yoksa ilerle.",
+"harita": [
+"..*.*...*.*.",
+"S.^.^...^.^F",
+"............"
+],
+"baslangic": "def atla():\n    sola_don()\n    ileri_git()\n    saga_don()\n    ileri_git(2)\n    saga_don()\n    ileri_git()\n    sola_don()\n\n# Şimdi tuzak_onde() ile karar veren döngüyü yaz\n",
+"ipucu": [
+"tuzak_onde() önündeki karede tuzak varsa True verir.",
+"while not bitis_burada(): içinde if tuzak_onde(): atla() değilse ileri_git()."
+]
+},
+{
+"ad": "Sayaç",
+"konu": "Değişken artırma",
+"yon": 1,
+"par": 5,
+"amac": "Sarmal her seferinde bir adım uzuyor. Bayrağa varana kadar sayacı artıran bir döngü yaz.",
+"harita": [
+"########",
+"#*.....#",
+"#.####.#",
+"#.#S.#.#",
+"#.##.#.#",
+"#...*#.#",
+"######.#",
+"######F#",
+"########"
+],
+"baslangic": "adim = 1\nwhile not bitis_burada():\n    pass  # buraya yaz\n",
+"ipucu": [
+"Her turda ileri_git(adim) yap, saga_don() yap ve adim = adim + 1 yaz.",
+"adim = adim + 1 sayacı bir artırır."
+]
+},
+{
+"ad": "Liste",
+"konu": "Liste ve for",
+"yon": 1,
+"par": 8,
+"amac": "Komut listesini oku ve kahramana uygula: i = ileri, s = sağa dön, l = sola dön.",
+"harita": [
+"S*.#",
+"##.#",
+"##*.",
+"###F"
+],
+"baslangic": "komutlar = [\"i\", \"i\", \"s\", \"i\", \"i\", \"l\", \"i\", \"s\", \"i\"]\n# her komutu sırayla uygula\nfor k in komutlar:\n    \n",
+"ipucu": [
+"for k in komutlar: listedeki her öğeyi sırayla k adıyla verir.",
+"if k == \"i\": ... ile komutun \"i\" olup olmadığına bak. Başka bir seçenek için elif k == \"s\": yazılır; \"elif\", \"değilse ve eğer\" demektir. Hiçbiri değilse else: kullan."
+]
+},
+{
+"ad": "Adım listesi",
+"konu": "Sayı listesi ve for",
+"yon": 1,
+"par": 4,
+"amac": "Yolun kenar uzunlukları bir listede. Listeyi gez, her sayı kadar ilerle ve sağa dön.",
+"harita": [
+"#######",
+"##.F###",
+"##.####",
+"##.####",
+"#S...*#",
+"##.##.#",
+"##*...#",
+"#######"
+],
+"baslangic": "adimlar = [4, 2, 3, 5, 1]\nfor a in adimlar:\n    pass  # buraya yaz\n",
+"ipucu": [
+"for a in adimlar: her turda a listedeki sıradaki sayıdır.",
+"ileri_git(a) yaz, sonra saga_don()."
+]
+},
+{
+"ad": "Şifreli yol",
+"konu": "Metin ve çarpma",
+"yon": 1,
+"par": 6,
+"amac": "Yol bir metinle anlatılıyor: i = ileri, s = sağa dön. \"abc\" * 3 metni üç kez tekrar eder.",
+"harita": [
+"######",
+"#S..*#",
+"#F##.#",
+"#.##.#",
+"#*..*#",
+"######"
+],
+"baslangic": "yol = \"iiis\" * 3 + \"ii\"\nfor k in yol:\n    pass  # buraya yaz\n",
+"ipucu": [
+"for k in yol: metindeki her harfi sırayla verir.",
+"if k == \"i\": ileri_git() değilse (else:) saga_don()."
+]
+},
+{
+"ad": "Üç kare",
+"konu": "İç içe döngü",
+"yon": 1,
+"par": 5,
+"amac": "Her karenin köşesindeki kristali topla. Küçük bir kareyi üç kez çiz, aralarda ileri git.",
+"harita": [
+"############",
+"#S........F#",
+"#.*#.*#.*###",
+"############"
+],
+"baslangic": "# dıştaki döngü 3 kare, içteki döngü 1 karenin 4 kenarı\nfor i in range(3):\n    pass  # buraya yaz\n",
+"ipucu": [
+"Bir kare: 4 kez ileri_git(1) ve saga_don().",
+"Kareden sonra ileri_git(3) ile bir sonraki karenin başına geç. İçteki for dıştakinin içinde olmalı."
+]
+},
+{
+"ad": "Dikdörtgenler",
+"konu": "İki parametreli fonksiyon",
+"yon": 1,
+"par": 10,
+"amac": "İki dikdörtgen çizerek ilerle. Eni ve boyu parametre olan bir komut yaz.",
+"harita": [
+"#########",
+"#S.....F#",
+"#.##...*#",
+"#*..*####",
+"#########"
+],
+"baslangic": "def dikdortgen(en, boy):\n    pass  # en, boy, en, boy: her biri ileri_git, sonra sağa dön\n\ndikdortgen(3, 2)\n# şimdi 4 ileri git\n",
+"ipucu": [
+"Dikdörtgen: ileri_git(en), saga_don(), ileri_git(boy), saga_don(), bunu iki kez tekrar et.",
+"Önce dikdortgen(3, 2), sonra ileri_git(4), sonra dikdortgen(2, 1), sonra ileri_git(2)."
+]
+},
+{
+"ad": "Tuzak koridoru",
+"konu": "Fonksiyon, while ve if",
+"yon": 1,
+"par": 12,
+"amac": "Koridorda beş tuzak var, aralıkları düzensiz. Tuzak varsa atla(), yoksa ilerle.",
+"harita": [
+"..*.*..*.*.*..",
+"S.^.^..^.^.^.F",
+"##############"
+],
+"baslangic": "def atla():\n    sola_don()\n    ileri_git()\n    saga_don()\n    ileri_git(2)\n    saga_don()\n    ileri_git()\n    sola_don()\n\nwhile not bitis_burada():\n    pass  # tuzak varsa atla(), yoksa ileri_git()\n",
+"ipucu": [
+"tuzak_onde() önündeki karede tuzak varsa True verir.",
+"if tuzak_onde(): atla() değilse (else:) ileri_git()."
+]
+},
+{
+"ad": "Labirent",
+"konu": "Hepsi bir arada",
+"yon": 1,
+"par": 5,
+"amac": "Çıkış bayrağını bul. Bir kural yaz: duvarı hep sağında tut. Bu kural her labirentte işler.",
+"harita": [
+"#########",
+"#S..#...#",
+"###.#.#.#",
+"#.*.#.#.#",
+"#.#####.#",
+"#.#.*.#.#",
+"#.#.#.#.#",
+"#*..#..F#",
+"#########"
+],
+"baslangic": "# Sağ el kuralı: önce sağa dön, yol kapalıysa yol açılana kadar sola dön\nwhile not bitis_burada():\n    \n",
+"ipucu": [
+"Kural şu: önce sağa dönmeyi dene. Önün kapalıysa yol açılana kadar sola dön. Sonra bir adım ilerle.",
+"Bunu kodla yazarken: önce saga_don(), sonra while not yol_acik(): sola_don(), sonra ileri_git(). Hepsini while not bitis_burada(): içine koy."
+]
+},
+{
+"ad": "Labirent II",
+"konu": "Sağ el kuralı",
+"yon": 2,
+"par": 5,
+"amac": "Yeni bir labirent! Aynı kuralı kullan: duvarı hep sağında tut. Kristalleri yoldan topla.",
+"harita": [
+"###########",
+"#S#...*.#.#",
+"#.###.#.#.#",
+"#.....#.#.#",
+"#######.#.#",
+"#.....#...#",
+"#.###*###*#",
+"#.#.....#.#",
+"#.#.#####.#",
+"#F#.*.....#",
+"###########"
+],
+"baslangic": "# Sağ el kuralını yaz\nwhile not bitis_burada():\n    pass  # buraya yaz\n",
+"ipucu": [
+"Önce saga_don() yap, yol kapalıysa açılana kadar sola_don().",
+"Sonra ileri_git(). Bunu while not bitis_burada(): içine al."
+]
+},
+{
+"ad": "Sol el kuralı",
+"konu": "Aynı kural, ters yön",
+"yon": 1,
+"par": 5,
+"amac": "Bu sefer duvarı hep solunda tut: sağ el kuralının aynadaki hâli.",
+"harita": [
+"###########",
+"#S#....*..#",
+"#.#.#####.#",
+"#.#..F#...#",
+"#.#####*#.#",
+"#....*#.#.#",
+"#####.#.###",
+"#...#.#...#",
+"#.#.#.###.#",
+"#.#.....*.#",
+"###########"
+],
+"baslangic": "# Sol el kuralını yaz\nwhile not bitis_burada():\n    pass  # buraya yaz\n",
+"ipucu": [
+"Önce sola_don() yap, yol kapalıysa açılana kadar saga_don().",
+"Sonra ileri_git(). Hepsini while not bitis_burada(): içine yaz."
+]
+},
+{
+"ad": "Büyük labirent",
+"konu": "Final",
+"yon": 0,
+"par": 5,
+"amac": "Son görev! En büyük labirent: kuralını yaz, tüm kristalleri topla, bayrağa ulaş.",
+"harita": [
+"#############",
+"#S#.........#",
+"#.###.#.#####",
+"#...#.#.....#",
+"###.#.#####.#",
+"#F#.#.#...#.#",
+"#.#*###*#.#.#",
+"#.#.....#.*.#",
+"#.#########.#",
+"#.*...#.*...#",
+"#.#####.#####",
+"#...*.......#",
+"#############"
+],
+"baslangic": "# Hangi kuralı kullanacağını sen seç\nwhile not bitis_burada():\n    pass  # buraya yaz\n",
+"ipucu": [
+"Kural aynı: önce saga_don(), kapalıysa while not yol_acik(): sola_don(), sonra ileri_git().",
+"Küçük bir kural, büyük bir labirent. Sadece 5 satır yeter."
+]
+}
 ];
-
 KSEVIYE.forEach(L=>{L.g=L.harita.length;L.w=L.harita[0].length});
 const KAT={t0:{},rapor:{},s:1,hiz:1,calisiyor:false,sonuc:null,tok:0,tabCik:false,ipucu:false,konsol:[]};
 const kodSatir=t=>t.split('\n').filter(x=>x.trim()&&!x.trim().startsWith('#')).length;
@@ -276,7 +751,7 @@ function kwAc(){
 function kwKapat(){try{kw&&kw.terminate()}catch(_){}kw=null;kwHazir=null;kwBekle=null}
 
 
-const KT=L=>Math.max(34,Math.min(88,Math.floor(560/Math.max(L.w,L.g))));
+const KT=L=>Math.max(40,Math.min(120,Math.floor(840/Math.max(L.w,L.g))));
 function kDogrula(L,olaylar){
  const dx=[0,1,0,-1],dy=[-1,0,1,0],s=kBaslangic(L),g=new Set(s.gems);let x=s.x,y=s.y,d=s.d,dead=false;
  const h=(a,b)=>b<0||b>=L.g||a<0||a>=L.w?'#':L.harita[b][a];
@@ -372,7 +847,7 @@ function drawHero(g,cx,cy,T,d,olu,t){
  g.save();g.translate(cx,cy);
  g.fillStyle='rgba(0,0,0,.45)';g.beginPath();g.ellipse(0,T*.1,T*.36,T*.3,0,0,7);g.fill();
  g.rotate(d*Math.PI/2);
- const u=T/100,ap=olu?['#555','#777','#333']:['#c9d2e6','#8793b3','#4b5672'];
+ const u=T/76,ap=olu?['#555','#777','#333']:['#c9d2e6','#8793b3','#4b5672'];
  const bob=olu?0:Math.sin(t/140)*u*1.2;g.translate(0,bob);
  /* pelerin */
  g.fillStyle=olu?'#4a1a26':'#b3123f';g.beginPath();g.moveTo(-22*u,6*u);g.quadraticCurveTo(0,44*u,22*u,6*u);g.lineTo(14*u,-4*u);g.lineTo(-14*u,-4*u);g.fill();
@@ -575,7 +1050,7 @@ window.__kod={state:()=>({s:KAT.s,save}),load:git,
       d: 'Kuşu önce solucana, sonra yuvasına ulaştır! “yön” bloğuyla açıyı ayarla: 0° doğu, 90° kuzey, 180° batı, 270° güney. İletkiyle açı ölç, “eğer – değilse” ve x/y konumu koşullarıyla kuşa karar vermeyi öğret. 20 bölümde açıları, döngüleri ve koşulları adım adım keşfet.',
       k: ['Açı ve yön kavramı', 'Döngü (tekrarla)', 'Koşullar ve koordinatlar'] },
     'kod-1': { t: 'Kod Atölyesi', back: 'lise-oyunlari.html', bg: ['#c7d2fe', '#a5f3fc', '#fbcfe8'], main: '🐍', em: ['🏁', '💎', '🔁', '🧩'],
-      d: 'Gerçek Python yazarak kahramanı bayrağa ulaştır! ileri_git(), saga_don() gibi komutlarla başla; 10 seviyede döngü, değişken, koşul, fonksiyon ve liste öğren. Kodun ne kadar kısaysa o kadar çok yıldız kazanırsın.',
+      d: 'Gerçek Python yazarak kahramanı bayrağa ulaştır! ileri_git(), saga_don() gibi komutlarla başla; 25 seviyede döngü, değişken, koşul, fonksiyon ve liste öğren. Kodun ne kadar kısaysa o kadar çok yıldız kazanırsın.',
       k: ['Python ile programlama', 'Döngü, koşul ve fonksiyon', 'Problem çözme ve hata ayıklama'] },
     'mbot-1': { t: 'mBot Simülatör', back: 'lise-oyunlari.html', bg: ['#a5f3fc', '#c7d2fe', '#fbcfe8'], main: '🤖', em: ['🧩', '🐍', '📏', '🥋'],
       d: 'mBot robotunu önce simülasyonda programla! Sürükle-bırak bloklarla ya da Python yazarak çizgi izleme, engelden kaçış ve sumo güreşi görevlerini çöz. Ultrasonik ve çizgi sensörlerini oku, kararlar ver, kodunu test et.',

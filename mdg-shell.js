@@ -75,7 +75,7 @@
       d: 'Kuşu önce solucana, sonra yuvasına ulaştır! “yön” bloğuyla açıyı ayarla: 0° doğu, 90° kuzey, 180° batı, 270° güney. İletkiyle açı ölç, “eğer – değilse” ve x/y konumu koşullarıyla kuşa karar vermeyi öğret. 20 bölümde açıları, döngüleri ve koşulları adım adım keşfet.',
       k: ['Açı ve yön kavramı', 'Döngü (tekrarla)', 'Koşullar ve koordinatlar'] },
     'kod-1': { t: 'Kod Atölyesi', back: 'lise-oyunlari.html', bg: ['#c7d2fe', '#a5f3fc', '#fbcfe8'], main: '🐍', em: ['🏁', '💎', '🔁', '🧩'],
-      d: 'Gerçek Python yazarak kahramanı bayrağa ulaştır! ileri_git(), saga_don() gibi komutlarla başla; 10 seviyede döngü, değişken, koşul, fonksiyon ve liste öğren. Kodun ne kadar kısaysa o kadar çok yıldız kazanırsın.',
+      d: 'Gerçek Python yazarak kahramanı bayrağa ulaştır! ileri_git(), saga_don() gibi komutlarla başla; 25 seviyede döngü, değişken, koşul, fonksiyon ve liste öğren. Kodun ne kadar kısaysa o kadar çok yıldız kazanırsın.',
       k: ['Python ile programlama', 'Döngü, koşul ve fonksiyon', 'Problem çözme ve hata ayıklama'] },
     'mbot-1': { t: 'mBot Simülatör', back: 'lise-oyunlari.html', bg: ['#a5f3fc', '#c7d2fe', '#fbcfe8'], main: '🤖', em: ['🧩', '🐍', '📏', '🥋'],
       d: 'mBot robotunu önce simülasyonda programla! Sürükle-bırak bloklarla ya da Python yazarak çizgi izleme, engelden kaçış ve sumo güreşi görevlerini çöz. Ultrasonik ve çizgi sensörlerini oku, kararlar ver, kodunu test et.',
