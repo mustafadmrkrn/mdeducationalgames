@@ -41,7 +41,7 @@ main{max-width:1500px;margin:0 auto;padding:14px}
 h2{margin:0 0 6px;font-size:20px;font-weight:900}
 .tag{display:inline-block;background:rgba(34,211,238,.14);color:var(--cy);border-radius:999px;padding:3px 11px;font-size:12px;font-weight:900}
 .amac{color:var(--tx);font-weight:700;line-height:1.5;margin:10px 0}
-.map{min-height:min(62vh,760px);align-items:center;background:#070611;border:1px solid var(--ln);border-radius:14px;padding:10px;display:flex;justify-content:center}.map canvas{max-width:100%;max-height:calc(100vh - 150px);width:auto;height:auto;border-radius:8px}
+.map{min-height:min(62vh,760px);align-items:center;background:#070611;border:1px solid var(--ln);border-radius:14px;padding:10px;display:flex;justify-content:center}.map canvas{max-width:100%;max-height:calc(100vh - 150px);width:auto;height:auto;border-radius:8px}.map #k3d{width:100%;aspect-ratio:1.08/1;touch-action:pan-y}
 .tools{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:10px;flex-wrap:wrap}
 select{min-height:44px;background:var(--p2);border:1px solid var(--ln);border-radius:10px;padding:6px 10px}
 .btn{min-height:44px;border:0;border-radius:12px;padding:11px 16px;font-weight:900;font-size:14px;background:var(--p3);display:inline-flex;gap:6px;align-items:center}
@@ -74,7 +74,7 @@ code{background:#0b1230;border:1px solid var(--ln);padding:1px 7px;border-radius
     <section class="card">
       <h2 id="h2"></h2><span class="tag" id="konu"></span>
       <p class="amac" id="amac"></p>
-      <div class="map"><canvas id="kcanvas"></canvas></div>
+      <div class="map"><canvas id="kcanvas"></canvas><canvas id="k3d" style="display:none"></canvas></div>
       <div class="tools"><label class="mut">Hız <select id="khiz"><option value="0">Yavaş</option><option value="1" selected>Normal</option><option value="2">Hızlı</option><option value="3">Anında</option></select></label><button class="btn" id="kreset" type="button">↺ Haritayı sıfırla</button></div>
       <p class="mut" style="margin:10px 0 0">💎 kristal: üstünden geçince toplanır · 🔺 kırmızı sivri: tuzak · yeşil halka: bitiş</p>
     </section>
@@ -870,6 +870,7 @@ function drawHero(g,cx,cy,T,d,olu,t){
  if(olu){g.save();g.fillStyle='#fff';g.strokeStyle='#d6154f';g.lineWidth=3;g.font=`900 ${T*.55}px sans-serif`;g.textAlign='center';g.strokeText('✕',cx,cy+T*.2);g.fillText('✕',cx,cy+T*.2);g.restore()}
 }
 function kCiz(L,s,fx=s.x,fy=s.y){
+ KAT.last=[L,s,fx,fy];if(R3){R3.show(L,s,fx,fy);return}
  const cv=document.getElementById('kcanvas');if(!cv)return;const g=cv.getContext('2d'),T=KT(L);
  if(!L._bg||L._bgT!=T){L._bg=buildBG(L,T);L._bgT=T}
  g.clearRect(0,0,cv.width,cv.height);g.drawImage(L._bg,0,0);
@@ -877,6 +878,11 @@ function kCiz(L,s,fx=s.x,fy=s.y){
  s.gems.forEach(k=>{const[a,b]=k.split(',').map(Number);drawGem(g,(a+.5)*T,(b+.5)*T,T,t)});
  drawHero(g,(fx+.5)*T,(fy+.5)*T,T,s.d,s.olu,t);
 }
+let R3=null;
+function ac3d(){try{const c=document.getElementById('k3d');if(!c||!window.WebGLRenderingContext)return;
+ import('./kod3d.js').then(m=>{try{R3=m.create(c)}catch(e){console.warn('3B açılamadı',e);return}
+  document.getElementById('kcanvas').style.display='none';c.style.display='block';c.parentNode.style.minHeight='0';c.setAttribute('role','img');c.setAttribute('aria-label',document.getElementById('kcanvas').getAttribute('aria-label')||'Seviye haritası');
+  if(KAT.last)R3.show.apply(R3,KAT.last);R3.snap();window.__r3=R3}).catch(e=>console.warn('3B modül yüklenemedi',e))}catch(e){}}
 function kUygula(s,e){if(e.e=='m'){s.x=e.x;s.y=e.y;s.d=e.d}else if(e.e=='d')s.d=e.d;else if(e.e=='g')s.gems.delete(e.x+','+e.y);else if(e.e=='f')s.olu=true}
 function kAnim(L,olaylar,hiz,bitti){
  const tok=++KAT.tok,s=kBaslangic(L),n=olaylar.length;let dur=[380,200,80,0][hiz];if(n&&dur*n>7000)dur=7000/n;if(dur<18)dur=0;
@@ -905,7 +911,7 @@ function chips(){
  $('#stars').textContent='★ '+toplamY()+' · '+nDone()+'/'+KSEVIYE.length+' seviye';$('#stars').setAttribute('aria-label','Toplam '+toplamY()+' yıldız, '+KSEVIYE.length+' seviyeden '+nDone()+' tamamlandı');
 }
 function yukle(){
- const L=KSEVIYE[KAT.s-1],T=KT(L),cv=$('#kcanvas');cv.width=L.w*T;cv.height=L.g*T;cv.setAttribute('role','img');cv.setAttribute('aria-label','Seviye haritası: '+L.w+' sütun, '+L.g+' satır. '+L.amac);
+ const L=KSEVIYE[KAT.s-1],T=KT(L),cv=$('#kcanvas');cv.width=L.w*T;cv.height=L.g*T;cv.setAttribute('role','img');cv.setAttribute('aria-label','Seviye haritası: '+L.w+' sütun, '+L.g+' satır. '+L.amac);{const k3=$('#k3d');k3&&k3.setAttribute('aria-label','Seviye haritası: '+L.w+' sütun, '+L.g+' satır. '+L.amac)}
  $('#lvname').textContent='Seviye '+KAT.s+' · '+L.ad;$('#h2').textContent='Seviye '+KAT.s+': '+L.ad;$('#konu').textContent=L.konu;$('#amac').textContent=L.amac;
  $('#kkod').value=kodMetni(KAT.s);kSayac();
  const h=$('#khint');h.hidden=!KAT.ipucu;h.innerHTML=KAT.ipucu?L.ipucu.map(x=>`<li>${E(x)}</li>`).join(''):'';
@@ -968,6 +974,7 @@ KAT.s=Math.min(KSEVIYE.length,nDone()+1);
 yukle();
 let onyuk=false;const baslat=()=>{if(onyuk)return;onyuk=true;kwAc().catch(()=>{})};
 ['pointerdown','keydown'].forEach(ev=>addEventListener(ev,baslat,{once:true,passive:true}));setTimeout(baslat,5000);
+setTimeout(ac3d,0);
 window.__kod={state:()=>({s:KAT.s,save}),load:git,
   solve:code=>{KAT.kod[KAT.s]=code;$('#kkod').value=code;return kodCalistir()},KSEVIYE};
 })();
