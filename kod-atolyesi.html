@@ -870,7 +870,7 @@ function drawHero(g,cx,cy,T,d,olu,t){
  if(olu){g.save();g.fillStyle='#fff';g.strokeStyle='#d6154f';g.lineWidth=3;g.font=`900 ${T*.55}px sans-serif`;g.textAlign='center';g.strokeText('✕',cx,cy+T*.2);g.fillText('✕',cx,cy+T*.2);g.restore()}
 }
 function kCiz(L,s,fx=s.x,fy=s.y){
- KAT.last=[L,s,fx,fy];if(R3){R3.show(L,s,fx,fy);return}
+ KAT.last=[L,s,fx,fy];if(R3){R3.show(L,s,fx,fy,KSEVIYE.indexOf(L));return}
  const cv=document.getElementById('kcanvas');if(!cv)return;const g=cv.getContext('2d'),T=KT(L);
  if(!L._bg||L._bgT!=T){L._bg=buildBG(L,T);L._bgT=T}
  g.clearRect(0,0,cv.width,cv.height);g.drawImage(L._bg,0,0);
@@ -882,7 +882,7 @@ let R3=null;
 function ac3d(){try{const c=document.getElementById('k3d');if(!c||!window.WebGLRenderingContext)return;
  import('./kod3d.js').then(m=>{try{R3=m.create(c)}catch(e){console.warn('3B açılamadı',e);return}
   document.getElementById('kcanvas').style.display='none';c.style.display='block';c.parentNode.style.minHeight='0';c.setAttribute('role','img');c.setAttribute('aria-label',document.getElementById('kcanvas').getAttribute('aria-label')||'Seviye haritası');
-  if(KAT.last)R3.show.apply(R3,KAT.last);R3.snap();window.__r3=R3}).catch(e=>console.warn('3B modül yüklenemedi',e))}catch(e){}}
+  if(KAT.last)R3.show(KAT.last[0],KAT.last[1],KAT.last[2],KAT.last[3],KSEVIYE.indexOf(KAT.last[0]));R3.snap();window.__r3=R3}).catch(e=>console.warn('3B modül yüklenemedi',e))}catch(e){}}
 function kUygula(s,e){if(e.e=='m'){s.x=e.x;s.y=e.y;s.d=e.d}else if(e.e=='d')s.d=e.d;else if(e.e=='g')s.gems.delete(e.x+','+e.y);else if(e.e=='f')s.olu=true}
 function kAnim(L,olaylar,hiz,bitti){
  const tok=++KAT.tok,s=kBaslangic(L),n=olaylar.length;let dur=[380,200,80,0][hiz];if(n&&dur*n>7000)dur=7000/n;if(dur<18)dur=0;

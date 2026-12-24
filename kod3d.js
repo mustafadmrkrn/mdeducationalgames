@@ -1,7 +1,7 @@
 /* Kod Atölyesi – özgün 3B zindan çizicisi (three.js). Tüm modeller ve dokular kodla üretilir. */
 import * as T from './three-lite.js';
 
-const WALL_H = 1.15, MAXWIN = 11, EL = 56 * Math.PI / 180;
+const WALL_H = .62, MAXWIN = 10, EL = 63 * Math.PI / 180;
 
 function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 function cv(n) { const c = document.createElement('canvas'); c.width = c.height = n; return c; }
@@ -51,6 +51,29 @@ function mkGlow(col) {
   g.fillStyle = gr; g.fillRect(0, 0, 64, 64); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t;
 }
 
+const THEMES = [
+  { ad: 'Orman', bg: 0x16352a, sky: 0xcfeeff, gnd: 0x4f8a3c, hi: 1.35, sun: 0xfff0c8, si: 2.6, wall: 0xc2cdb0, top: 0xb6c0a0, floor: 0xd8cfb4, out: 'grass', deco: 'tree', part: 'firefly' },
+  { ad: 'Kristal Mağara', bg: 0x070a22, sky: 0x9db2ff, gnd: 0x3a2a80, hi: 1.7, sun: 0xc4d0ff, si: 2.2, wall: 0x9a86d8, top: 0x8f7fcf, floor: 0xdfe6ff, out: 'cave', deco: 'crystal', part: 'mote' },
+  { ad: 'Çöl', bg: 0x3a2411, sky: 0xffe6b8, gnd: 0xb98a50, hi: 1.5, sun: 0xffe2a8, si: 3.0, wall: 0xdcb07a, top: 0xe2bb86, floor: 0xe8d4a4, out: 'sand', deco: 'cactus', part: 'dust' },
+  { ad: 'Buz Diyarı', bg: 0x0d213d, sky: 0xd6ecff, gnd: 0x7fa7d6, hi: 1.45, sun: 0xeaf4ff, si: 2.4, wall: 0x8fc2f5, top: 0xb4d8fa, floor: 0xd6e6f8, out: 'snow', deco: 'pine', part: 'snow' },
+  { ad: 'Lav Dağı', bg: 0x1c0605, sky: 0xff9a6a, gnd: 0x3a0f0a, hi: 1.05, sun: 0xffb27a, si: 2.0, wall: 0x7c5a60, top: 0x8a6a70, floor: 0xa09098, out: 'lava', deco: 'rock', part: 'ember' }
+];
+function mkOut(kind, seed) {
+  const c = cv(256), g = c.getContext('2d'), r = rng(seed), P = {
+    grass: ['#2f6b2a', 'hsl(%d,45%%,%d%%)', 95, 28, 14], sand: ['#c99a5b', 'hsl(%d,45%%,%d%%)', 36, 52, 12], snow: ['#cfe3f6', 'hsl(%d,40%%,%d%%)', 210, 86, 6],
+    cave: ['#1a1640', 'hsl(%d,40%%,%d%%)', 250, 20, 8], lava: ['#1c0b0a', 'hsl(%d,30%%,%d%%)', 8, 12, 6]
+  }[kind];
+  g.fillStyle = P[0]; g.fillRect(0, 0, 256, 256);
+  for (let k = 0; k < 1500; k++) { g.fillStyle = P[1].replace('%d', Math.round(P[2] + (r() - .5) * 20)).replace('%d', Math.round(P[3] + (r() - .5) * P[4] * 2)); g.globalAlpha = .55; const s = 2 + r() * 6; if (kind == 'grass') g.fillRect(r() * 256, r() * 256, 1.5, s * 1.5); else g.fillRect(r() * 256, r() * 256, s, s * (.4 + r() * .8)) }
+  g.globalAlpha = 1;
+  if (kind == 'sand') { g.strokeStyle = 'rgba(120,80,30,.22)'; g.lineWidth = 2; for (let k = 0; k < 9; k++) { g.beginPath(); const y = k * 30 + 8; g.moveTo(0, y); for (let x = 0; x <= 256; x += 16) g.lineTo(x, y + Math.sin(x * .05 + k) * 5); g.stroke() } }
+  if (kind == 'grass') for (let k = 0; k < 26; k++) { g.fillStyle = ['#ffd84a', '#ff7aa8', '#ffffff', '#8ad0ff'][k % 4]; g.beginPath(); g.arc(r() * 256, r() * 256, 2.2, 0, 7); g.fill() }
+  if (kind == 'snow') for (let k = 0; k < 60; k++) { g.fillStyle = 'rgba(255,255,255,.9)'; g.fillRect(r() * 256, r() * 256, 2, 2) }
+  if (kind == 'cave') { g.strokeStyle = 'rgba(90,200,255,.55)'; g.lineWidth = 2; for (let k = 0; k < 7; k++) { g.beginPath(); let x = r() * 256, y = r() * 256; g.moveTo(x, y); for (let s = 0; s < 6; s++) { x += (r() - .5) * 60; y += (r() - .5) * 60; g.lineTo(x, y) } g.stroke() } }
+  if (kind == 'lava') { for (let k = 0; k < 9; k++) { g.strokeStyle = `rgba(255,${90 + r() * 90 | 0},20,.95)`; g.lineWidth = 3 + r() * 5; g.lineCap = 'round'; g.beginPath(); let x = r() * 256, y = r() * 256; g.moveTo(x, y); for (let s = 0; s < 6; s++) { x += (r() - .5) * 90; y += (r() - .5) * 90; g.lineTo(x, y) } g.stroke() } g.globalCompositeOperation = 'multiply'; g.fillStyle = 'rgba(255,200,160,1)'; g.fillRect(0, 0, 256, 256); g.globalCompositeOperation = 'source-over' }
+  const t = tex(c); t.repeat.set(10, 10); return t;
+}
+
 export function create(canvas) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
   const small = Math.min(innerWidth, innerHeight) < 700;
@@ -67,6 +90,7 @@ export function create(canvas) {
   const matFloor = new T.MeshStandardMaterial({ map: floorT, roughness: .8, metalness: .02 });
   const matFloorSide = new T.MeshStandardMaterial({ color: 0x120e1a, roughness: 1 });
 
+  let theme = THEMES[0], outTex = null, decos = [], parts = null, lavaMat = null;
   let scene = null, L = null, W = 0, H = 0, ox = 0, oz = 0, dist = 10, aspect = 1;
   let hero, heroBody, heroMats = [], heroLight, gems = new Map(), flames = [], banner, bannerBase, goalLight, trapMats = [], runeMat;
   let bursts = [], st = { x: 0, y: 0, d: 1, olu: false, gems: new Set() }, ang = 0, dead = 0, lastMove = -9, lastPos = null, tgt = new T.Vector3(), t0 = performance.now(), raf = 0, disposed = false, flashT = -9;
@@ -116,46 +140,47 @@ export function create(canvas) {
   }
 
   function addTorch(sc, x, z, dx, dz, light) {
-    const g = new T.Group(); g.position.set(x + dx * .5, .74, z + dz * .5);
+    const g = new T.Group(); g.position.set(x, WALL_H + .16, z);
     const br = new T.Mesh(new T.BoxGeometry(.07, .26, .07), new T.MeshStandardMaterial({ color: 0x2a1c12, roughness: .9 })); br.position.set(dx * .03, -.04, dz * .03); br.castShadow = true; g.add(br);
     const cup = new T.Mesh(new T.CylinderGeometry(.07, .04, .08, 8), new T.MeshStandardMaterial({ color: 0x555a66, metalness: .8, roughness: .4 })); cup.position.set(dx * .06, .1, dz * .06); g.add(cup);
     const fl = new T.Mesh(new T.SphereGeometry(.07, 10, 8), new T.MeshBasicMaterial({ color: 0xffb040 })); fl.scale.set(1, 1.7, 1); fl.position.set(dx * .06, .2, dz * .06); g.add(fl);
-    const sp = new T.Sprite(new T.SpriteMaterial({ map: gTorch, blending: T.AdditiveBlending, depthWrite: false, transparent: true })); sp.scale.set(.9, .9, 1); sp.position.copy(fl.position); g.add(sp);
-    let pl = null; if (light) { pl = new T.PointLight(0xff9a3c, 7, 6.5, 2); pl.position.set(dx * .3, .22, dz * .3); g.add(pl) }
+    const sp = new T.Sprite(new T.SpriteMaterial({ map: gTorch, blending: T.AdditiveBlending, depthWrite: false, transparent: true })); sp.scale.set(.7, .7, 1); sp.position.copy(fl.position); g.add(sp);
+    let pl = null; if (light) { pl = new T.PointLight(0xff9a3c, 6, 5.5, 2); pl.position.set(0, .3, 0); g.add(pl) }
     flames.push({ fl, sp, pl, ph: Math.random() * 9 }); sc.add(g);
   }
 
-  function setLevel(lv) {
+  function setLevel(lv, idx) {
     if (scene) { dispose(scene); scene.clear() }
-    scene = new T.Scene(); L = lv; W = L.w; H = L.g; ox = -W / 2; oz = -H / 2; flames = []; gems = new Map(); trapMats = []; bursts = [];
+    scene = new T.Scene(); L = lv; const th = THEMES[Math.min(4, Math.floor((idx || 0) / 5))]; theme = th; outTex && outTex.dispose(); outTex = mkOut(th.out, 5 + (idx || 0)); decos = []; parts = null;
+    renderer.setClearColor(th.bg, 1); scene.fog = new T.Fog(th.bg, 20, 60); matBrick.color.setHex(th.wall); matTop.color.setHex(th.top); matFloor.color.setHex(th.floor); W = L.w; H = L.g; ox = -W / 2; oz = -H / 2; flames = []; gems = new Map(); trapMats = []; bursts = [];
     const cell = (i, j) => (L.harita[j] || '')[i] || '#', isW = (i, j) => cell(i, j) == '#';
     canvas.style.aspectRatio = Math.max(1.0, Math.min(1.9, (Math.min(W, MAXWIN) + 1.2) / ((Math.min(H, MAXWIN) + 1.2) * .86 + .8))).toFixed(3);
     const floors = [], walls = [];
-    for (let j = -3; j < H + 3; j++) for (let i = -3; i < W + 3; i++) {
-      const inb = i >= 0 && j >= 0 && i < W && j < H;
-      if (inb && !isW(i, j)) floors.push([i, j]); else walls.push([i, j]);
-    }
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { if (!isW(i, j)) floors.push([i, j]); else walls.push([i, j]) }
     const r = rng(L.harita.join('').length * 31 + W);
     // zemin
-    const base = new T.Mesh(new T.PlaneGeometry(W + 8, H + 8), new T.MeshStandardMaterial({ color: 0x07050d, roughness: 1 })); base.rotation.x = -Math.PI / 2; base.position.y = -.31; base.receiveShadow = true; scene.add(base);
-    const fm = new T.InstancedMesh(new T.BoxGeometry(.985, .3, .985), [matFloorSide, matFloorSide, matFloor, matFloorSide, matFloorSide, matFloorSide], floors.length);
+    const lav = th.out == 'lava';
+    const base = new T.Mesh(new T.PlaneGeometry(90, 90), new T.MeshStandardMaterial({ map: outTex, roughness: .95, emissive: lav ? 0xff5a14 : 0x000000, emissiveMap: lav ? outTex : null, emissiveIntensity: lav ? 1.15 : 0 })); base.rotation.x = -Math.PI / 2; base.position.y = -.02; base.receiveShadow = true; scene.add(base); lavaMat = lav ? base.material : null;
+    // taş kenar çerçevesi
+    const fr = new T.Mesh(new T.BoxGeometry(W + .5, .26, H + .5), matFloorSide); fr.position.y = -.17; fr.receiveShadow = true; scene.add(fr);
+    const fm = new T.InstancedMesh(new T.BoxGeometry(.985, .12, .985), [matFloorSide, matFloorSide, matFloor, matFloorSide, matFloorSide, matFloorSide], floors.length);
     const wm = new T.InstancedMesh(new T.BoxGeometry(1, WALL_H, 1), [matBrick, matBrick, matTop, matBrick, matBrick, matBrick], walls.length);
     const o = new T.Object3D(), col = new T.Color();
-    floors.forEach(([i, j], k) => { const [x, z] = gw(i, j); o.position.set(x, -.15 - r() * .012, z); o.rotation.set(0, 0, 0); o.updateMatrix(); fm.setMatrixAt(k, o.matrix); const v = .82 + r() * .3; col.setRGB(v, v * (.97 + r() * .05), v); fm.setColorAt(k, col) });
-    walls.forEach(([i, j], k) => { const [x, z] = gw(i, j); o.position.set(x, WALL_H / 2, z); o.updateMatrix(); wm.setMatrixAt(k, o.matrix); const v = .78 + r() * .35; col.setRGB(v, v, v * (1 + r() * .08)); wm.setColorAt(k, col) });
+    floors.forEach(([i, j], k) => { const [x, z] = gw(i, j); o.position.set(x, -.06 - r() * .008, z); o.rotation.set(0, 0, 0); o.updateMatrix(); fm.setMatrixAt(k, o.matrix); const v = .82 + r() * .3; col.setRGB(v, v * (.97 + r() * .05), v); fm.setColorAt(k, col) });
+    walls.forEach(([i, j], k) => { const [x, z] = gw(i, j); o.position.set(x, WALL_H / 2, z); o.scale.set(.96, 1, .96); o.updateMatrix(); wm.setMatrixAt(k, o.matrix); o.scale.set(1, 1, 1); const v = .78 + r() * .35; col.setRGB(v, v, v * (1 + r() * .08)); wm.setColorAt(k, col) });
     fm.receiveShadow = true; wm.castShadow = true; wm.receiveShadow = true; scene.add(fm, wm);
     // ışık
-    scene.add(new T.HemisphereLight(0xa6a2f0, 0x3a2442, 1.5));
-    const sun = new T.DirectionalLight(0xffe7c4, 2.6); sun.position.set(-5, 9, 6); sun.castShadow = true;
+    scene.add(new T.HemisphereLight(th.sky, th.gnd, th.hi));
+    const sun = new T.DirectionalLight(th.sun, th.si); sun.position.set(-5, 9, 6); sun.castShadow = true;
     const ext = Math.max(W, H) * .75 + 4; Object.assign(sun.shadow.camera, { left: -ext, right: ext, top: ext, bottom: -ext, near: 1, far: 40 });
     sun.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; sun.target.position.set(0, 0, 0); scene.add(sun, sun.target);
-    const fill = new T.DirectionalLight(0xb8b4ff, .9); fill.position.set(2, 4, 12); scene.add(fill);
+    const fill = new T.DirectionalLight(th.sky, .7); fill.position.set(2, 4, 12); scene.add(fill);
     // meşaleler
     const cands = [];
     walls.forEach(([i, j]) => { [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dz]) => { if (!isW(i + dx, j + dz) && i + dx >= 0 && j + dz >= 0 && i + dx < W && j + dz < H) cands.push([i, j, dx, dz]) }) });
     const pick = []; cands.forEach(c => { if (((c[0] * 7 + c[1] * 13 + c[2] * 3) % 11) == 0 && pick.length < 7) pick.push(c) });
     while (pick.length < 3 && cands.length) pick.push(cands[Math.floor(r() * cands.length)]);
-    pick.forEach((c, k) => { const [x, z] = gw(c[0], c[1]); addTorch(scene, x, z, c[2], c[3], k < 4) });
+    pick.forEach((c, k) => { const [x, z] = gw(c[0], c[1]); addTorch(scene, x, z, 0, 0, k < 3) });
     // başlangıç, bayrak, tuzak, kristal
     for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
       const c = cell(i, j), [x, z] = gw(i, j);
@@ -186,8 +211,34 @@ export function create(canvas) {
         scene.add(g); gems.set(i + ',' + j, { g, m, s, ph: r() * 6, vis: 1, on: true });
       }
     }
-    if (hero) { dispose(hero) } buildHero(); hero.scale.setScalar(1.45); scene.add(hero); dead = 0;
-    fit(); lastPos = null; snap = true;
+    if (hero) { dispose(hero) } buildHero(); hero.scale.setScalar(1.3); scene.add(hero); dead = 0;
+    buildDeco(th, r); buildParts(th);
+    fit(); scene.fog.near = dist * .95; scene.fog.far = dist * 2.6; lastPos = null; snap = true;
+  }
+  function buildDeco(th, r) {
+    const rnd = () => r(), add = (m, x, z, k) => { m.position.set(x, m.position.y, z); scene.add(m); decos.push({ m, k, ph: rnd() * 6 }) };
+    const M = (c, o) => new T.MeshStandardMaterial(Object.assign({ color: c, roughness: .85, flatShading: true }, o || {}));
+    const lava = th.out == 'lava';
+    for (let n = 0; n < 70; n++) {
+      const a = rnd() * 6.283, rr = 1 + rnd() * 9, ex = W / 2 + .9, ez = H / 2 + .9;
+      let x = Math.cos(a) * (ex + rr), z = Math.sin(a) * (ez + rr);
+      if (Math.abs(x) < ex && Math.abs(z) < ez) continue;
+      const g = new T.Group(), s = .7 + rnd() * .8;
+      if (th.deco == 'tree') { const tr = new T.Mesh(new T.CylinderGeometry(.09, .13, .6, 7), M(0x6b4423)); tr.position.y = .3; g.add(tr); for (let k = 0; k < 3; k++) { const f = new T.Mesh(new T.ConeGeometry(.5 - k * .09, .65, 8), M(k % 2 ? 0x2f8f3a : 0x3aa84a)); f.position.y = .85 + k * .38; f.castShadow = true; g.add(f) } tr.castShadow = true }
+      else if (th.deco == 'pine') { const tr = new T.Mesh(new T.CylinderGeometry(.07, .1, .4, 6), M(0x5b3a22)); tr.position.y = .2; g.add(tr); for (let k = 0; k < 4; k++) { const f = new T.Mesh(new T.ConeGeometry(.52 - k * .11, .55, 8), M(k % 2 ? 0x2f6a58 : 0x3a7e66)); f.position.y = .6 + k * .33; f.castShadow = true; g.add(f); const sn = new T.Mesh(new T.ConeGeometry(.3 - k * .06, .2, 8), M(0xf4faff)); sn.position.y = .72 + k * .33; g.add(sn) } }
+      else if (th.deco == 'cactus') { const b = new T.Mesh(new T.CylinderGeometry(.13, .15, .9, 8), M(0x3f9a4c)); b.position.y = .45; b.castShadow = true; g.add(b); [[-.2, .55], [.2, .7]].forEach(([ax, ay]) => { const h = new T.Mesh(new T.CylinderGeometry(.07, .08, .3, 7), M(0x3f9a4c)); h.position.set(ax, ay, 0); g.add(h); const u = new T.Mesh(new T.CylinderGeometry(.07, .07, .3, 7), M(0x3f9a4c)); u.position.set(ax * 1.35, ay + .17, 0); g.add(u) }) }
+      else if (th.deco == 'crystal') { const col = [0x4cc4ff, 0xb066ff, 0x4cffc8][n % 3]; for (let k = 0; k < 3; k++) { const c = new T.Mesh(new T.OctahedronGeometry(.22 + rnd() * .12, 0), M(col, { emissive: col, emissiveIntensity: 1.1, roughness: .2, flatShading: true })); c.scale.y = 2.2; c.position.set((rnd() - .5) * .5, .35, (rnd() - .5) * .5); c.rotation.set(0, rnd() * 3, (rnd() - .5) * .5); g.add(c); decos.push({ m: c, k: 'pulse', ph: rnd() * 6 }) } }
+      else { const rk = new T.Mesh(new T.DodecahedronGeometry(.3 + rnd() * .25, 0), M(lava ? 0x2a1a1c : 0x8a8f9a, lava ? { emissive: 0x551100, emissiveIntensity: .6 } : {})); rk.scale.y = .7; rk.position.y = .2; rk.rotation.y = rnd() * 3; rk.castShadow = true; g.add(rk) }
+      g.scale.setScalar(s); g.position.set(x, 0, z); g.rotation.y = rnd() * 6; scene.add(g); decos.push({ m: g, k: th.deco == 'tree' || th.deco == 'pine' ? 'sway' : 'none', ph: rnd() * 6 });
+    }
+    if (th.out == 'lava') for (let k = 0; k < 4; k++) { const pl = new T.PointLight(0xff5a14, 6, 9, 2); pl.position.set((rnd() - .5) * (W + 8), .5, (rnd() - .5) * (H + 8)); scene.add(pl) }
+  }
+  function buildParts(th) {
+    const n = 140, pos = new Float32Array(n * 3), geo = new T.BufferGeometry(); for (let k = 0; k < n; k++) pos.set([(Math.random() - .5) * 18, Math.random() * 5, (Math.random() - .5) * 18], k * 3);
+    geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+    const C = { firefly: [0xd8ff6a, .11], mote: [0x7fe6ff, .08], dust: [0xf1d9a2, .06], snow: [0xffffff, .09], ember: [0xff8a2a, .09] }[th.part];
+    const pt = new T.Points(geo, new T.PointsMaterial({ color: C[0], size: C[1], transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: th.part == 'snow' ? .95 : .85 }));
+    pt.frustumCulled = false; scene.add(pt); parts = { pt, kind: th.part, n, ph: Array.from({ length: n }, () => Math.random() * 6) };
   }
   let snap = true;
 
@@ -236,6 +287,11 @@ export function create(canvas) {
     trapMats.forEach(m => m.emissiveIntensity = .45 + Math.sin(t * 3) * .25);
     if (runeMat) runeMat.opacity = .55 + Math.sin(t * 2.4) * .25;
     for (let b = bursts.length - 1; b >= 0; b--) { const o = bursts[b]; o.t += dt; const a = o.p.geometry.attributes.position; for (let k = 0; k < o.vel.length; k++) { const v = o.vel[k]; v[1] -= 5 * dt; a.array[k * 3] += v[0] * dt; a.array[k * 3 + 1] = Math.max(.02, a.array[k * 3 + 1] + v[1] * dt); a.array[k * 3 + 2] += v[2] * dt } a.needsUpdate = true; o.p.material.opacity = Math.max(0, 1 - o.t / .8); if (o.t > .8) { scene.remove(o.p); o.p.geometry.dispose(); o.p.material.dispose(); bursts.splice(b, 1) } }
+    decos.forEach(d => { if (d.k == 'sway') { d.m.rotation.z = Math.sin(t * 1.3 + d.ph) * .035; d.m.rotation.x = Math.cos(t * 1.1 + d.ph) * .03 } else if (d.k == 'pulse') d.m.material.emissiveIntensity = .9 + Math.sin(t * 2 + d.ph) * .5 });
+    if (lavaMat && outTex) { outTex.offset.set(t * .012, t * .02) }
+    if (parts) { const a = parts.pt.geometry.attributes.position, k = parts.kind; for (let i = 0; i < parts.n; i++) { const ph = parts.ph[i]; let x = a.array[i * 3], y = a.array[i * 3 + 1], z = a.array[i * 3 + 2];
+      if (k == 'snow') { y -= dt * .7; x += Math.sin(t + ph) * dt * .3; if (y < 0) y = 5 } else if (k == 'ember') { y += dt * (.5 + ph % 1); x += Math.sin(t * 2 + ph) * dt * .4; if (y > 5) y = 0 } else if (k == 'dust') { x += dt * .8; z += Math.sin(t + ph) * dt * .2; y += Math.sin(t * .7 + ph) * dt * .1; if (x > 9) x = -9 } else { x += Math.sin(t * .8 + ph) * dt * .3; y += Math.cos(t * 1.1 + ph) * dt * .25; z += Math.cos(t * .6 + ph) * dt * .3; y = Math.max(.2, Math.min(4.5, y)) }
+      a.array[i * 3] = x; a.array[i * 3 + 1] = y; a.array[i * 3 + 2] = z } a.needsUpdate = true; parts.pt.position.set(tgt.x, 0, tgt.z); if (k == 'firefly') parts.pt.material.opacity = .6 + Math.sin(t * 3) * .3 }
     // kamera: büyük haritalarda kahramanı izler
     const hw = Math.min(W, MAXWIN) / 2, hh = Math.min(H, MAXWIN) / 2, cx = Math.max(-W / 2 + hw, Math.min(W / 2 - hw, hx)), cz = Math.max(-H / 2 + hh, Math.min(H / 2 - hh, hz));
     if (snap) tgt.set(cx, 0, cz); else tgt.x += (cx - tgt.x) * Math.min(1, dt * 4), tgt.z += (cz - tgt.z) * Math.min(1, dt * 4);
@@ -247,7 +303,7 @@ export function create(canvas) {
   resize(); raf = requestAnimationFrame(frame);
 
   return {
-    show(lv, s, fx, fy) { if (lv !== L) setLevel(lv); st = { x: fx, y: fy, d: s.d, olu: s.olu, gems: new Set(s.gems) } },
+    show(lv, s, fx, fy, idx) { if (lv !== L) setLevel(lv, idx); st = { x: fx, y: fy, d: s.d, olu: s.olu, gems: new Set(s.gems) } },
     snap() { snap = true }, resize,
     destroy() { disposed = true; cancelAnimationFrame(raf); ro.disconnect(); dispose(scene); renderer.dispose() }
   };
