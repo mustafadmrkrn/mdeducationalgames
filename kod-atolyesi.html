@@ -163,12 +163,13 @@ function kodIsci(){
 let py=null;
 const ILK=`
 import traceback
-class _Dur(Exception): pass
+class _Dur(BaseException): pass
 def _c(ad):
     r=_eylem(ad)
     if isinstance(r,str): raise _Dur(r)
     return r
-def ileri_git(adim=1):
+def ileri_git(adim=1,*fazla):
+    if fazla: raise TypeError('ileri_git en fazla bir sayı alır: ileri_git(3)')
     if type(adim) is not int or adim<1: raise ValueError("adım sayısı 1 veya daha büyük bir tam sayı olmalı")
     for _ in range(adim): _c('ileri')
 def sola_don(): _c('sol')
@@ -178,7 +179,11 @@ def tuzak_onde(): return bool(_c('tuzak'))
 def bitis_burada(): return bool(_c('bitis'))
 import ast
 def _nstmt(kod):
-    try: return len([n for n in ast.walk(ast.parse(kod)) if isinstance(n,ast.stmt)])
+    try:
+        t=ast.parse(kod)
+        st=len([n for n in ast.walk(t) if isinstance(n,ast.stmt) and not isinstance(n,ast.Pass) and not (isinstance(n,ast.Expr) and isinstance(n.value,ast.Constant))])
+        ca=len([n for n in ast.walk(t) if isinstance(n,ast.Call)])
+        return max(st,ca)
     except Exception: return None
 _TR=[("expected ':'","Satırın sonunda : (iki nokta) eksik"),("was never closed","Açtığın parantez ya da tırnak kapatılmamış"),("unterminated string literal","Metnin tırnağını kapatmayı unuttun"),("invalid syntax","Yazım hatası: bu satırı kontrol et"),("unexpected indent","Satır gereksiz yere içeriden başlıyor"),("expected an indented block","Bu satırdan sonra girintili bir satır gerekiyor"),("unindent does not match","Girintiler birbiriyle uyuşmuyor"),("unmatched","Fazladan kapanış parantezi var")]
 def _tr(m):
@@ -194,7 +199,15 @@ def _satir(e):
         if f.filename=='kod': n=f.lineno
     return n
 def _calistir(kod):
-    ns=dict(_API); ns['__name__']='__main__'
+    import sys,builtins
+    for _m in ('js','pyodide_js','pyodide','pyodide.ffi','_pyodide_core','_pyodide','pyodide_http'): sys.modules[_m]=None
+    _ok=('math','random','string','itertools','functools','collections','time','statistics','operator','fractions','decimal','datetime','re')
+    _ai=builtins.__import__
+    def _imp(ad,*a,**k):
+        if ad.split('.')[0] not in _ok: raise ImportError("'"+ad+"' modülü bu atölyede kullanılamaz")
+        return _ai(ad,*a,**k)
+    _b={k:v for k,v in vars(builtins).items() if k not in ('exec','eval','compile','open','breakpoint','exit','quit','help','memoryview','globals','locals','vars','getattr','setattr','delattr')}
+    ns=dict(_API); ns['__name__']='__main__'; _b['__import__']=_imp; ns['__builtins__']=_b
     try:
         exec(compile(kod,'kod','exec'),ns)
         return None
@@ -204,6 +217,8 @@ def _calistir(kod):
     except _Dur as e:
         n=_satir(e)
         return ('Satır '+str(n)+': ' if n else '')+str(e)
+    except SystemExit:
+        return 'Program kapatıldı. Kahraman bayrağa ulaşmadı.'
     except BaseException as e:
         n=_satir(e); m=str(e); t=type(e).__name__
         if isinstance(e,IndexError): m='Listede o sıra numarasında öğe yok.'
@@ -239,8 +254,8 @@ onmessage=async e=>{
     if(c=='*'){grid[y][x]='.';kalan--;olaylar.push({e:'g',x,y})}
     if(c=='^'){olaylar.push({e:'f'});return 'Kahraman tuzağa düştü.'}
    });
-   py.setStdout({batched:s=>{if(cikti.length<40)cikti.push(s)}});
-   py.setStderr({batched:s=>{if(cikti.length<40)cikti.push(s)}});
+   py.setStdout({batched:s=>{if(cikti.length<40)cikti.push(String(s).slice(0,300))}});
+   py.setStderr({batched:s=>{if(cikti.length<40)cikti.push(String(s).slice(0,300))}});
    const hata=py.globals.get('_calistir')(m.kod)||null;
    postMessage({t:'sonuc',satir:py.globals.get('_nstmt')(m.kod),olaylar,hata,cikti,kalan,basari:!hata&&h(x,y)=='F'&&kalan==0,bayrak:h(x,y)=='F'});
   }catch(er){postMessage({t:'sonuc',olaylar:[],hata:'İç hata: '+er,cikti:[],kalan:0,basari:false})}
@@ -262,6 +277,18 @@ function kwKapat(){try{kw&&kw.terminate()}catch(_){}kw=null;kwHazir=null;kwBekle
 
 
 const KT=L=>Math.max(34,Math.min(88,Math.floor(560/Math.max(L.w,L.g))));
+function kDogrula(L,olaylar){
+ const dx=[0,1,0,-1],dy=[-1,0,1,0],s=kBaslangic(L),g=new Set(s.gems);let x=s.x,y=s.y,d=s.d,dead=false;
+ const h=(a,b)=>b<0||b>=L.g||a<0||a>=L.w?'#':L.harita[b][a];
+ for(const e of olaylar){
+  if(!e||typeof e!='object')return null;
+  if(e.e=='d'){if(!Number.isInteger(e.d)||(e.d-d+4)%4==0||(e.d-d+4)%4==2)return null;d=e.d}
+  else if(e.e=='m'){const nx=x+dx[d],ny=y+dy[d];if(e.x!==nx||e.y!==ny||e.d!==d||h(nx,ny)=='#')return null;x=nx;y=ny;g.delete(x+','+y);if(h(x,y)=='^')dead=true}
+  else if(e.e=='g'){}
+  else if(e.e=='f'){dead=true}
+  else return null;
+ }
+ return {bayrak:h(x,y)=='F',olu:dead,kalan:g.size}}
 function kBaslangic(L){const s={x:0,y:0,d:L.yon,gems:new Set(),olu:false};L.harita.forEach((r,j)=>[...r].forEach((c,i)=>{if(c=='S'){s.x=i;s.y=j}if(c=='*')s.gems.add(i+','+j)}));return s}
 /* ===== Zindan çizimi (özgün): taş dokular, ışık, meşale, kristal, tuzak, şövalye ===== */
 const rnd=(i,j,k=0)=>{let s=((i+1)*73856093^(j+1)*19349663^(k+1)*83492791)>>>0;s=s%2147483647||1;return()=>(s=s*16807%2147483647)/2147483647};
@@ -377,7 +404,7 @@ function kCiz(L,s,fx=s.x,fy=s.y){
 }
 function kUygula(s,e){if(e.e=='m'){s.x=e.x;s.y=e.y;s.d=e.d}else if(e.e=='d')s.d=e.d;else if(e.e=='g')s.gems.delete(e.x+','+e.y);else if(e.e=='f')s.olu=true}
 function kAnim(L,olaylar,hiz,bitti){
- const tok=++KAT.tok,s=kBaslangic(L),n=olaylar.length;let dur=[380,200,80,0][hiz];if(n&&dur*n>15000)dur=15000/n;
+ const tok=++KAT.tok,s=kBaslangic(L),n=olaylar.length;let dur=[380,200,80,0][hiz];if(n&&dur*n>7000)dur=7000/n;if(dur<18)dur=0;
  if(!dur||!n){olaylar.forEach(e=>kUygula(s,e));kCiz(L,s);return bitti()}
  let i=0,t0=null,a=null;
  const kare=ts=>{if(tok!=KAT.tok||!document.getElementById('kcanvas'))return;
@@ -424,6 +451,7 @@ async function kodCalistir(){
   const z=setTimeout(()=>{kwKapat();ok({olaylar:[],hata:'Kodun çok uzun süre çalıştı; sonsuz bir döngü olabilir. Motor yeniden başlatıldı.',cikti:[],kalan:0,basari:false,zaman:true})},8000);
   kwBekle=m=>{clearTimeout(z);kwBekle=null;ok(m)};
   kw.postMessage({t:'calistir',kod,harita:L.harita,yon:L.yon,sinir:1500})});
+ if(sonuc&&Array.isArray(sonuc.olaylar)&&Array.isArray(sonuc.cikti)&&sonuc.basari){const v=kDogrula(L,sonuc.olaylar);if(!v||!v.bayrak||v.olu||v.kalan>0){sonuc={olaylar:sonuc.olaylar,hata:'Sonuç doğrulanamadı. Kodunu kontrol et.',cikti:[],kalan:0,basari:false}}}
  if(!sonuc||!Array.isArray(sonuc.olaylar)||!Array.isArray(sonuc.cikti))sonuc={olaylar:[],hata:'Beklenmeyen bir durum oldu. Tekrar dene.',cikti:[],kalan:0,basari:false};
  KAT.konsol=[];
  const hiz=+$('#khiz').value;
@@ -437,7 +465,7 @@ async function kodCalistir(){
    KAT.sonuc={y,satir};kYaz('basari',`Tebrikler! ${yildizlar(y)}  ·  ${satir} satır (3 yıldız için en fazla ${L.par})`);
    save.y[sev]=Math.max(y,save.y[sev]||0);save.k[sev]=kod;persist();
    window.MDGAuth&&MDGAuth.report({game:'kod-1',level:sev,ok:true,stars:y,score:y,blocks:satir,secs:Math.min(3600,(Date.now()-KAT.t0[sev])/1000)});
-   $('#ksonraki').hidden=sev>=KSEVIYE.length;chips();
+   $('#ksonraki').hidden=sev>=KSEVIYE.length;chips();if(nDone()>=KSEVIYE.length)kYaz('basari','🏆 Tüm seviyeleri bitirdin! Harika bir kodlayıcısın.');
   }
   kapat()});
 }
@@ -455,7 +483,7 @@ document.addEventListener('keydown',e=>{const t=e.target;if(t.id!='kkod')return;
  KAT.tabCik=false});
 $('#sym').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const t=$('#kkod'),a=t.selectionStart,z=t.selectionEnd,v=b.dataset.i;t.focus();t.value=t.value.slice(0,a)+v+t.value.slice(z);t.selectionStart=t.selectionEnd=a+(v=='()'||v=='""'?1:v.length);KAT.kod[KAT.s]=t.value;kSayac()});
 $('#kcal').onclick=kodCalistir;
-$('#kreset').onclick=()=>{KAT.tok++;KAT.konsol=[];KAT.sonuc=null;kCiz(KSEVIYE[KAT.s-1],kBaslangic(KSEVIYE[KAT.s-1]));kKonsol()};
+$('#kreset').onclick=()=>{KAT.tok++;KAT.calisiyor=false;kDurumBtn();KAT.konsol=[];KAT.sonuc=null;kCiz(KSEVIYE[KAT.s-1],kBaslangic(KSEVIYE[KAT.s-1]));kKonsol()};
 $('#kbas').onclick=()=>{if(KAT.calisiyor)return;if($('#kkod').value!==KSEVIYE[KAT.s-1].baslangic&&!confirm('Yazdığın kod silinip başlangıç koduna dönülsün mü?'))return;KAT.kod[KAT.s]=KSEVIYE[KAT.s-1].baslangic;KAT.konsol=[];KAT.sonuc=null;yukle()};
 $('#kip').onclick=()=>{KAT.ipucu=!KAT.ipucu;$('#kip').setAttribute('aria-expanded',KAT.ipucu);const h=$('#khint'),L=KSEVIYE[KAT.s-1];h.hidden=!KAT.ipucu;h.innerHTML=KAT.ipucu?L.ipucu.map(x=>`<li>${E(x)}</li>`).join(''):''};
 function git(n){if(KAT.calisiyor){kYaz('bilgi','Çalışan kod bitince seviye değiştirebilirsin.');return}KAT.tok++;KAT.s=n;KAT.konsol=[];KAT.sonuc=null;KAT.ipucu=false;yukle()}
