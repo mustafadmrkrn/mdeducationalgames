@@ -60,6 +60,39 @@ select{min-height:44px;background:var(--p2);border:1px solid var(--ln);border-ra
 details{margin-top:12px}summary{padding:12px 0;min-height:44px;cursor:pointer;font-weight:900;color:var(--cy)}details ul{margin:8px 0 0;padding-left:20px;line-height:1.8}
 code{background:#0b1230;border:1px solid var(--ln);padding:1px 7px;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:13px;color:#7ee8dc}
 .note{font-size:13px;color:var(--mu);font-weight:700;margin-top:6px}
+
+/* ---- Ahşap + parşömen tema ---- */
+:root{--wd1:#8a5a32;--wd2:#6a4020;--wd3:#3b210f;--wd4:#b98550;--pr:#f2d98c;--pr2:#e3c070;--ink:#3b2410}
+body{background:radial-gradient(1100px 700px at 15% -10%,#6b3f2455,transparent 60%),radial-gradient(900px 600px at 100% 110%,#2d6a4a33,transparent 60%),#24150d}
+#top{background:linear-gradient(#7a4a28,#4e2c15);border-bottom:3px solid #2a160a;box-shadow:0 4px 14px #0006}
+#title b{color:#ffd266}#lvname{color:#fff3d6;text-shadow:0 2px 0 #2a160a}
+.pill{background:#3b210f;border:2px solid #b98550;color:#ffd266}
+.tab{background:linear-gradient(#ffd266,#f0a21a);color:#4a2a08}
+#chips button{background:linear-gradient(#a8703a,#7a4a24);border:2px solid var(--wd3);border-bottom-width:4px;color:#fff3d6;border-radius:12px}
+#chips button.on{background:linear-gradient(#ffd266,#f0a21a);color:#4a2a08}#chips .on small{color:#7a4a08}#chips small{color:#ffd266}
+.card{background:linear-gradient(160deg,var(--wd1),var(--wd2));border:4px solid var(--wd3);border-radius:22px;box-shadow:inset 0 2px 0 var(--wd4),0 12px 28px #0008}
+h2{color:#fff3d6;text-shadow:0 2px 0 #2a160a}.tag{background:#ffd266;color:#4a2a08}.amac{color:#fff3d6}
+.map{background:#1a0f08;border:4px solid var(--wd3);box-shadow:inset 0 0 0 2px var(--wd4);position:relative;padding:6px}
+.mut,.note{color:#f0d9a8}
+select{background:var(--pr);color:var(--ink);border:2px solid var(--wd3);font-weight:800}
+.btn{background:linear-gradient(#ffd266,#f0a21a);color:#4a2a08;border:2px solid var(--wd3);border-bottom-width:5px;border-radius:14px;text-shadow:0 1px 0 #fff6}
+.btn.go,.btn.ok{background:linear-gradient(#86e040,#3fa21a);color:#fff;text-shadow:0 2px 0 #1f5a0a;box-shadow:none}
+.editor{background:var(--pr);border:3px solid var(--wd3);box-shadow:inset 0 0 22px #b9855066}
+.editor pre{background:var(--pr2);color:#9a7430;border-right:2px dashed #b98550}
+.editor textarea{color:var(--ink);caret-color:#b4300a;font-weight:700}
+.sym button{background:var(--pr);color:var(--ink);border:2px solid var(--wd3);border-bottom-width:4px}
+#con{background:#2a1a10;border:3px solid var(--wd3);color:#ffeccc}
+.hint{background:#fff3c8;border-color:#b98550;color:#4a2a08}
+summary{color:#ffd266}code{background:var(--pr);border-color:var(--wd4);color:#7a2a08}
+.pal{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}.pal button{min-height:38px;padding:0 11px;border:2px solid var(--wd3);border-bottom-width:4px;border-radius:10px;color:#fff;font:800 13px 'JetBrains Mono',monospace;text-shadow:0 1px 0 #0006}
+.pal .b{background:linear-gradient(#4ea0ff,#2467d8)}.pal .y{background:linear-gradient(#ffd24a,#e89a0c);color:#4a2a08;text-shadow:none}.pal .p{background:linear-gradient(#ff63c4,#d8208c)}.pal .v{background:linear-gradient(#a266ff,#6a28d8)}.pal .o{background:linear-gradient(#ffa24a,#e8680c)}.pal .g{background:linear-gradient(#5fd85a,#2e9a2a)}.pal .t{background:linear-gradient(#3ed8cf,#12908a)}.pal .n{background:linear-gradient(#a8a8b8,#6e6e82)}
+.map #k3d,.map #kcanvas{border-radius:12px}
+.dlg{position:absolute;left:10px;right:10px;bottom:10px;z-index:5;display:flex;gap:12px;align-items:center;background:linear-gradient(#7c4a28,#5e341a);border:3px solid var(--wd3);border-radius:16px;padding:10px 14px;box-shadow:inset 0 2px 0 var(--wd4),0 10px 24px #000a;color:#fff3d6;animation:dlgIn .35s ease-out}
+@keyframes dlgIn{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+.dlg .fox{width:76px;height:76px;flex:none;margin:-22px 0 -6px;filter:drop-shadow(0 4px 0 #0005)}
+.dlg .dtx{flex:1;min-width:0;font-weight:700;line-height:1.45;font-size:15px}.dlg .dtx b{display:block;color:#ffd266;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.dq{position:absolute;top:12px;right:12px;z-index:4;width:44px;height:44px;border-radius:50%;border:3px solid var(--wd3);background:linear-gradient(#ffd266,#f0a21a);color:#4a2a08;font:900 22px 'Nunito Sans';box-shadow:0 4px 0 var(--wd3)}
+@media(max-width:600px){.map{flex-direction:column;justify-content:flex-start;gap:8px}.dlg{position:relative;left:auto;right:auto;bottom:auto;width:100%;padding:8px 10px;gap:8px}.dlg .fox{width:56px;height:56px;margin:-14px 0 -4px}.dlg .dtx{font-size:13px}}
 </style>
 </head>
 <body>
@@ -74,12 +107,13 @@ code{background:#0b1230;border:1px solid var(--ln);padding:1px 7px;border-radius
     <section class="card">
       <h2 id="h2"></h2><span class="tag" id="konu"></span>
       <p class="amac" id="amac"></p>
-      <div class="map"><canvas id="kcanvas"></canvas><canvas id="k3d" style="display:none"></canvas></div>
+      <div class="map" id="mapbox"><canvas id="kcanvas"></canvas><canvas id="k3d" style="display:none"></canvas><button class="dq" id="dq" type="button" aria-label="Rehber ipucunu göster">?</button><div class="dlg" id="dlg" role="status" hidden><svg class="fox" viewBox="0 0 80 80" aria-hidden="true"><path d="M10 6l18 14-16 14z" fill="#ff8a2b" stroke="#3a1c0c" stroke-width="3" stroke-linejoin="round"/><path d="M70 6L52 20l16 14z" fill="#ff8a2b" stroke="#3a1c0c" stroke-width="3" stroke-linejoin="round"/><ellipse cx="40" cy="46" rx="29" ry="26" fill="#ff8a2b" stroke="#3a1c0c" stroke-width="3"/><path d="M14 50c6 14 15 19 26 19s20-5 26-19c-9 5-16 7-26 7s-17-2-26-7z" fill="#fff0d6"/><circle cx="29" cy="42" r="5" fill="#1a1020"/><circle cx="51" cy="42" r="5" fill="#1a1020"/><circle cx="31" cy="40" r="1.6" fill="#fff"/><circle cx="53" cy="40" r="1.6" fill="#fff"/><ellipse cx="40" cy="54" rx="5.5" ry="4" fill="#1a1020"/><path d="M33 61q7 6 14 0" stroke="#1a1020" fill="none" stroke-width="2.6" stroke-linecap="round"/><circle cx="29" cy="22" r="8" fill="#6fe8ff" stroke="#d9a63a" stroke-width="3"/><circle cx="51" cy="22" r="8" fill="#6fe8ff" stroke="#d9a63a" stroke-width="3"/><path d="M37 22h6" stroke="#d9a63a" stroke-width="3"/></svg><div class="dtx"><b id="dtit"></b><span id="dmsg"></span></div><button class="btn ok" id="dok" type="button">TAMAM</button></div></div>
       <div class="tools"><label class="mut">Hız <select id="khiz"><option value="0">Yavaş</option><option value="1" selected>Normal</option><option value="2">Hızlı</option><option value="3">Anında</option></select></label><button class="btn" id="kreset" type="button">↺ Haritayı sıfırla</button></div>
       <p class="mut" style="margin:10px 0 0">💎 kristal: üstünden geçince toplanır · 🔺 kırmızı sivri: tuzak · yeşil halka: bitiş</p>
     </section>
     <section class="card">
       <h2>Python kodun</h2>
+      <div class="pal" id="pal" aria-label="Komut blokları (dokununca koda eklenir)"><button type="button" class="b" data-i="ileri_git(|)">ileri_git( )</button><button type="button" class="y" data-i="sola_don()">sola_don()</button><button type="button" class="y" data-i="saga_don()">saga_don()</button><button type="button" class="v" data-i="for i in range(|):\n    ">for</button><button type="button" class="p" data-i="while |:\n    ">while</button><button type="button" class="o" data-i="if |:\n    ">if</button><button type="button" class="o" data-i="else:\n    ">else</button><button type="button" class="g" data-i="def |():\n    ">def</button><button type="button" class="n" data-i="| = ">değişken =</button><button type="button" class="t" data-i="yol_acik()">yol_acik()</button><button type="button" class="t" data-i="tuzak_onde()">tuzak_onde()</button><button type="button" class="t" data-i="bitis_burada()">bitis_burada()</button></div>
       <div class="editor"><pre id="kno" aria-hidden="true"></pre><textarea id="kkod" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" wrap="off" maxlength="3000" aria-label="Python kodu"></textarea></div>
       <div class="sym" id="sym" aria-label="Sık kullanılan semboller"><button type="button" data-i="    ">⇥ girinti</button><button type="button" data-i=":">:</button><button type="button" data-i="()">( )</button><button type="button" data-i="&quot;&quot;">" "</button><button type="button" data-i="=">=</button><button type="button" data-i="==">==</button></div><div class="note">Tab girinti ekler. Editörden çıkmak için Esc'ye, sonra Tab'a bas. Çalıştırmak için Ctrl+Enter.</div>
       <div class="acts"><button class="btn go" id="kcal" type="button">▶ Çalıştır</button><button class="btn" id="kbas" type="button">Başlangıç kodu</button><button class="btn" id="kip" type="button" aria-controls="khint" aria-expanded="false">💡 İpucu</button><button class="btn ok" id="ksonraki" type="button" hidden>Sonraki seviye ▶</button></div>
@@ -917,11 +951,12 @@ function yukle(){
  const h=$('#khint');h.hidden=!KAT.ipucu;h.innerHTML=KAT.ipucu?L.ipucu.map(x=>`<li>${E(x)}</li>`).join(''):'';
  $('#ksonraki').hidden=!(KAT.sonuc&&KAT.s<KSEVIYE.length);
  kCiz(L,kBaslangic(L));kKonsol();kDurumBtn();chips();
+ KAT.seen=KAT.seen||{};if(!KAT.seen[KAT.s]){KAT.seen[KAT.s]=1;dlgGoster()}else dlgGizle();
 }
 
 function failRapor(sev){const n=Date.now();if(n-(KAT.rapor[sev]||0)<5000)return;KAT.rapor[sev]=n;window.MDGAuth&&MDGAuth.report({game:'kod-1',level:sev,ok:false,stars:0})}
 async function kodCalistir(){
- if(KAT.calisiyor)return;const L=KSEVIYE[KAT.s-1],t=$('#kkod');
+ if(KAT.calisiyor)return;dlgGizle();const L=KSEVIYE[KAT.s-1],t=$('#kkod');
  const kod=t.value,sev=KAT.s;KAT.kod[sev]=kod;KAT.calisiyor=true;KAT.sonuc=null;KAT.konsol=[];kDurumBtn();
  if(window.MDG)window.MDG.started=true;if(matchMedia('(max-width:900px)').matches)$('.map').scrollIntoView({behavior:'smooth',block:'center'});
  const kapat=()=>{KAT.calisiyor=false;kDurumBtn()};
@@ -966,6 +1001,10 @@ $('#sym').addEventListener('click',e=>{const b=e.target.closest('button[data-i]'
 $('#kcal').onclick=kodCalistir;
 $('#kreset').onclick=()=>{KAT.tok++;KAT.calisiyor=false;kDurumBtn();KAT.konsol=[];KAT.sonuc=null;kCiz(KSEVIYE[KAT.s-1],kBaslangic(KSEVIYE[KAT.s-1]));kKonsol()};
 $('#kbas').onclick=()=>{if(KAT.calisiyor)return;if($('#kkod').value!==KSEVIYE[KAT.s-1].baslangic&&!confirm('Yazdığın kod silinip başlangıç koduna dönülsün mü?'))return;KAT.kod[KAT.s]=KSEVIYE[KAT.s-1].baslangic;KAT.konsol=[];KAT.sonuc=null;yukle()};
+$('#pal').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const t=$('#kkod'),a=t.selectionStart,z=t.selectionEnd;let v=b.dataset.i.replace(/\\n/g,'\n');const bef=t.value.slice(0,a);if(v.includes('\n')&&bef&&!bef.endsWith('\n'))v='\n'+v;let c=v.indexOf('|');if(c<0)c=v.length;else v=v.replace('|','');t.focus();t.value=bef+v+t.value.slice(z);t.selectionStart=t.selectionEnd=a+c;KAT.kod[KAT.s]=t.value;kSayac()});
+function dlgGoster(){const L=KSEVIYE[KAT.s-1];$('#dtit').textContent=L.konu;$('#dmsg').textContent=L.amac;$('#dlg').hidden=false}
+function dlgGizle(){$('#dlg').hidden=true}
+$('#dok').onclick=dlgGizle;$('#dq').onclick=()=>{$('#dlg').hidden?dlgGoster():dlgGizle()};
 $('#kip').onclick=()=>{KAT.ipucu=!KAT.ipucu;$('#kip').setAttribute('aria-expanded',KAT.ipucu);const h=$('#khint'),L=KSEVIYE[KAT.s-1];h.hidden=!KAT.ipucu;h.innerHTML=KAT.ipucu?L.ipucu.map(x=>`<li>${E(x)}</li>`).join(''):''};
 function git(n){if(KAT.calisiyor){kYaz('bilgi','Çalışan kod bitince seviye değiştirebilirsin.');return}KAT.tok++;KAT.s=n;KAT.konsol=[];KAT.sonuc=null;KAT.ipucu=false;yukle()}
 $('#ksonraki').onclick=()=>git(Math.min(KSEVIYE.length,KAT.s+1));
