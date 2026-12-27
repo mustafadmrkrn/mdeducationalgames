@@ -200,7 +200,7 @@ export function create(canvas) {
         P(scene, new T.CylinderGeometry(.03, .03, 1.2, 8), M(0xf4f6ff, { metalness: .6 }), x - .1, y0 + .6, z); P(scene, new T.SphereGeometry(.06, 8, 8), M(0xffd24a, { metalness: .8 }), x - .1, y0 + 1.22, z);
         const bg = new T.PlaneGeometry(.6, .36, 10, 4); bannerBase = bg.attributes.position.array.slice(); banner = new T.Mesh(bg, new T.MeshStandardMaterial({ color: 0x1fd18b, emissive: 0x0b8a5a, emissiveIntensity: .8, side: T.DoubleSide, roughness: .6 })); banner.position.set(x - .1 + .3, y0 + .98, z); banner.castShadow = true; scene.add(banner);
         goalLight = new T.PointLight(0x34ffa0, 2.5, 4, 2); goalLight.position.set(x, y0 + .9, z); scene.add(goalLight); const gs = new T.Sprite(new T.SpriteMaterial({ map: gGoal, blending: T.AdditiveBlending, depthWrite: false, transparent: true })); gs.scale.set(1.3, 1.3, 1); gs.position.set(x, y0 + .35, z); scene.add(gs);
-        const vp = FX.vaporCone(0xe6fff2, 2.2, .24, .62); vp.position.set(x, y0 + .12, z); vp.material.uniforms.uC.value.copy(vp.position); vp.material.uniforms.uDir.value.copy(dir).negate(); scene.add(vp); vapors.push(vp)
+        const vp = FX.vaporCone(0xe6fff2, 2.2, .24, .62); vp.position.set(x, y0 + .12, z); 
       }
       if (c == '^') {
         const sm_ = M(0xd8dde8, { metalness: .8, roughness: .25, emissive: 0x8a0a22, emissiveIntensity: .5 }); trapMats.push(sm_);
@@ -280,10 +280,10 @@ export function create(canvas) {
     });
     // hacimli bulutlar (ekran kenarlarında) + fırtına
     const storm = th.haz == 'lava', A = [[-.88, .98], [.12, 1.08], [.92, .86], [-1.08, .02], [1.1, -.18], [-.82, -1.05], [.92, -1.02]];
-    A.slice(0, small ? 5 : 7).forEach(([ax, ay]) => { const c = FX.cloudPuff(storm); c.userData = { ax, ay, sz: .5 + r() * .35, ph: r() * 6 }; c.material.uniforms.uLight.value.set(storm ? 0x9a6a68 : th.sun); scene.add(c); clouds.push(c) });
+    A.slice(0, 0).forEach(([ax, ay]) => { const c = FX.cloudPuff(storm); c.userData = { ax, ay, sz: .5 + r() * .35, ph: r() * 6 }; c.material.uniforms.uLight.value.set(storm ? 0x9a6a68 : th.sun); scene.add(c); clouds.push(c) });
     // ışık huzmeleri
     const sd = new T.Vector3(-7, 11, 6).normalize();
-    for (let k = 0; k < 5; k++) { const sh = FX.lightShaft(th.sun, 8, 1.3 + r() * .8); sh.userData.mat.uniforms.uInt.value = storm ? .22 : .42; sh.position.set((r() - .5) * (W + 6), 0, (r() - .5) * (H + 6)); sh.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), sd); scene.add(sh); shafts.push(sh) }
+    for (let k = 0; k < 0; k++) { const sh = FX.lightShaft(th.sun, 8, 1.3 + r() * .8); sh.userData.mat.uniforms.uInt.value = storm ? .22 : .42; sh.position.set((r() - .5) * (W + 6), 0, (r() - .5) * (H + 6)); sh.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), sd); scene.add(sh); shafts.push(sh) }
     function nearVillage(i, j) { return occ0.has(i + ',' + j) }
   }
 
