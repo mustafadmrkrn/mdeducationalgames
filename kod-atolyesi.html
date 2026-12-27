@@ -127,7 +127,7 @@ summary{color:#ffd266}code{background:var(--pr);border-color:var(--wd4);color:#7
       <h2>Python kodun</h2>
       <div class="pal" id="pal" aria-label="Komut blokları (dokununca koda eklenir)"><button type="button" class="b" data-i="ileri_git(|)">ileri_git( )</button><button type="button" class="y" data-i="sola_don()">sola_don()</button><button type="button" class="y" data-i="saga_don()">saga_don()</button><button type="button" class="v" data-i="for i in range(|):\n    ">for</button><button type="button" class="p" data-i="while |:\n    ">while</button><button type="button" class="o" data-i="if |:\n    ">if</button><button type="button" class="o" data-i="else:\n    ">else</button><button type="button" class="g" data-i="def |():\n    ">def</button><button type="button" class="n" data-i="| = ">değişken =</button><button type="button" class="t" data-i="yol_acik()">yol_acik()</button><button type="button" class="t" data-i="tuzak_onde()">tuzak_onde()</button><button type="button" class="t" data-i="bitis_burada()">bitis_burada()</button></div>
       <div class="editor"><pre id="kno" aria-hidden="true"></pre><textarea id="kkod" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" wrap="off" maxlength="3000" aria-label="Python kodu"></textarea></div>
-      <div class="sym" id="sym" aria-label="Sık kullanılan semboller"><button type="button" data-i="    ">⇥ girinti</button><button type="button" data-i=":">:</button><button type="button" data-i="()">( )</button><button type="button" data-i="&quot;&quot;">" "</button><button type="button" data-i="=">=</button><button type="button" data-i="==">==</button></div><div class="note">Tab girinti ekler. Editörden çıkmak için Esc'ye, sonra Tab'a bas. Çalıştırmak için Ctrl+Enter.</div>
+      <div class="sym" id="sym" aria-label="Sık kullanılan semboller"><button type="button" data-u="undo" aria-label="Geri al (Ctrl+Z)">↶ Geri al</button><button type="button" data-u="redo" aria-label="İleri al (Ctrl+Y)">↷ İleri al</button><button type="button" data-i="    ">⇥ girinti</button><button type="button" data-i=":">:</button><button type="button" data-i="()">( )</button><button type="button" data-i="&quot;&quot;">" "</button><button type="button" data-i="=">=</button><button type="button" data-i="==">==</button></div><div class="note">Tab girinti ekler. Editörden çıkmak için Esc'ye, sonra Tab'a bas. Çalıştırmak için Ctrl+Enter.</div>
       <div class="acts"><button class="btn go" id="kcal" type="button">▶ Çalıştır</button><button class="btn" id="kbas" type="button">Başlangıç kodu</button><button class="btn" id="kip" type="button" aria-controls="khint" aria-expanded="false">💡 İpucu</button><button class="btn ok" id="ksonraki" type="button" hidden>Sonraki seviye ▶</button></div>
       <ul class="hint" id="khint" hidden></ul>
       <div id="con" role="log" aria-live="polite"></div>
@@ -951,6 +951,7 @@ function balon(t,m){const bw=$('#bubw'),b=$('#bub');if(t=='basari'&&!bw.hidden&&
 function balonGizle(){$('#bubw').hidden=true}
 function kYaz(t,m){if(t=='hata'||t=='uyari'||t=='basari'){KAT.konsol=KAT.konsol.filter(x=>x[0]!='bilgi');kKonsol();balon(t,m);return}KAT.konsol.push([t,m]);if(KAT.konsol.length>60)KAT.konsol.shift();kKonsol()}
 function kDurumBtn(){const b=$('#kcal');b.disabled=KAT.calisiyor;b.textContent=KAT.calisiyor?'Çalışıyor…':'▶ Çalıştır'}
+function duzenle(t,a,b,txt,caret){t.focus();t.setSelectionRange(a,b);let ok=false;try{ok=document.execCommand('insertText',false,txt)}catch(e){}if(!ok)t.value=t.value.slice(0,a)+txt+t.value.slice(b);const c=a+(caret==null?txt.length:caret);t.setSelectionRange(c,c);KAT.kod[KAT.s]=t.value;kSayac()}
 function kSayac(){const t=$('#kkod'),n=$('#kno');n.textContent=Array.from({length:t.value.split('\n').length},(_,i)=>i+1).join('\n');n.scrollTop=t.scrollTop}
 
 function chips(){
@@ -961,7 +962,7 @@ function chips(){
 function yukle(){
  const L=KSEVIYE[KAT.s-1],T=KT(L),cv=$('#kcanvas');cv.width=L.w*T;cv.height=L.g*T;cv.setAttribute('role','img');cv.setAttribute('aria-label','Seviye haritası: '+L.w+' sütun, '+L.g+' satır. '+L.amac);{const k3=$('#k3d');k3&&k3.setAttribute('aria-label','Seviye haritası: '+L.w+' sütun, '+L.g+' satır. '+L.amac)}
  $('#lvname').textContent='Seviye '+KAT.s+' · '+L.ad;$('#h2').textContent='Seviye '+KAT.s+': '+L.ad;$('#konu').textContent=L.konu;$('#amac').textContent=L.amac;
- $('#kkod').value=kodMetni(KAT.s);kSayac();
+ {const kt=$('#kkod'),kv=kodMetni(KAT.s);if(kt.value!==kv)kt.value=kv}kSayac();
  const h=$('#khint');h.hidden=!KAT.ipucu;h.innerHTML=KAT.ipucu?L.ipucu.map(x=>`<li>${E(x)}</li>`).join(''):'';
  $('#ksonraki').hidden=!(KAT.sonuc&&KAT.s<KSEVIYE.length);
  kCiz(L,kBaslangic(L));kKonsol();kDurumBtn();chips();
@@ -1007,15 +1008,15 @@ $('#khiz').onchange=e=>{KAT.hiz=+e.target.value};
 document.addEventListener('keydown',e=>{const t=e.target;if(t.id!='kkod')return;
  if(e.key=='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();return kodCalistir()}
  if(e.key=='Escape'){KAT.tabCik=true;return}
- if(e.key=='Enter'&&!e.ctrlKey&&!e.metaKey){const a=t.selectionStart,ln=t.value.slice(0,a).split('\n').pop(),ind=(ln.match(/^ */)||[''])[0]+(ln.trimEnd().endsWith(':')?'    ':'');e.preventDefault();t.value=t.value.slice(0,a)+'\n'+ind+t.value.slice(t.selectionEnd);t.selectionStart=t.selectionEnd=a+1+ind.length;KAT.kod[KAT.s]=t.value;kSayac();return}
- if(e.key=='Tab'&&e.shiftKey){e.preventDefault();const a=t.selectionStart,s0=t.value.lastIndexOf('\n',a-1)+1;if(t.value.slice(s0,s0+4)=='    '){t.value=t.value.slice(0,s0)+t.value.slice(s0+4);t.selectionStart=t.selectionEnd=Math.max(s0,a-4);KAT.kod[KAT.s]=t.value;kSayac()}return}
- if(e.key=='Tab'&&!e.shiftKey&&!KAT.tabCik){e.preventDefault();const a=t.selectionStart,b=t.selectionEnd;t.value=t.value.slice(0,a)+'    '+t.value.slice(b);t.selectionStart=t.selectionEnd=a+4;KAT.kod[KAT.s]=t.value;kSayac();return}
+ if(e.key=='Enter'&&!e.ctrlKey&&!e.metaKey){const a=t.selectionStart,ln=t.value.slice(0,a).split('\n').pop(),ind=(ln.match(/^ */)||[''])[0]+(ln.trimEnd().endsWith(':')?'    ':'');e.preventDefault();duzenle(t,a,t.selectionEnd,'\n'+ind);return}
+ if(e.key=='Tab'&&e.shiftKey){e.preventDefault();const a=t.selectionStart,s0=t.value.lastIndexOf('\n',a-1)+1;if(t.value.slice(s0,s0+4)=='    '){duzenle(t,s0,s0+4,'');const c=Math.max(s0,a-4);t.setSelectionRange(c,c)}return}
+ if(e.key=='Tab'&&!e.shiftKey&&!KAT.tabCik){e.preventDefault();const a=t.selectionStart,b=t.selectionEnd;duzenle(t,a,b,'    ');return}
  KAT.tabCik=false});
-$('#sym').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const t=$('#kkod'),a=t.selectionStart,z=t.selectionEnd,v=b.dataset.i;t.focus();t.value=t.value.slice(0,a)+v+t.value.slice(z);t.selectionStart=t.selectionEnd=a+(v=='()'||v=='""'?1:v.length);KAT.kod[KAT.s]=t.value;kSayac()});
+$('#sym').addEventListener('click',e=>{const u=e.target.closest('button[data-u]');if(u){const t=$('#kkod');t.focus();try{document.execCommand(u.dataset.u)}catch(x){}KAT.kod[KAT.s]=t.value;kSayac();return}const b=e.target.closest('button[data-i]');if(!b)return;const t=$('#kkod'),a=t.selectionStart,z=t.selectionEnd,v=b.dataset.i;duzenle(t,a,z,v,v=='()'||v=='""'?1:v.length)});
 $('#kcal').onclick=kodCalistir;
 $('#kreset').onclick=()=>{balonGizle();KAT.tok++;KAT.calisiyor=false;kDurumBtn();KAT.konsol=[];KAT.sonuc=null;kCiz(KSEVIYE[KAT.s-1],kBaslangic(KSEVIYE[KAT.s-1]));kKonsol()};
-$('#kbas').onclick=()=>{if(KAT.calisiyor)return;if($('#kkod').value!==KSEVIYE[KAT.s-1].baslangic&&!confirm('Yazdığın kod silinip başlangıç koduna dönülsün mü?'))return;KAT.kod[KAT.s]=KSEVIYE[KAT.s-1].baslangic;KAT.konsol=[];KAT.sonuc=null;yukle()};
-$('#pal').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const t=$('#kkod'),a=t.selectionStart,z=t.selectionEnd;let v=b.dataset.i.replace(/\\n/g,'\n');const bef=t.value.slice(0,a);if(v.includes('\n')&&bef&&!bef.endsWith('\n'))v='\n'+v;let c=v.indexOf('|');if(c<0)c=v.length;else v=v.replace('|','');t.focus();t.value=bef+v+t.value.slice(z);t.selectionStart=t.selectionEnd=a+c;KAT.kod[KAT.s]=t.value;kSayac()});
+$('#kbas').onclick=()=>{if(KAT.calisiyor)return;if($('#kkod').value!==KSEVIYE[KAT.s-1].baslangic&&!confirm('Yazdığın kod silinip başlangıç koduna dönülsün mü?'))return;{const kt=$('#kkod');duzenle(kt,0,kt.value.length,KSEVIYE[KAT.s-1].baslangic)}KAT.konsol=[];KAT.sonuc=null;yukle()};
+$('#pal').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const t=$('#kkod'),a=t.selectionStart,z=t.selectionEnd;let v=b.dataset.i.replace(/\\n/g,'\n');const bef=t.value.slice(0,a);if(v.includes('\n')&&bef&&!bef.endsWith('\n'))v='\n'+v;let c=v.indexOf('|');if(c<0)c=v.length;else v=v.replace('|','');duzenle(t,a,z,v,c)});
 function dlgGoster(){const L=KSEVIYE[KAT.s-1];$('#dtit').textContent=L.konu;$('#dmsg').textContent=L.amac;$('#dlg').hidden=false}
 function dlgGizle(){$('#dlg').hidden=true}
 $('#dok').onclick=dlgGizle;$('#bok').onclick=balonGizle;$('#bnext').onclick=()=>{balonGizle();$('#ksonraki').click()};$('#bubw').addEventListener('click',e=>{if(e.target.id=='bubw')balonGizle()});document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('#bubw').hidden)balonGizle()});$('#dq').onclick=()=>{$('#dlg').hidden?dlgGoster():dlgGizle()};
