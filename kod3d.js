@@ -89,7 +89,7 @@ export function create(canvas) {
     camera.position.copy(dir).multiplyScalar(40); camera.lookAt(0, 0, 0); camera.updateMatrixWorld();
     const sw = Math.min(W, MAXWIN) + 1.4, sh = Math.min(H, MAXWIN) + 1.4; let mx = 0, my = 0;
     for (const x of [-1, 1]) for (const z of [-1, 1]) for (const y of [-.3, 1.65]) { const v = new T.Vector3(x * sw / 2, y, z * sh / 2).applyMatrix4(camera.matrixWorldInverse); mx = Math.max(mx, Math.abs(v.x)); my = Math.max(my, Math.abs(v.y)) }
-    camS = Math.max(my, mx / aspect) * 1.04;
+    camS = Math.max(my, mx / aspect) * (aspect > 1.4 ? .86 : 1.04);
     camera.left = -camS * aspect; camera.right = camS * aspect; camera.top = camS; camera.bottom = -camS; camera.updateProjectionMatrix();
   }
 
@@ -133,10 +133,10 @@ export function create(canvas) {
 
   /* ---------- Dekor modelleri ---------- */
   const B = {
-    volcano(g, r) { P(g, new T.ConeGeometry(.85, 1.2, 8), M(0x6a2e26), 0, .6, 0); P(g, new T.CylinderGeometry(.3, .38, .12, 8), M(0xffa21c, { emissive: 0xff7a10, emissiveIntensity: 1.2 }), 0, 1.16, 0); const s = new T.Sprite(new T.SpriteMaterial({ map: gFire, blending: T.AdditiveBlending, transparent: true, depthWrite: false })); s.scale.set(1.2, 1.2, 1); s.position.y = 1.3; g.add(s); g.userData.fire = [0, 1.2, 0, 1.5]; for (let k = 0; k < 3; k++) { const a = k * 2.1 + r(); P(g, new T.BoxGeometry(.08, .7, .08), M(0xff8a1c, { emissive: 0xff6a00, emissiveIntensity: 1 }), Math.cos(a) * .35, .75, Math.sin(a) * .35).rotation.set(Math.sin(a) * .5, 0, -Math.cos(a) * .5) } },
+    volcano(g, r) { P(g, new T.ConeGeometry(.85, 1.2, 8), M(0x6a2e26), 0, .6, 0); P(g, new T.CylinderGeometry(.3, .38, .12, 8), M(0xffa21c, { emissive: 0xff7a10, emissiveIntensity: 1.2 }), 0, 1.16, 0); const s = new T.Sprite(new T.SpriteMaterial({ map: gFire, blending: T.AdditiveBlending, transparent: true, depthWrite: false })); s.scale.set(.55, .55, 1); s.position.y = 1.25; g.add(s); g.userData.fire = [0, 1.2, 0, 1.5]; for (let k = 0; k < 3; k++) { const a = k * 2.1 + r(); P(g, new T.BoxGeometry(.08, .7, .08), M(0xff8a1c, { emissive: 0xff6a00, emissiveIntensity: 1 }), Math.cos(a) * .35, .75, Math.sin(a) * .35).rotation.set(Math.sin(a) * .5, 0, -Math.cos(a) * .5) } },
     twisted(g, r, c1 = 0xe0306a, c2 = 0xff6fa0) { const t = M(0x2a1a2e); P(g, new T.CylinderGeometry(.1, .16, .5, 6), t, 0, .25, 0); const u = P(g, new T.CylinderGeometry(.07, .1, .5, 6), t, .1, .68, 0); u.rotation.z = -.35; const v = P(g, new T.CylinderGeometry(.05, .07, .4, 6), t, .22, 1.05, .05); v.rotation.z = .3; [[.3, 1.3, 0, .34, c1], [.1, 1.2, .2, .26, c2], [.45, 1.15, -.15, .24, c2], [.25, 1.5, .1, .22, c1]].forEach(p => P(g, new T.IcosahedronGeometry(p[3], 0), M(p[4], { emissiveIntensity: .3 }), p[0], p[1], p[2])) },
     rocks(g, r, c = 0x6e5a5a) { for (let k = 0; k < 3; k++) P(g, new T.DodecahedronGeometry(.28 - k * .05, 0), M(c), (r() - .5) * .3, .2 + k * .28, (r() - .5) * .3).rotation.y = r() * 3 },
-    brazier(g) { const m = M(0x39343f, { metalness: .6 }); for (let k = 0; k < 3; k++) { const a = k * 2.09; P(g, new T.CylinderGeometry(.03, .04, .5, 5), m, Math.cos(a) * .12, .25, Math.sin(a) * .12) } P(g, new T.CylinderGeometry(.2, .12, .15, 8), m, 0, .55, 0); const f = P(g, new T.ConeGeometry(.12, .35, 6), new T.MeshBasicMaterial({ color: 0xffb040 }), 0, .78, 0, 1, 1, 1, false); const s = new T.Sprite(new T.SpriteMaterial({ map: gFire, blending: T.AdditiveBlending, transparent: true, depthWrite: false })); s.scale.set(.7, .7, 1); s.position.y = .8; g.add(s); g.userData.fire = [0, .7, 0, .7]; anim.push({ f, k: 'flame' }) },
+    brazier(g) { const m = M(0x39343f, { metalness: .6 }); for (let k = 0; k < 3; k++) { const a = k * 2.09; P(g, new T.CylinderGeometry(.03, .04, .5, 5), m, Math.cos(a) * .12, .25, Math.sin(a) * .12) } P(g, new T.CylinderGeometry(.2, .12, .15, 8), m, 0, .55, 0); const f = P(g, new T.ConeGeometry(.12, .35, 6), new T.MeshBasicMaterial({ color: 0xffb040 }), 0, .78, 0, 1, 1, 1, false); const s = new T.Sprite(new T.SpriteMaterial({ map: gFire, blending: T.AdditiveBlending, transparent: true, depthWrite: false })); s.scale.set(.4, .4, 1); s.position.y = .8; g.add(s); g.userData.fire = [0, .7, 0, .7]; anim.push({ f, k: 'flame' }) },
     palm(g, r) { const tr = M(0x9a6a3a); let x = 0, y = 0; for (let k = 0; k < 5; k++) { const s = P(g, new T.CylinderGeometry(.075 - k * .006, .09 - k * .006, .28, 6), tr, x, y + .14, 0); s.rotation.z = -.08 * k; x += Math.sin(.08 * k) * .26 * .5; y += .26 } const top = new T.Group(); top.position.set(x, y + .1, 0); g.add(top); for (let k = 0; k < 7; k++) { const a = k / 7 * 6.283, l = P(top, new T.ConeGeometry(.12, .8, 4), M(0x2fc25a), Math.cos(a) * .35, -.05, Math.sin(a) * .35, 1, 1, .35); l.rotation.set(0, -a, Math.PI / 2 + .5) } P(top, new T.SphereGeometry(.07, 6, 6), M(0x6a3d1a), .05, -.08, .05); P(top, new T.SphereGeometry(.07, 6, 6), M(0x6a3d1a), -.05, -.1, -.03); anim.push({ f: top, k: 'sway' }) },
     cactus(g) { const c = M(0x35b04a); P(g, new T.CapsuleGeometry(.13, .7, 4, 8), c, 0, .5, 0); [[-1, .5], [1, .65]].forEach(([s, y]) => { P(g, new T.CapsuleGeometry(.07, .22, 4, 6), c, s * .22, y, 0).rotation.z = 0; P(g, new T.CapsuleGeometry(.07, .2, 4, 6), c, s * .3, y + .18, 0) }); P(g, new T.SphereGeometry(.05, 6, 6), M(0xff5a8a), 0, .97, 0) },
     totem(g) { const c = M(0x8a5a38), d = M(0x2a160c); for (let k = 0; k < 3; k++) { P(g, new T.BoxGeometry(.55 - k * .06, .38, .55 - k * .06), k % 2 ? M(0x9a6a44) : c, 0, .19 + k * .38, 0); P(g, new T.BoxGeometry(.1, .08, .02), d, -.1, .22 + k * .38, .29 - k * .03); P(g, new T.BoxGeometry(.1, .08, .02), d, .1, .22 + k * .38, .29 - k * .03); P(g, new T.BoxGeometry(.2, .05, .02), d, 0, .1 + k * .38, .29 - k * .03) } },
@@ -166,7 +166,7 @@ export function create(canvas) {
     renderer.setClearColor(th.bg, 1);
     hazTex && hazTex.dispose(); landTex && landTex.dispose(); hazTex = mkHazard(th.haz, 3 + (idx || 0)); landTex = mkLand(th.land, 5 + (idx || 0));
     const lava = th.haz == 'lava';
-    const hazMat = new T.MeshStandardMaterial({ map: hazTex, roughness: th.haz == 'water' || th.haz == 'ice' ? .25 : th.haz == 'choc' ? .35 : .7, metalness: th.haz == 'water' ? .1 : 0, emissive: lava ? 0xffffff : th.haz == 'goo' ? 0x66ff99 : 0x000000, emissiveMap: lava || th.haz == 'goo' ? hazTex : null, emissiveIntensity: lava ? .4 : th.haz == 'goo' ? .35 : 0 });
+    const hazMat = new T.MeshStandardMaterial({ map: hazTex, roughness: th.haz == 'water' || th.haz == 'ice' ? .25 : th.haz == 'choc' ? .35 : .7, metalness: th.haz == 'water' ? .1 : 0, emissive: lava ? 0xffffff : th.haz == 'goo' ? 0x66ff99 : 0x000000, emissiveMap: lava || th.haz == 'goo' ? hazTex : null, emissiveIntensity: lava ? .26 : th.haz == 'goo' ? .35 : 0 });
     const hazSide = new T.MeshStandardMaterial({ color: th.hazSide, roughness: .8 }), landTop = new T.MeshStandardMaterial({ map: landTex, roughness: .9 }), landSide = new T.MeshStandardMaterial({ color: th.side, roughness: .95 });
     lavaMat = hazMat;
     if (!lava && post && reflRT) { FX.patchWater(hazMat, U); U.uChop.value = { water: 1, ice: .3, goo: .55, choc: .3 }[th.haz]; U.uFoam.value = th.haz == 'water' ? 1 : 0; U.uRefl.value = { water: .6, ice: .65, goo: .32, choc: .5 }[th.haz]; U.uOn.value = 1 } else U.uOn.value = 0;
@@ -178,8 +178,7 @@ export function create(canvas) {
     }
     const base = baseM = new T.Mesh(new T.PlaneGeometry(120, 120), new T.MeshStandardMaterial({ color: lava ? 0x6a1204 : 0x10101a, roughness: 1, emissive: lava ? 0xff3a08 : 0x000000, emissiveIntensity: lava ? .5 : 0 })); base.rotation.x = -Math.PI / 2; base.position.y = -.4; scene.add(base);
     const o = new T.Object3D(), col = new T.Color();
-    hm = new T.InstancedMesh(new T.BoxGeometry(.985, .5, .985), [hazSide, hazSide, hazMat, hazSide, hazSide, hazSide], haz.length);
-    haz.forEach(([i, j], k) => { const [x, z] = gw(i, j); o.position.set(x, -.25, z); o.rotation.set(0, 0, 0); o.scale.set(1, 1, 1); o.updateMatrix(); hm.setMatrixAt(k, o.matrix); const v = ((i + j) & 1 ? .88 : 1.04) + r() * .06; col.setRGB(v, v, v); hm.setColorAt(k, col) });
+    hm = new T.Mesh(new T.PlaneGeometry(W + 2 * RING, H + 2 * RING), hazMat); hm.rotation.x = -Math.PI / 2; hazTex.repeat.set((W + 2 * RING) / 4, (H + 2 * RING) / 4);
     const lm = new T.InstancedMesh(new T.BoxGeometry(1, .9, 1), [landSide, landSide, landTop, landSide, landSide, landSide], land.length);
     land.forEach(([i, j, d], k) => { const [x, z] = gw(i, j), h = .42 + (d > 4 ? Math.floor(r() * 3) * .1 : 0); land[k][3] = h; o.position.set(x, h - .45, z); o.scale.set(1, 1, 1); o.updateMatrix(); lm.setMatrixAt(k, o.matrix); const v = .88 + r() * .2; col.setRGB(v, v, v); lm.setColorAt(k, col) });
     const sm = new T.InstancedMesh(new T.BoxGeometry(.96, .56, .96), [slabSide, slabSide, slabTop, slabSide, slabSide, slabSide], slabs.length);
@@ -218,7 +217,7 @@ export function create(canvas) {
       }
     }
     // köy + orman (önce köy: dekor bu hücreleri atlar)
-    const occ = buildVillage(th, land, r);
+    const occ = buildCabins(th, land, r);
     // dekor (arazi halkası)
     const pool = []; DECO[th.haz].forEach(([n, w]) => { for (let k = 0; k < w; k++) pool.push(n) });
     land.forEach(([i, j, d, hT]) => {
@@ -231,12 +230,34 @@ export function create(canvas) {
     buildParts(th);
     if (hero) dispose(hero); buildHero(); scene.add(hero);
     aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight) || 1.3;
-    const sw = Math.min(W, MAXWIN) + 1.4, shh = Math.min(H, MAXWIN) + 1.4, ex = (sw + shh) * .7071; { const ar = Math.max(small ? 1.0 : 1.12, Math.min(1.9, ex / (ex * Math.sin(EL) + 1.7))).toFixed(3); canvas.style.aspectRatio = ar; canvas.style.setProperty('--ar', ar) }
+    const sw = Math.min(W, MAXWIN) + 1.4, shh = Math.min(H, MAXWIN) + 1.4, ex = (sw + shh) * .7071; { const ar = (small ? 1.05 : 1.75).toFixed(3); canvas.style.aspectRatio = ar; canvas.style.setProperty('--ar', ar) }
     fit(); lastPos = null; dead = 0; snap = true;
   }
 
   /* ---------- Efektler: ateş, köy, orman, bulut, ışık huzmesi ---------- */
   function addFire(g) { const f = g.userData.fire; if (!f || fire.em.length >= 14) return; const k = g.scale.x; fire.emitter(g.position.x + f[0] * k, g.position.y + f[1] * k, g.position.z + f[2] * k, f[3] * k * .55, 22, .5) }
+
+  /* ---------- Ahşap kulübeler ---------- */
+  let woodT = null;
+  function woodTex() { if (woodT) return woodT; const c = cv(128), g = c.getContext('2d'); g.fillStyle = '#9a6a3c'; g.fillRect(0, 0, 128, 128); for (let y = 0; y < 128; y += 16) { g.fillStyle = y % 32 ? '#a8743f' : '#8a5a30'; g.fillRect(0, y, 128, 14); g.fillStyle = '#3e220f'; g.fillRect(0, y + 14, 128, 2); g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect((y * 7) % 100, y + 4, 22, 2) } woodT = new T.CanvasTexture(c); woodT.colorSpace = T.SRGBColorSpace; woodT.wrapS = woodT.wrapT = T.RepeatWrapping; return woodT }
+  const GABLE = new T.CylinderGeometry(1, 1, 1, 3).rotateZ(Math.PI / 2).rotateX(-Math.PI / 2);
+  const CAB = [[0xffffff, 0x6a3a22], [0xf0d8a8, 0xd9a84a], [0xdfe8ff, 0xf2f8ff], [0xe8d0ff, 0x8a4fd8], [0xfff0e0, 0xe2314d]];
+  function buildCabins(th, land, r) {
+    const occ = new Set(), hi = THEMES.indexOf(th), [wc, rc] = CAB[hi], cand = land.filter(c => c[2] >= 3 && c[2] <= 9).sort(() => r() - .5), pick = [];
+    for (const c of cand) { if (pick.length >= 8) break; if (pick.every(p => Math.max(Math.abs(p[0] - c[0]), Math.abs(p[1] - c[1])) >= 3)) pick.push(c) }
+    const wallM = new T.MeshStandardMaterial({ map: woodTex(), color: wc, roughness: .85 }), roofM = M(rc, { roughness: .8 }), doorM = M(0x3a2010), winM = new T.MeshStandardMaterial({ color: 0xffd46a, emissive: 0xffb830, emissiveIntensity: 1.4 }), chM = M(0x5a4a44);
+    pick.forEach(([i, j, d, hT], n) => {
+      const [x, z] = gw(i, j), w = .95 + r() * .35, dp = .95 + r() * .3, hh = .5 + r() * .12, g = new T.Group();
+      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) occ.add((i + a) + ',' + (j + b));
+      P(g, new T.BoxGeometry(w, hh, dp), wallM, 0, hh / 2, 0);
+      const roof = new T.Mesh(GABLE, roofM); const rh = .5, sy = rh / 1.5; roof.scale.set(w * 1.18, rh / 1.5 * 1.5, dp * .66 * 1.18 / .866 * .866); roof.scale.set(w * 1.18, sy, (dp / 2) / .866 * 1.2); roof.position.y = hh + .5 * sy; roof.castShadow = true; g.add(roof);
+      P(g, new T.BoxGeometry(.2, .32, .04), doorM, -w * .2, .16, dp / 2 + .01); P(g, new T.BoxGeometry(.15, .15, .04), winM, w * .22, hh * .58, dp / 2 + .01); P(g, new T.BoxGeometry(.04, .15, .15), winM, w / 2 + .01, hh * .58, 0);
+      P(g, new T.BoxGeometry(.14, .34, .14), chM, w * .25, hh + .3, -dp * .15);
+      g.position.set(x, hT, z); g.rotation.y = (n % 2) * Math.PI / 2 + (r() - .5) * .3; scene.add(g);
+      fire.emitter(x + Math.cos(g.rotation.y) * w * .25, hT + hh + .55, z - Math.sin(g.rotation.y) * w * .25, .5, 5, 1, false);
+    });
+    return occ;
+  }
 
   const VIL = [[0x4a3a40, 0x8a2a1a], [0xe8cfa0, 0xc2563a], [0xdfeaf2, 0x4a7a9a], [0x6a4a8a, 0x2fbf72], [0xfff0d6, 0xe2314d]];
   function buildVillage(th, land, r) {
@@ -255,13 +276,13 @@ export function create(canvas) {
   }
 
   const TREE = [
-    [[new T.CylinderGeometry(.06, .11, .7, 6), 0x2a1a1c, .35, 1, 1, 1], [new T.ConeGeometry(.42, .75, 7), 0x3b2433, .95, 1, 1, 1], [new T.ConeGeometry(.3, .6, 7), 0x5a2a3c, 1.4, 1, 1, 1]],
+    [[new T.CylinderGeometry(.06, .11, .5, 6), 0x3a2216, .25, 1, 1, 1], [new T.ConeGeometry(.5, .8, 8), 0xffffff, .7, 1, 1, 1, 1], [new T.ConeGeometry(.4, .72, 8), 0xffffff, 1.1, 1, 1, 1, 1], [new T.ConeGeometry(.28, .6, 8), 0xffffff, 1.5, 1, 1, 1, 1]],
     [[new T.CylinderGeometry(.05, .09, 1.0, 6), 0x9a6a3a, .5, 1, 1, 1], [new T.SphereGeometry(.4, 9, 6), 0x2fc25a, 1.08, 1.45, .38, 1.45], [new T.SphereGeometry(.3, 8, 6), 0x46dc78, 1.2, 1.2, .34, 1.2]],
     [[new T.CylinderGeometry(.05, .08, .45, 6), 0x3a2a2a, .22, 1, 1, 1], [new T.ConeGeometry(.46, .85, 7), 0x2c6a82, .8, 1, 1, 1], [new T.ConeGeometry(.34, .7, 7), 0xeaf8ff, 1.25, 1, 1, 1], [new T.ConeGeometry(.22, .5, 7), 0xffffff, 1.65, 1, 1, 1]],
     [[new T.CylinderGeometry(.1, .15, .7, 8), 0xfff0e0, .35, 1, 1, 1], [new T.SphereGeometry(.52, 12, 8, 0, 6.283, 0, 1.6), 0xffffff, .7, 1, .75, 1, 1]],
     [[new T.CylinderGeometry(.045, .06, .8, 6), 0xfff0f0, .4, 1, 1, 1], [new T.SphereGeometry(.4, 10, 8), 0xffffff, 1.05, 1, 1, 1, 1]]
   ];
-  const TCOL = [null, null, null, [0xff4f8a, 0x8a5bff, 0x2ad0ff, 0xffa02a], [0xff8ab8, 0x8ad0ff, 0xffd02a, 0xb88aff]];
+  const TCOL = [[0xd8561a, 0xf08a22, 0xb2381c, 0x9a2e18], null, null, [0xff4f8a, 0x8a5bff, 0x2ad0ff, 0xffa02a], [0xff8ab8, 0x8ad0ff, 0xffd02a, 0xb88aff]];
   function windMat(c, vary) {
     const m = new T.MeshStandardMaterial({ color: vary ? 0xffffff : c, roughness: .8, flatShading: true, emissive: vary ? 0x000000 : c, emissiveIntensity: .1 });
     m.onBeforeCompile = sh => { sh.uniforms.uWind = WIND; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWind;').replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_INSTANCING\n float hg = instanceMatrix[3].y + position.y * .5; transformed.x += sin(uWind * 1.7 + instanceMatrix[3].x * .9 + instanceMatrix[3].z * .7) * .035 * hg; transformed.z += cos(uWind * 1.3 + instanceMatrix[3].z * .8) * .025 * hg;\n#endif') };

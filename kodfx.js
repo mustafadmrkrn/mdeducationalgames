@@ -178,13 +178,13 @@ export class Post {
     const vs = 'varying vec2 vUv; void main(){vUv=uv; gl_Position=vec4(position.xy,0.,1.);}';
     this.bright = new T.ShaderMaterial({ uniforms: { tMain: { value: null }, uThr: { value: 1.9 } }, vertexShader: vs, depthTest: false, depthWrite: false, fragmentShader: 'varying vec2 vUv; uniform sampler2D tMain; uniform float uThr; void main(){ vec3 c=texture2D(tMain,vUv).rgb; float l=max(max(c.r,c.g),c.b); float k=smoothstep(uThr,uThr+.9,l); gl_FragColor=vec4(min(c,vec3(6.))*k,1.); }' });
     this.blur = new T.ShaderMaterial({ uniforms: { tIn: { value: null }, uStep: { value: new T.Vector2(1, 0) } }, vertexShader: vs, depthTest: false, depthWrite: false, fragmentShader: 'varying vec2 vUv; uniform sampler2D tIn; uniform vec2 uStep; void main(){ vec3 s=vec3(0.); float w[5]; w[0]=.2270; w[1]=.1946; w[2]=.1216; w[3]=.0540; w[4]=.0162; s+=texture2D(tIn,vUv).rgb*w[0]; for(int i=1;i<5;i++){ s+=texture2D(tIn,vUv+uStep*float(i)).rgb*w[i]; s+=texture2D(tIn,vUv-uStep*float(i)).rgb*w[i]; } gl_FragColor=vec4(s,1.); }' });
-    this.comp = new T.ShaderMaterial({ uniforms: { tMain: { value: null }, tStreak: { value: null }, tGlow: { value: null }, uStreak: { value: .5 }, uGlow: { value: 0 } }, vertexShader: vs, depthTest: false, depthWrite: false, fragmentShader: 'varying vec2 vUv; uniform sampler2D tMain,tStreak,tGlow; uniform float uStreak,uGlow; void main(){ vec3 c=texture2D(tMain,vUv).rgb; vec3 s=texture2D(tStreak,vUv).rgb; vec3 g=texture2D(tGlow,vUv).rgb; c+=s*vec3(.55,.8,1.)*uStreak+g*uGlow; gl_FragColor=vec4(c,1.);\n' + OUT + '\n}' });
+    this.comp = new T.ShaderMaterial({ uniforms: { tMain: { value: null }, tStreak: { value: null }, tGlow: { value: null }, tDepth: { value: null }, uTexel: { value: new T.Vector2(1, 1) }, uEdge: { value: 1 }, uStreak: { value: .5 }, uGlow: { value: 0 } }, vertexShader: vs, depthTest: false, depthWrite: false, fragmentShader: 'varying vec2 vUv; uniform sampler2D tMain,tStreak,tGlow,tDepth; uniform vec2 uTexel; uniform float uStreak,uGlow,uEdge; void main(){ vec3 c=texture2D(tMain,vUv).rgb; vec3 s=texture2D(tStreak,vUv).rgb; vec3 g=texture2D(tGlow,vUv).rgb; c+=s*vec3(.55,.8,1.)*uStreak+g*uGlow;\n float d0=texture2D(tDepth,vUv).r; vec2 o=uTexel*1.5; float m=max(max(abs(texture2D(tDepth,vUv+vec2(o.x,0.)).r-d0),abs(texture2D(tDepth,vUv-vec2(o.x,0.)).r-d0)),max(abs(texture2D(tDepth,vUv+vec2(0.,o.y)).r-d0),abs(texture2D(tDepth,vUv-vec2(0.,o.y)).r-d0))); float e=smoothstep(.0005,.0018,m)*uEdge; c=mix(c,vec3(.03,.012,.008),e*.92); gl_FragColor=vec4(c,1.);\n' + OUT + '\n}' });
     this.main = this.A = this.B = this.C = null; this.size = new T.Vector2();
   }
   resize(w, h) {
     [this.main, this.A, this.B, this.C].forEach(t => t && t.dispose());
     const o = { type: T.HalfFloatType, format: T.RGBAFormat, depthBuffer: false, generateMipmaps: false };
-    this.main = new T.WebGLRenderTarget(w, h, { ...o, depthBuffer: true, samples: 4 });
+    this.main = new T.WebGLRenderTarget(w, h, { ...o, depthBuffer: true, samples: 4, depthTexture: new T.DepthTexture(w, h) }); this.comp.uniforms.uTexel.value.set(1 / w, 1 / h);
     const hw = Math.max(2, w >> 1), hh = Math.max(2, h >> 1);
     this.A = new T.WebGLRenderTarget(hw, hh, o); this.B = new T.WebGLRenderTarget(hw, hh, o); this.C = new T.WebGLRenderTarget(hw >> 1, hh >> 1, o); this.hw = hw; this.hh = hh;
   }
@@ -198,7 +198,7 @@ export class Post {
     this.blur.uniforms.tIn.value = this.A.texture; this.blur.uniforms.uStep.value.set(2.2 / this.hw, 0); this.pass(this.blur, this.C === src ? this.B : this.C);
     // küçük parıltı: A'yı 1/4 çözünürlüğe indirip iki yönde bulanıklaştır
     this.blur.uniforms.tIn.value = this.A.texture; this.blur.uniforms.uStep.value.set(0, 2.2 / this.hh); this.pass(this.blur, this.C);
-    this.comp.uniforms.tMain.value = this.main.texture; this.comp.uniforms.tStreak.value = streak.texture; this.comp.uniforms.tGlow.value = this.C.texture;
+    this.comp.uniforms.tMain.value = this.main.texture; this.comp.uniforms.tDepth.value = this.main.depthTexture; this.comp.uniforms.tStreak.value = streak.texture; this.comp.uniforms.tGlow.value = this.C.texture;
     this.pass(this.comp, null);
   }
   dispose() { [this.main, this.A, this.B, this.C].forEach(t => t && t.dispose()) }
