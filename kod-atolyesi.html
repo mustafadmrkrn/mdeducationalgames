@@ -93,6 +93,18 @@ summary{color:#ffd266}code{background:var(--pr);border-color:var(--wd4);color:#7
 .dlg .dtx{flex:1;min-width:0;font-weight:700;line-height:1.45;font-size:15px}.dlg .dtx b{display:block;color:#ffd266;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
 .dq{position:absolute;top:12px;right:12px;z-index:4;width:44px;height:44px;border-radius:50%;border:3px solid var(--wd3);background:linear-gradient(#ffd266,#f0a21a);color:#4a2a08;font:900 22px 'Nunito Sans';box-shadow:0 4px 0 var(--wd3)}
 @media(max-width:600px){.map{flex-direction:column;justify-content:flex-start;gap:8px}.dlg{position:relative;left:auto;right:auto;bottom:auto;width:100%;padding:8px 10px;gap:8px}.dlg .fox{width:56px;height:56px;margin:-14px 0 -4px}.dlg .dtx{font-size:13px}}
+
+.bubw{position:absolute;inset:0;z-index:8;display:grid;place-items:center;background:rgba(20,10,5,.5);border-radius:12px;padding:12px}
+.bub{--c:#2f8cff;position:relative;display:flex;gap:10px;align-items:flex-start;max-width:min(94%,580px);background:#fffbea;color:#3b2410;border:4px solid var(--c);border-radius:26px;padding:14px 18px 14px 10px;box-shadow:0 14px 34px #000b;animation:bpop .4s cubic-bezier(.2,1.7,.4,1)}
+.bub::after{content:"";position:absolute;left:38px;bottom:-20px;border:14px solid transparent;border-top:20px solid var(--c);border-bottom:0}
+.bub.hata{--c:#e2314d}.bub.uyari{--c:#f0a21a}.bub.basari{--c:#2fb84a}
+.bub .fox{width:70px;height:70px;flex:none;margin:-26px 0 -4px -4px;filter:drop-shadow(0 4px 0 #0004)}
+.bub .bbody{min-width:0;flex:1}.bub b{display:block;font-size:19px;font-weight:900;color:var(--c);margin-bottom:2px}
+.bub #bmsg{font-weight:700;font-size:16px;line-height:1.45;white-space:pre-wrap;word-break:break-word;max-height:36vh;overflow:auto}
+.bub .bbtn{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+@keyframes bpop{from{transform:scale(.6) translateY(20px);opacity:0}to{transform:none;opacity:1}}
+@media(max-width:600px){.bub{padding:12px 12px 12px 8px}.bub .fox{width:54px;height:54px;margin-top:-18px}.bub #bmsg{font-size:15px}.bub b{font-size:17px}}
+@media(prefers-reduced-motion:reduce){.bub,.dlg{animation:none}}
 </style>
 </head>
 <body>
@@ -107,7 +119,7 @@ summary{color:#ffd266}code{background:var(--pr);border-color:var(--wd4);color:#7
     <section class="card">
       <h2 id="h2"></h2><span class="tag" id="konu"></span>
       <p class="amac" id="amac"></p>
-      <div class="map" id="mapbox"><canvas id="kcanvas"></canvas><canvas id="k3d" style="display:none"></canvas><button class="dq" id="dq" type="button" aria-label="Rehber ipucunu göster">?</button><div class="dlg" id="dlg" role="status" hidden><svg class="fox" viewBox="0 0 80 80" aria-hidden="true"><path d="M10 6l18 14-16 14z" fill="#ff8a2b" stroke="#3a1c0c" stroke-width="3" stroke-linejoin="round"/><path d="M70 6L52 20l16 14z" fill="#ff8a2b" stroke="#3a1c0c" stroke-width="3" stroke-linejoin="round"/><ellipse cx="40" cy="46" rx="29" ry="26" fill="#ff8a2b" stroke="#3a1c0c" stroke-width="3"/><path d="M14 50c6 14 15 19 26 19s20-5 26-19c-9 5-16 7-26 7s-17-2-26-7z" fill="#fff0d6"/><circle cx="29" cy="42" r="5" fill="#1a1020"/><circle cx="51" cy="42" r="5" fill="#1a1020"/><circle cx="31" cy="40" r="1.6" fill="#fff"/><circle cx="53" cy="40" r="1.6" fill="#fff"/><ellipse cx="40" cy="54" rx="5.5" ry="4" fill="#1a1020"/><path d="M33 61q7 6 14 0" stroke="#1a1020" fill="none" stroke-width="2.6" stroke-linecap="round"/><circle cx="29" cy="22" r="8" fill="#6fe8ff" stroke="#d9a63a" stroke-width="3"/><circle cx="51" cy="22" r="8" fill="#6fe8ff" stroke="#d9a63a" stroke-width="3"/><path d="M37 22h6" stroke="#d9a63a" stroke-width="3"/></svg><div class="dtx"><b id="dtit"></b><span id="dmsg"></span></div><button class="btn ok" id="dok" type="button">TAMAM</button></div></div>
+      <div class="map" id="mapbox"><canvas id="kcanvas"></canvas><canvas id="k3d" style="display:none"></canvas><div class="bubw" id="bubw" hidden><div class="bub" id="bub" role="alertdialog" aria-live="assertive" aria-labelledby="btit" aria-describedby="bmsg"><svg class="fox" viewBox="0 0 80 80" aria-hidden="true"><path d="M10 6l18 14-16 14z" fill="#ff8a2b" stroke="#3a1c0c" stroke-width="3" stroke-linejoin="round"/><path d="M70 6L52 20l16 14z" fill="#ff8a2b" stroke="#3a1c0c" stroke-width="3" stroke-linejoin="round"/><ellipse cx="40" cy="46" rx="29" ry="26" fill="#ff8a2b" stroke="#3a1c0c" stroke-width="3"/><path d="M14 50c6 14 15 19 26 19s20-5 26-19c-9 5-16 7-26 7s-17-2-26-7z" fill="#fff0d6"/><circle cx="29" cy="42" r="5" fill="#1a1020"/><circle cx="51" cy="42" r="5" fill="#1a1020"/><circle cx="31" cy="40" r="1.6" fill="#fff"/><circle cx="53" cy="40" r="1.6" fill="#fff"/><ellipse cx="40" cy="54" rx="5.5" ry="4" fill="#1a1020"/><path d="M33 61q7 6 14 0" stroke="#1a1020" fill="none" stroke-width="2.6" stroke-linecap="round"/><circle cx="29" cy="22" r="8" fill="#6fe8ff" stroke="#d9a63a" stroke-width="3"/><circle cx="51" cy="22" r="8" fill="#6fe8ff" stroke="#d9a63a" stroke-width="3"/><path d="M37 22h6" stroke="#d9a63a" stroke-width="3"/></svg><div class="bbody"><b id="btit"></b><div id="bmsg"></div><div class="bbtn"><button class="btn ok" id="bok" type="button">TAMAM</button><button class="btn go" id="bnext" type="button" hidden>Sonraki seviye ▶</button></div></div></div></div><button class="dq" id="dq" type="button" aria-label="Rehber ipucunu göster">?</button><div class="dlg" id="dlg" role="status" hidden><svg class="fox" viewBox="0 0 80 80" aria-hidden="true"><path d="M10 6l18 14-16 14z" fill="#ff8a2b" stroke="#3a1c0c" stroke-width="3" stroke-linejoin="round"/><path d="M70 6L52 20l16 14z" fill="#ff8a2b" stroke="#3a1c0c" stroke-width="3" stroke-linejoin="round"/><ellipse cx="40" cy="46" rx="29" ry="26" fill="#ff8a2b" stroke="#3a1c0c" stroke-width="3"/><path d="M14 50c6 14 15 19 26 19s20-5 26-19c-9 5-16 7-26 7s-17-2-26-7z" fill="#fff0d6"/><circle cx="29" cy="42" r="5" fill="#1a1020"/><circle cx="51" cy="42" r="5" fill="#1a1020"/><circle cx="31" cy="40" r="1.6" fill="#fff"/><circle cx="53" cy="40" r="1.6" fill="#fff"/><ellipse cx="40" cy="54" rx="5.5" ry="4" fill="#1a1020"/><path d="M33 61q7 6 14 0" stroke="#1a1020" fill="none" stroke-width="2.6" stroke-linecap="round"/><circle cx="29" cy="22" r="8" fill="#6fe8ff" stroke="#d9a63a" stroke-width="3"/><circle cx="51" cy="22" r="8" fill="#6fe8ff" stroke="#d9a63a" stroke-width="3"/><path d="M37 22h6" stroke="#d9a63a" stroke-width="3"/></svg><div class="dtx"><b id="dtit"></b><span id="dmsg"></span></div><button class="btn ok" id="dok" type="button">TAMAM</button></div></div>
       <div class="tools"><label class="mut">Hız <select id="khiz"><option value="0">Yavaş</option><option value="1" selected>Normal</option><option value="2">Hızlı</option><option value="3">Anında</option></select></label><button class="btn" id="kreset" type="button">↺ Haritayı sıfırla</button></div>
       <p class="mut" style="margin:10px 0 0">💎 kristal: üstünden geçince toplanır · 🔺 kırmızı sivri: tuzak · yeşil halka: bitiş</p>
     </section>
@@ -934,8 +946,10 @@ function kAnim(L,olaylar,hiz,bitti){
 
 
 /* Konsol */
-function kKonsol(){const k=$('#con');k.innerHTML=KAT.konsol.map(([t,m])=>`<div class="k-${t}">${E(m)}</div>`).join('')||'<div class="k-bilgi">Kodunu yaz ve Çalıştır\'a bas.</div>';k.scrollTop=k.scrollHeight}
-function kYaz(t,m){KAT.konsol.push([t,m]);if(KAT.konsol.length>60)KAT.konsol.shift();kKonsol()}
+function kKonsol(){const k=$('#con');k.innerHTML=KAT.konsol.map(([t,m])=>`<div class="k-${t}">${E(m)}</div>`).join('')||'<div class="k-bilgi">print() çıktıların burada görünür.</div>';k.scrollTop=k.scrollHeight}
+function balon(t,m){const bw=$('#bubw'),b=$('#bub');if(t=='basari'&&!bw.hidden&&b.classList.contains('basari'))m=$('#bmsg').textContent+'\n\n'+m;b.className='bub '+t;$('#btit').textContent={hata:'Hata var!',uyari:'Biraz daha dene',basari:'Harika!',bilgi:'Bilgi'}[t]||'';$('#bmsg').textContent=m;const nx=t=='basari'&&KAT.s<KSEVIYE.length;$('#bnext').hidden=!nx;$('#bok').textContent=t=='basari'?'Kapat':'TAMAM';bw.hidden=false;$('#dlg').hidden=true;try{(nx?$('#bnext'):$('#bok')).focus({preventScroll:true})}catch(e){}}
+function balonGizle(){$('#bubw').hidden=true}
+function kYaz(t,m){if(t=='hata'||t=='uyari'||t=='basari'){KAT.konsol=KAT.konsol.filter(x=>x[0]!='bilgi');kKonsol();balon(t,m);return}KAT.konsol.push([t,m]);if(KAT.konsol.length>60)KAT.konsol.shift();kKonsol()}
 function kDurumBtn(){const b=$('#kcal');b.disabled=KAT.calisiyor;b.textContent=KAT.calisiyor?'Çalışıyor…':'▶ Çalıştır'}
 function kSayac(){const t=$('#kkod'),n=$('#kno');n.textContent=Array.from({length:t.value.split('\n').length},(_,i)=>i+1).join('\n');n.scrollTop=t.scrollTop}
 
@@ -956,7 +970,7 @@ function yukle(){
 
 function failRapor(sev){const n=Date.now();if(n-(KAT.rapor[sev]||0)<5000)return;KAT.rapor[sev]=n;window.MDGAuth&&MDGAuth.report({game:'kod-1',level:sev,ok:false,stars:0})}
 async function kodCalistir(){
- if(KAT.calisiyor)return;dlgGizle();const L=KSEVIYE[KAT.s-1],t=$('#kkod');
+ if(KAT.calisiyor)return;dlgGizle();balonGizle();const L=KSEVIYE[KAT.s-1],t=$('#kkod');
  const kod=t.value,sev=KAT.s;KAT.kod[sev]=kod;KAT.calisiyor=true;KAT.sonuc=null;KAT.konsol=[];kDurumBtn();
  if(window.MDG)window.MDG.started=true;if(matchMedia('(max-width:900px)').matches)$('.map').scrollIntoView({behavior:'smooth',block:'center'});
  const kapat=()=>{KAT.calisiyor=false;kDurumBtn()};
@@ -999,14 +1013,14 @@ document.addEventListener('keydown',e=>{const t=e.target;if(t.id!='kkod')return;
  KAT.tabCik=false});
 $('#sym').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const t=$('#kkod'),a=t.selectionStart,z=t.selectionEnd,v=b.dataset.i;t.focus();t.value=t.value.slice(0,a)+v+t.value.slice(z);t.selectionStart=t.selectionEnd=a+(v=='()'||v=='""'?1:v.length);KAT.kod[KAT.s]=t.value;kSayac()});
 $('#kcal').onclick=kodCalistir;
-$('#kreset').onclick=()=>{KAT.tok++;KAT.calisiyor=false;kDurumBtn();KAT.konsol=[];KAT.sonuc=null;kCiz(KSEVIYE[KAT.s-1],kBaslangic(KSEVIYE[KAT.s-1]));kKonsol()};
+$('#kreset').onclick=()=>{balonGizle();KAT.tok++;KAT.calisiyor=false;kDurumBtn();KAT.konsol=[];KAT.sonuc=null;kCiz(KSEVIYE[KAT.s-1],kBaslangic(KSEVIYE[KAT.s-1]));kKonsol()};
 $('#kbas').onclick=()=>{if(KAT.calisiyor)return;if($('#kkod').value!==KSEVIYE[KAT.s-1].baslangic&&!confirm('Yazdığın kod silinip başlangıç koduna dönülsün mü?'))return;KAT.kod[KAT.s]=KSEVIYE[KAT.s-1].baslangic;KAT.konsol=[];KAT.sonuc=null;yukle()};
 $('#pal').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const t=$('#kkod'),a=t.selectionStart,z=t.selectionEnd;let v=b.dataset.i.replace(/\\n/g,'\n');const bef=t.value.slice(0,a);if(v.includes('\n')&&bef&&!bef.endsWith('\n'))v='\n'+v;let c=v.indexOf('|');if(c<0)c=v.length;else v=v.replace('|','');t.focus();t.value=bef+v+t.value.slice(z);t.selectionStart=t.selectionEnd=a+c;KAT.kod[KAT.s]=t.value;kSayac()});
 function dlgGoster(){const L=KSEVIYE[KAT.s-1];$('#dtit').textContent=L.konu;$('#dmsg').textContent=L.amac;$('#dlg').hidden=false}
 function dlgGizle(){$('#dlg').hidden=true}
-$('#dok').onclick=dlgGizle;$('#dq').onclick=()=>{$('#dlg').hidden?dlgGoster():dlgGizle()};
+$('#dok').onclick=dlgGizle;$('#bok').onclick=balonGizle;$('#bnext').onclick=()=>{balonGizle();$('#ksonraki').click()};$('#bubw').addEventListener('click',e=>{if(e.target.id=='bubw')balonGizle()});document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('#bubw').hidden)balonGizle()});$('#dq').onclick=()=>{$('#dlg').hidden?dlgGoster():dlgGizle()};
 $('#kip').onclick=()=>{KAT.ipucu=!KAT.ipucu;$('#kip').setAttribute('aria-expanded',KAT.ipucu);const h=$('#khint'),L=KSEVIYE[KAT.s-1];h.hidden=!KAT.ipucu;h.innerHTML=KAT.ipucu?L.ipucu.map(x=>`<li>${E(x)}</li>`).join(''):''};
-function git(n){if(KAT.calisiyor){kYaz('bilgi','Çalışan kod bitince seviye değiştirebilirsin.');return}KAT.tok++;KAT.s=n;KAT.konsol=[];KAT.sonuc=null;KAT.ipucu=false;yukle()}
+function git(n){if(KAT.calisiyor){balon('bilgi','Çalışan kod bitince seviye değiştirebilirsin.');return}balonGizle();KAT.tok++;KAT.s=n;KAT.konsol=[];KAT.sonuc=null;KAT.ipucu=false;yukle()}
 $('#ksonraki').onclick=()=>git(Math.min(KSEVIYE.length,KAT.s+1));
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b&&!b.disabled)git(+b.dataset.v)});
 KAT.s=Math.min(KSEVIYE.length,nDone()+1);
