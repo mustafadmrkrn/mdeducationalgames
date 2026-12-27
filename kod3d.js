@@ -2,7 +2,7 @@
 import * as T from './three-lite.js';
 import * as FX from './kodfx.js';
 
-const SLAB_TOP = .17, MAXWIN = 9, EL = 36 * Math.PI / 180, AZ = Math.PI / 4, RING = 10, HZ = 2;
+const SLAB_TOP = .4, MAXWIN = 9, EL = 36 * Math.PI / 180, AZ = Math.PI / 4, RING = 10, HZ = 2;
 
 function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 function cv(n) { const c = document.createElement('canvas'); c.width = c.height = n; return c; }
@@ -74,7 +74,7 @@ export function create(canvas) {
   const U = { uTime: { value: 0 }, tRefl: { value: reflRT ? reflRT.texture : null }, uRes: { value: new T.Vector2(2, 2) }, uRefl: { value: .5 }, uChop: { value: 1 }, uFoam: { value: 1 }, uOn: { value: 0 } };
   const WIND = { value: 0 };
   const slabT = mkSlab(9), gGem = mkGlow('rgba(120,220,255,.95)'), gGoal = mkGlow('rgba(60,255,160,.85)'), gFire = mkGlow('rgba(255,170,60,.95)');
-  const slabTop = new T.MeshStandardMaterial({ map: slabT, roughness: .75, emissive: 0x3a4256, emissiveIntensity: .38 }), slabSide = new T.MeshStandardMaterial({ color: 0x2b2f47, roughness: .9 });
+  const slabTop = new T.MeshStandardMaterial({ map: slabT, roughness: .75, emissive: 0x4a423a, emissiveIntensity: .3, color: 0xfff0e2 }), slabSide = new T.MeshStandardMaterial({ color: 0x6a5242, roughness: .95 });
   slabTop._sh = slabSide._sh = true;
 
   let theme = THEMES[0], scene = null, L = null, W = 0, H = 0, ox = 0, oz = 0, aspect = 1, camS = 5;
@@ -88,7 +88,7 @@ export function create(canvas) {
   function fit() {
     camera.position.copy(dir).multiplyScalar(40); camera.lookAt(0, 0, 0); camera.updateMatrixWorld();
     const sw = Math.min(W, MAXWIN) + 1.4, sh = Math.min(H, MAXWIN) + 1.4; let mx = 0, my = 0;
-    for (const x of [-1, 1]) for (const z of [-1, 1]) for (const y of [-.3, 1.4]) { const v = new T.Vector3(x * sw / 2, y, z * sh / 2).applyMatrix4(camera.matrixWorldInverse); mx = Math.max(mx, Math.abs(v.x)); my = Math.max(my, Math.abs(v.y)) }
+    for (const x of [-1, 1]) for (const z of [-1, 1]) for (const y of [-.3, 1.65]) { const v = new T.Vector3(x * sw / 2, y, z * sh / 2).applyMatrix4(camera.matrixWorldInverse); mx = Math.max(mx, Math.abs(v.x)); my = Math.max(my, Math.abs(v.y)) }
     camS = Math.max(my, mx / aspect) * 1.04;
     camera.left = -camS * aspect; camera.right = camS * aspect; camera.top = camS; camera.bottom = -camS; camera.updateProjectionMatrix();
   }
@@ -182,9 +182,9 @@ export function create(canvas) {
     haz.forEach(([i, j], k) => { const [x, z] = gw(i, j); o.position.set(x, -.25, z); o.rotation.set(0, 0, 0); o.scale.set(1, 1, 1); o.updateMatrix(); hm.setMatrixAt(k, o.matrix); const v = ((i + j) & 1 ? .88 : 1.04) + r() * .06; col.setRGB(v, v, v); hm.setColorAt(k, col) });
     const lm = new T.InstancedMesh(new T.BoxGeometry(1, .9, 1), [landSide, landSide, landTop, landSide, landSide, landSide], land.length);
     land.forEach(([i, j, d], k) => { const [x, z] = gw(i, j), h = .42 + (d > 4 ? Math.floor(r() * 3) * .1 : 0); land[k][3] = h; o.position.set(x, h - .45, z); o.scale.set(1, 1, 1); o.updateMatrix(); lm.setMatrixAt(k, o.matrix); const v = .88 + r() * .2; col.setRGB(v, v, v); lm.setColorAt(k, col) });
-    const sm = new T.InstancedMesh(new T.BoxGeometry(.96, .26, .96), [slabSide, slabSide, slabTop, slabSide, slabSide, slabSide], slabs.length);
-    slabs.forEach(([i, j], k) => { const [x, z] = gw(i, j); o.position.set(x, SLAB_TOP - .13, z); o.scale.set(1, 1, 1); o.updateMatrix(); sm.setMatrixAt(k, o.matrix); const v = .9 + r() * .15; col.setRGB(v, v, v * 1.02); sm.setColorAt(k, col) });
-    const so = new T.InstancedMesh(new T.BoxGeometry(1.1, .14, 1.1), new T.MeshStandardMaterial({ color: 0x0b0d18, roughness: 1 }), slabs.length); slabs.forEach(([i, j], k) => { const [x, z] = gw(i, j); o.position.set(x, .02, z); o.scale.set(1, 1, 1); o.updateMatrix(); so.setMatrixAt(k, o.matrix) }); so.receiveShadow = true; scene.add(so);
+    const sm = new T.InstancedMesh(new T.BoxGeometry(.96, .56, .96), [slabSide, slabSide, slabTop, slabSide, slabSide, slabSide], slabs.length);
+    slabs.forEach(([i, j], k) => { const [x, z] = gw(i, j); o.position.set(x, SLAB_TOP - .28, z); o.scale.set(1, 1, 1); o.updateMatrix(); sm.setMatrixAt(k, o.matrix); const v = .9 + r() * .15; col.setRGB(v, v, v * 1.02); sm.setColorAt(k, col) });
+    const fm = new T.MeshStandardMaterial({ color: 0x1c0f08, roughness: 1 }), so = new T.InstancedMesh(new T.BoxGeometry(1.05, .09, 1.05), fm, slabs.length), sb = new T.InstancedMesh(new T.BoxGeometry(1.05, .14, 1.05), fm, slabs.length); slabs.forEach(([i, j], k) => { const [x, z] = gw(i, j); o.scale.set(1, 1, 1); o.position.set(x, SLAB_TOP - .05, z); o.updateMatrix(); so.setMatrixAt(k, o.matrix); o.position.set(x, .02, z); o.updateMatrix(); sb.setMatrixAt(k, o.matrix) }); so.receiveShadow = sb.receiveShadow = true; scene.add(so, sb);
     hm.receiveShadow = true; lm.receiveShadow = true; lm.castShadow = true; sm.receiveShadow = true; sm.castShadow = true; scene.add(hm, lm, sm);
     // ışık
     hemiL = new T.HemisphereLight(th.sky, th.gnd, th.hi * .62); scene.add(hemiL);
