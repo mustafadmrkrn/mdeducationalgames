@@ -236,6 +236,22 @@
     del: function (path) { return tJwt().then(function (jwt) { return http('DELETE', '/rest/v1/' + path, undefined, jwt); }); }
   };
 
+  /* ---------------- ziyaret sayacı ----------------
+     Yalnızca günlük toplamları artırır; ad, IP ya da cihaz kimliği göndermez.
+     "Bugün geldi mi" bilgisi cihazın kendisinde durur. Öğretmen hesabı açık cihaz sayılmaz. */
+  function visit() {
+    if (location.protocol !== 'https:' || /^(localhost|127\.)/.test(location.hostname) || navigator.webdriver || tAuth()) return;
+    var k = { 'index.html': 'ana', 'lise-oyunlari.html': 'lise' }[F] || HUBMOD[F] || pageKey();
+    if (!k) return;
+    var d = new Date(), g = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(), z = jget(localStorage, 'zy_gun'), ilk = !z || z.g !== g;
+    if (ilk) z = { g: g, s: [] };
+    var yeni = z.s.indexOf(k) < 0; if (yeni) z.s.push(k);
+    try { _set.call(localStorage, 'zy_gun', JSON.stringify(z)); } catch (e) { }
+    var kisa = Math.min(screen.width, screen.height), dok = root.matchMedia && matchMedia('(pointer:coarse)').matches;
+    rpc('mdg_visit', { p_sayfa: k, p_cihaz: !dok || kisa > 1024 ? 'bilgisayar' : kisa < 600 ? 'telefon' : 'tablet', p_yeni: ilk, p_yeni_sayfa: yeni }, null, true).catch(function () { });
+  }
+  visit();
+
   root.MDGAuth = {
     student: S, guest: !S, mods: MODS, modOf: modOf, targetMod: targetMod, allowed: allowed, pageKey: pageKey,
     report: report, login: stuLogin, logout: stuLogout, flush: flush, rpc: rpc, http: http, teacher: teacher, toast: toast

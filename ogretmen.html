@@ -149,14 +149,38 @@ $('#out').onclick=function(){T.signOut();authView()};
 /* ---------- sınıf listesi ---------- */
 function home(){
   st.cls=null;
-  app.innerHTML='<div class="row" style="justify-content:space-between;margin-bottom:14px"><h2 style="margin:0">Sınıflarım</h2><button class="btn pri" id="nc">➕ Yeni sınıf</button></div><div id="list" class="mu">Yükleniyor…</div>';
-  $('#nc').onclick=newClass;
+  app.innerHTML='<div class="row" style="justify-content:space-between;margin-bottom:14px"><h2 style="margin:0">Sınıflarım</h2><span class="row"><button class="btn" id="zy">📈 Ziyaretçiler</button><button class="btn pri" id="nc">➕ Yeni sınıf</button></span></div><div id="list" class="mu">Yükleniyor…</div>';
+  $('#nc').onclick=newClass;$('#zy').onclick=function(){visits(30)};
   T.get('mdg_classes?select=id,name,code,modules,created_at,mdg_students(count)&order=created_at.desc').then(function(rows){
     if(!rows.length){$('#list').innerHTML='<div class="card" style="text-align:center;padding:36px"><div style="font-size:54px">🏫</div><h3>İlk sınıfını oluştur</h3><p class="mu">Sınıf oluştur, öğrencilerini ekle, açmak istediğin oyunları seç ve tek bir link paylaş.</p><button class="btn pri" id="nc2">➕ Yeni sınıf</button></div>';$('#nc2').onclick=newClass;return}
     $('#list').className='grid';$('#list').innerHTML=rows.map(function(c){var n=c.mdg_students&&c.mdg_students[0]?c.mdg_students[0].count:0;
       return '<div class="card cls" data-id="'+c.id+'"><div class="nm">'+esc(c.name)+'</div><span class="cd">'+esc(c.code)+'</span><div class="chips"><span class="chip">👥 '+n+' öğrenci</span><span class="chip">🎮 '+c.modules.length+' modül</span></div></div>'}).join('');
     $$('.cls').forEach(function(e){e.onclick=function(){openClass(rows.filter(function(c){return c.id===e.dataset.id})[0])}});
   }).catch(function(x){$('#list').textContent=fail(x)});
+}
+/* ---------- ziyaretçi istatistiği ---------- */
+var SAYFA={ana:'Ana sayfa',mouse:'Fare Oyunları listesi',klavye:'Klavye Oyunları listesi',etk:'Etkileşimli Oyunlar listesi',lise:'Lise Oyunları listesi'},CIHAZ={telefon:'📱 Telefon',tablet:'📲 Tablet',bilgisayar:'💻 Bilgisayar / akıllı tahta'};
+function visits(n){
+  st.cls=null;
+  app.innerHTML='<div class="row" style="margin-bottom:14px"><button class="btn sm" id="bk">← Sınıflar</button><h2 style="margin:0 0 0 6px">Ziyaretçiler</h2></div><div class="nav">'+[7,30,90].map(function(g){return '<button data-g="'+g+'"'+(g===n?' class="on"':'')+'>Son '+g+' gün</button>'}).join('')+'</div><div id="vz" class="mu">Yükleniyor…</div>';
+  $('#bk').onclick=home;$$('.nav button').forEach(function(b){b.onclick=function(){visits(+b.dataset.g)}});
+  T.rpc('mdg_visit_report',{p_gun:n}).then(function(r){
+    var v=$('#vz');if(!v||!$('.nav .on')||+$('.nav .on').dataset.g!==n)return;
+    var m={},gun=[],i,b=new Date(r.bugun+'T12:00:00Z'),son7=0,top=0,ac=0;r.gunler.forEach(function(x){m[x.g]=x});
+    for(i=n-1;i>=0;i--){var d=new Date(b.getTime()-i*864e5),x=m[d.toISOString().slice(0,10)]||{a:0,k:0};gun.push({d:d,a:+x.a,k:+x.k});top+=+x.k;ac+=+x.a;if(i<7)son7+=+x.k}
+    v.className='';
+    if(!ac){v.innerHTML='<div class="card" style="text-align:center;padding:36px"><div style="font-size:54px">📈</div><h3>Henüz ziyaret yok</h3><p class="mu">Siteye biri girince burada görünür. Öğretmen hesabın açıkken kendi girişlerin sayılmaz.</p></div>';return}
+    var mx=Math.max.apply(0,gun.map(function(x){return x.k}))||1,ust=Math.max(4,Math.ceil(mx/4)*4),W=720,H=200,sol=34,alt=24,bw=(W-sol)/n,Y=function(q){return 10+(H-alt-10)*(1-q/ust)},tf=function(d){return d.toLocaleDateString('tr-TR',{day:'numeric',month:'short',timeZone:'UTC'})},ad=Math.ceil(n/7);
+    var g='';[0,ust/2,ust].forEach(function(q){g+='<line x1="'+sol+'" x2="'+W+'" y1="'+Y(q)+'" y2="'+Y(q)+'" stroke="#2d3566"/><text x="'+(sol-8)+'" y="'+(Y(q)+4)+'" text-anchor="end" fill="#9aa2d6" font-size="12" font-weight="700">'+q+'</text>'});
+    gun.forEach(function(x,i){var X=sol+i*bw,w=Math.min(bw-2,34);g+='<g><title>'+tf(x.d)+': '+x.k+' ziyaretçi, '+x.a+' sayfa açılışı</title><rect x="'+X+'" y="0" width="'+bw+'" height="'+(H-alt)+'" fill="transparent"/>'+(x.k?'<rect x="'+(X+(bw-w)/2)+'" y="'+Y(x.k)+'" width="'+w+'" height="'+(Y(0)-Y(x.k))+'" rx="'+Math.min(4,w/3)+'" fill="#22d3ee"/>':'')+'</g>';if((n-1-i)%ad===0)g+='<text x="'+Math.min(X+bw/2,W-20)+'" y="'+(H-6)+'" text-anchor="middle" fill="#9aa2d6" font-size="12" font-weight="700">'+tf(x.d)+'</text>'});
+    var enc=Math.max.apply(0,r.sayfalar.map(function(x){return +x.a}).concat(1)),ct=r.cihazlar.reduce(function(s,x){return s+ +x.k},0)||1;
+    v.innerHTML='<div class="stat"><div><b>'+gun[n-1].k+'</b><small>Bugünkü ziyaretçi</small></div><div><b>'+son7+'</b><small>Son 7 gün</small></div>'+(n>7?'<div><b>'+top+'</b><small>Son '+n+' gün</small></div>':'')+'<div><b>'+ac+'</b><small>Açılan sayfa</small></div></div>'+
+      '<div class="card" style="margin-bottom:14px"><h3>Günlük ziyaretçi</h3><div class="scroll"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Son '+n+' günde günlük ziyaretçi sayısı" style="display:block;width:100%;min-width:520px;font-family:inherit">'+g+'</svg></div></div>'+
+      '<div class="card" style="margin-bottom:14px"><h3>En çok açılanlar</h3><div class="scroll"><table><thead><tr><th>Sayfa</th><th>Ziyaretçi</th><th>Açılış</th><th style="width:34%"></th></tr></thead><tbody>'+r.sayfalar.map(function(x){return '<tr><td><b>'+esc(GN[x.s]||SAYFA[x.s]||x.s)+'</b></td><td>'+ +x.k+'</td><td>'+ +x.a+'</td><td><div class="bar"><i style="width:'+Math.round(x.a/enc*100)+'%"></i></div></td></tr>'}).join('')+'</tbody></table></div></div>'+
+      '<div class="card" style="margin-bottom:14px"><h3>Cihazlar</h3><div class="chips">'+r.cihazlar.map(function(x){return '<span class="chip" style="font-size:14px;padding:6px 12px">'+(CIHAZ[x.c]||esc(x.c))+' · %'+Math.round(x.k/ct*100)+'</span>'}).join('')+'</div></div>'+
+      '<p class="mu" style="font-size:13px;line-height:1.5">Her cihaz günde bir ziyaretçi sayılır; aynı kişi başka gün gelirse yeniden sayılır. Aynı bilgisayarı kullanan öğrenciler tek görünür. Ad ya da kişisel bilgi tutulmaz.</p>';
+    var kay=$('.scroll',v);kay.scrollLeft=kay.scrollWidth;
+  }).catch(function(x){var v=$('#vz');if(v)v.textContent=fail(x)});
 }
 function modPicker(sel){
   return A.mods.map(function(m){var on=sel.indexOf(m.id)>=0;
