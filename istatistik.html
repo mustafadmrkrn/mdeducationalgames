@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Site istatistikleri | MD Education Games</title>
+<script src="mdg-auth.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f7;--sf:#fff;--ln:#e1e6ef;--tx:#141a2b;--mu:#5a6479;--bl:#2a62d6;--bls:#e6edfc;--gn:#0a7a48;--gns:#e0f5ea;--r:18px}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--tx);font:600 15px/1.45 'Nunito Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.w{max-width:1200px;margin:0 auto;padding:22px 20px 40px}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+h1{margin:0;font-size:26px;font-weight:900;letter-spacing:-.02em;line-height:1.15}h2{margin:0;font-size:17px;font-weight:900}
+.mu{color:var(--mu)}.sm{font-size:13px}
+.bk{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--sf);border:1px solid var(--ln);color:var(--tx);text-decoration:none}
+.seg{margin-left:auto;display:flex;background:var(--sf);border:1px solid var(--ln);border-radius:13px;padding:4px}
+.seg button{border:0;background:none;font:800 14px 'Nunito Sans',system-ui,sans-serif;color:var(--mu);padding:9px 16px;border-radius:9px;cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--tx);color:#fff}
+:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
+.c{background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);padding:20px}
+.top{display:grid;grid-template-columns:minmax(0,1.35fr) repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.live{background:var(--gns);border-color:#bfe6d2;display:flex;gap:20px;align-items:center}
+.live .n{font-size:64px;font-weight:900;line-height:1;letter-spacing:-.04em;color:var(--gn)}
+.live .t{font-weight:900;font-size:16px;display:flex;align-items:center;gap:8px}
+.dot{width:10px;height:10px;border-radius:50%;background:#12a262;flex:none;animation:p 2s infinite}@keyframes p{0%{box-shadow:0 0 0 0 #12a26266}70%,100%{box-shadow:0 0 0 9px #12a26200}}
+.off{background:var(--sf);border-color:var(--ln)}.off .n{color:var(--mu)}.off .dot{background:#9aa3b5;animation:none}
+.k .l{color:var(--mu);font-weight:800;font-size:14px}.k .v{font-size:38px;font-weight:900;line-height:1.15;letter-spacing:-.03em;margin-top:6px}.k .v small{font-size:19px;letter-spacing:0;font-weight:800}
+.g2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px;margin:14px 0;align-items:start}.st{display:grid;gap:14px}
+.hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.b{display:grid;grid-template-columns:1fr auto;gap:5px 12px;margin-top:14px}.b:first-child{margin-top:0}.b b{font-weight:800}.b .q{font-weight:900;font-variant-numeric:tabular-nums}
+.b i{grid-column:1/-1;height:10px;border-radius:5px;background:var(--bls);overflow:hidden}.b i::before{content:'';display:block;height:100%;width:var(--p);background:var(--bl);border-radius:0 5px 5px 0}
+#ch{position:relative}#ch svg{display:block;width:100%;height:240px;overflow:visible}#ch text{font:700 12px 'Nunito Sans',system-ui,sans-serif;fill:var(--mu)}#ch text.d{fill:var(--tx);font-weight:900;font-size:13px}
+#ch g.h rect.m{fill:var(--bl)}#ch g.h:hover rect.a{fill:#141a2b0d}
+#tip{position:absolute;pointer-events:none;background:var(--tx);color:#fff;border-radius:10px;padding:7px 11px;font-size:13px;white-space:nowrap;transform:translate(-50%,-100%);z-index:3}#tip b{display:block;font-size:15px;font-weight:900}
+.tw{overflow:auto;max-height:440px;margin:0 -20px -20px;border-top:1px solid var(--ln)}
+table{width:100%;border-collapse:collapse;min-width:560px}th{position:sticky;top:0;background:#f7f9fc;color:var(--mu);font-size:13px;font-weight:800;text-align:left}th,td{padding:11px 20px;border-bottom:1px solid var(--ln);white-space:nowrap}tr:last-child td{border:0}td{font-variant-numeric:tabular-nums}td b{font-weight:800}
+.on{display:inline-flex;align-items:center;gap:6px;background:var(--gns);color:var(--gn);border-radius:99px;padding:3px 10px;font-weight:900;font-size:13px}.on::before{content:'';width:7px;height:7px;border-radius:50%;background:#12a262}
+.em{padding:26px 0;text-align:center;color:var(--mu)}
+.msg{max-width:460px;margin:12vh auto;text-align:center}.msg a{color:var(--bl);font-weight:800}
+.warn{background:#fff4d6;border:1px solid #efd58c;color:#6b4a00;border-radius:12px;padding:10px 14px;margin-bottom:14px;font-weight:700}
+@media(max-width:980px){.top{grid-template-columns:repeat(3,minmax(0,1fr))}.live{grid-column:1/-1}}
+@media(max-width:760px){.w{padding:14px 12px 30px}.g2{grid-template-columns:minmax(0,1fr)}.seg{margin:0;width:100%}.seg button{flex:1;padding:10px 4px}h1{font-size:21px}.c{padding:16px}.tw{margin:0 -16px -16px}th,td{padding:10px 16px}.top{gap:10px}.k{padding:13px 12px}.k .l{font-size:12.5px}.k .v{font-size:27px}.k .v small{font-size:14px}.k .sm{font-size:12px}#ch svg{height:200px}}
+@media(prefers-reduced-motion:reduce){.dot{animation:none}}
+</style>
+</head>
+<body>
+<div class="w" id="app"><p class="mu">Yükleniyor…</p></div>
+<script>
+(function(){
+'use strict';
+var T=MDGAuth.teacher,app=document.getElementById('app'),$=function(s){return document.querySelector(s)},gun=1,tm=0,istek=0;
+var AD={ana:'Ana sayfa',mouse:'Fare Oyunları (liste)',klavye:'Klavye Oyunları (liste)',etk:'Etkileşimli Oyunlar (liste)',lise:'Lise Oyunları (liste)',
+ 'mouse-1':'Renkli Kareler','mouse-2':'Küçük Ressam','mouse-3':'Balon Şenliği','mouse-4':'Puzzle Bahçesi','mouse-5':'Tavşancık Koş!','mouse-6':'Hafıza Kartları','mouse-7':'Kum Saati',
+ 'klavye-1':'Meyve Sepeti','klavye-2':'Harf Yağmuru','klavye-3':'Labirentten Kaçış','klavye-4':'Kelimelerin Gücü','klavye-5':'Kayıp Harfler','klavye-6':'Kayıp Semboller',
+ 'etk-1':'Think Steps','etk-2':'Bilim Kaşifleri','etk-3':'Kodlama Macerası','etk-4':'Uzay & Gezegenler','etk-5':'Blok Kodlama',yilan:'Yılan Macerası',
+ 'sinif9-1':'Yazı Ustası','puz-1':'Bilgi Puzzle','lab-1':'Kod Labirenti','ang-1':'Açı Kuşu','mbot-1':'mBot Simülatör','kod-1':'Kod Atölyesi'},
+ CH={telefon:'Telefon',tablet:'Tablet',bilgisayar:'Bilgisayar / akıllı tahta'},TZ='Europe/Istanbul';
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
+function ad(s){return esc(AD[s]||s)}
+function kay(k){return k?esc(k):'Doğrudan giriş'}
+function say(n){return(+n||0).toLocaleString('tr-TR')}
+function saat(d){return new Date(d).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit',timeZone:TZ})}
+function gunad(d){return new Date(d).toLocaleDateString('tr-TR',{day:'numeric',month:'short',timeZone:TZ})}
+function sure(s){s=+s||0;return s<60?'1 dk altı':s<3600?Math.round(s/60)+' dk':Math.floor(s/3600)+' sa '+Math.round(s%3600/60)+' dk'}
+function donem(){return gun===1?'bugün':'son '+gun+' gün'}
+function mesaj(h){clearTimeout(tm);app.innerHTML='<div class="c msg">'+h+'</div>'}
+
+function iskelet(){
+  app.innerHTML='<header><a class="bk" href="ogretmen.html" aria-label="Öğretmen paneline dön"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></a><div><h1>Site istatistikleri</h1><span class="mu sm" id="gc">Yükleniyor…</span></div><div class="seg" role="group" aria-label="Dönem">'+
+    [[1,'Bugün'],[7,'7 gün'],[30,'30 gün'],[90,'90 gün']].map(function(x){return '<button type="button" data-g="'+x[0]+'" aria-pressed="'+(x[0]===gun)+'">'+x[1]+'</button>'}).join('')+'</div></header><div class="warn" id="wr" role="status" hidden></div><main id="m"></main>';
+  [].forEach.call(document.querySelectorAll('.seg button'),function(b){b.onclick=function(){gun=+b.dataset.g;[].forEach.call(document.querySelectorAll('.seg button'),function(x){x.setAttribute('aria-pressed',x===b)});cek()}});
+}
+function cubuk(l,top){return l.length?l.map(function(x){return '<div class="b"><b>'+x.a+'</b><span class="q">'+x.q+'</span><i style="--p:'+Math.max(2,Math.round(x.v/top*100))+'%"></i></div>'}).join(''):'<div class="em">Bu dönemde kayıt yok.</div>'}
+
+/* Sütun grafik: bugün 15 dakikalık, diğer dönemlerde günlük */
+function grafik(P,bir){
+  var k=$('#ch');if(!P.length){k.innerHTML='<div class="em">Henüz ziyaret yok. Siteye biri girince burada görünür.</div>';return}
+  var W=k.clientWidth,H=k.clientWidth<600?200:240,mx=Math.max.apply(0,P.map(function(p){return p.k})),adim=[1,2,5,10,20,25,50,100,200,250,500,1000,2500,5000].filter(function(a){return mx/a<=4})[0]||10000,ust=Math.max(adim,Math.ceil(mx/adim)*adim),L=34,A=26,Y0=H-A,Y=function(v){return Y0-(Y0-18)*v/ust},bw=(W-L)/P.length,w=Math.min(36,Math.max(2,bw-2)),s='',v,her=Math.ceil(64/bw),mi=P.map(function(p){return p.k}).lastIndexOf(mx);
+  for(v=0;v<=ust;v+=adim)s+='<line x1="'+L+'" x2="'+W+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="'+(v?'#e8ecf3':'#b9c1d0')+'"/><text x="'+(L-8)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+say(v)+'</text>';
+  P.forEach(function(p,i){var x=L+i*bw,h=Y0-Y(p.k),r=Math.min(4,w/2,h),X=x+(bw-w)/2;
+    s+='<g class="h" data-i="'+i+'"><rect class="a" x="'+x+'" y="0" width="'+bw+'" height="'+Y0+'" fill="transparent"/>'+(p.k?'<path fill="#2a62d6" d="M'+X+' '+Y0+'V'+(Y(p.k)+r)+'q0 '+-r+' '+r+' '+-r+'H'+(X+w-r)+'q'+r+' 0 '+r+' '+r+'V'+Y0+'Z"/>':'')+'</g>';
+    if(i===mi&&mx)s+='<text class="d" x="'+(x+bw/2)+'" y="'+(Y(p.k)-6)+'" text-anchor="middle">'+say(p.k)+'</text>';
+    if((P.length-1-i)%her===0)s+='<text x="'+Math.max(L+14,Math.min(W-16,x+bw/2))+'" y="'+(H-6)+'" text-anchor="middle">'+p.l+'</text>'});
+  k.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+bir+'. En yüksek değer '+mx+'.">'+s+'</svg><div id="tip" hidden></div>';
+  var tp=$('#tip');[].forEach.call(k.querySelectorAll('g.h'),function(g){g.onpointerenter=function(){var i=+g.dataset.i,p=P[i];tp.innerHTML='<b>'+say(p.k)+' kişi</b>'+p.u;tp.hidden=false;tp.style.left=Math.max(70,Math.min(W-70,L+(i+.5)*bw))+'px';tp.style.top=Math.max(44,Y(p.k)-8)+'px'}});k.onpointerleave=function(){tp.hidden=true};
+}
+
+function ciz(r){
+  var m=$('#m'),tw=$('.tw'),kx=tw?tw.scrollTop:0,P,i,on=+r.online,n=+r.kisi;
+  $('#gc').textContent='Son güncelleme '+saat(r.simdi)+' · 20 saniyede bir yenilenir';$('#wr').hidden=true;
+  // önceki dönemle karşılaştırma: yalnızca o dönemin tamamı ölçülmüşse
+  var bas=new Date(r.bugun+'T12:00:00Z').getTime()-(2*gun-1)*864e5,kar='';
+  if(r.ilk_gun&&new Date(r.ilk_gun+'T12:00:00Z').getTime()<=bas){var f=n-r.onceki;kar=(gun===1?'Dün ':'Önceki '+gun+' gün ')+say(r.onceki)+(f?' ('+(f>0?'+':'−')+say(Math.abs(f))+')':'')}
+  m.innerHTML='<div class="top"><section class="c live'+(on?'':' off')+'"><span class="n">'+say(on)+'</span><div><div class="t"><span class="dot"></span>Şu an sitede</div><div class="mu sm" style="margin-top:4px">'+(on?r.online_sayfa.slice(0,4).map(function(x){return '<div><b style="color:var(--tx)">'+ad(x.s)+'</b> · '+say(x.n)+' kişi</div>'}).join(''):'Şu anda kimse yok')+'</div></div></section>'+
+    '<section class="c k"><div class="l">Ziyaretçi</div><div class="v">'+say(n)+'</div><div class="mu sm">'+(kar||(gun===1?'Bugün giren cihaz':'Günlük ziyaretçi toplamı'))+'</div></section>'+
+    '<section class="c k"><div class="l">Açılan sayfa</div><div class="v">'+say(r.acilis)+'</div><div class="mu sm">Yenilemeler dahil</div></section>'+
+    '<section class="c k"><div class="l">Ortalama süre</div><div class="v">'+(r.sure==null?'–':r.sure<60?'&lt;1<small> dk</small>':Math.round(r.sure/60)+'<small> dk</small>')+'</div><div class="mu sm">'+(gun>7?'Son 7 günün ziyaretleri':'Ziyaret başına')+'</div></section></div>'+
+    '<section class="c"><div class="hd"><h2>'+(gun===1?'Gün içinde sitede kaç kişi vardı':'Gün gün ziyaretçi')+'</h2><span class="mu sm">'+(gun===1?'15 dakikalık aralıklar':'Her cihaz günde bir sayılır')+'</span></div><div id="ch"></div></section>'+
+    '<div class="g2"><section class="c"><div class="hd"><h2>En çok girilen sayfalar</h2><span class="mu sm">Ziyaretçi, '+donem()+'</span></div>'+cubuk(r.sayfalar.slice(0,10).map(function(x){return{a:ad(x.s),v:+x.k,q:say(x.k)+' <span class="mu sm">kişi</span>'}}),r.sayfalar.length?Math.max.apply(0,r.sayfalar.map(function(x){return+x.k}).concat(1)):1)+'</section>'+
+    '<div class="st"><section class="c"><div class="hd"><h2>Cihaz</h2></div>'+(function(){var t=r.cihazlar.reduce(function(s,x){return s+ +x.k},0)||1;return cubuk(r.cihazlar.map(function(x){return{a:CH[x.c]||esc(x.c),v:+x.k,q:'%'+Math.round(x.k/t*100)}}),t)})()+'</section>'+
+    '<section class="c"><div class="hd"><h2>Nereden geldiler</h2>'+(gun>7?'<span class="mu sm">Son 7 gün</span>':'')+'</div>'+(function(){var t=r.kaynaklar.reduce(function(s,x){return s+ +x.n},0)||1;return cubuk(r.kaynaklar.map(function(x){return{a:kay(x.k),v:+x.n,q:'%'+Math.round(x.n/t*100)}}),t)})()+'</section></div></div>'+
+    '<section class="c"><div class="hd"><h2>Ziyaretler</h2><span class="mu sm">Son '+r.son.length+' ziyaret'+(gun>7?' (en fazla 7 gün geriye)':'')+'</span></div>'+(r.son.length?'<div class="tw" tabindex="0" aria-label="Ziyaret listesi"><table><thead><tr><th>Durum</th><th>Giriş</th><th>Bulunduğu sayfa</th><th>Süre</th><th>Cihaz</th><th>Nereden</th></tr></thead><tbody>'+
+      r.son.map(function(x){var b=new Date(x.i).toLocaleDateString('en-CA',{timeZone:TZ})===r.bugun;return '<tr><td>'+(x.on?'<span class="on">Sitede</span>':'<span class="mu">Ayrıldı</span>')+'</td><td>'+(b?'':gunad(x.i)+' ')+saat(x.i)+'</td><td><b>'+ad(x.s)+'</b>'+(x.n>1?' <span class="mu sm">'+say(x.n)+' sayfa gezdi</span>':'')+'</td><td>'+sure(x.sn)+'</td><td>'+(CH[x.c]||'').split(' /')[0]+'</td><td>'+kay(x.k)+'</td></tr>'}).join('')+'</tbody></table></div>':'<div class="em">Bu dönemde ziyaret yok.</div>')+'</section>'+
+    '<p class="mu sm" style="margin:16px 4px 0">Bir ziyaretçi bir cihaz demektir: aynı bilgisayarı kullanan öğrenciler tek görünür, aynı kişi ertesi gün yeniden sayılır. Öğretmen hesabının açık olduğu cihaz sayılmaz. Ad ve IP adresi tutulmaz.</p>';
+  if(gun===1)P=r.saatler.map(function(x){return{k:+x.k,l:saat(x.t),u:saat(x.t)+' – '+saat(new Date(x.t).getTime()+9e5)}});
+  else{var g={};r.gunler.forEach(function(x){g[x.g]=x});P=[];if(r.gunler.length)for(i=gun-1;i>=0;i--){var d=new Date(new Date(r.bugun+'T12:00:00Z').getTime()-i*864e5),q=g[d.toISOString().slice(0,10)]||{a:0,k:0};P.push({k:+q.k,l:gunad(d),u:gunad(d)+' · '+say(q.a)+' sayfa'})}}
+  ciz.P=P;grafik(P,gun===1?'Gün içinde sitedeki kişi sayısı':'Günlük ziyaretçi sayısı');if($('.tw'))$('.tw').scrollTop=kx;
+}
+function cek(){
+  clearTimeout(tm);var no=++istek;
+  T.rpc('mdg_stats',{p_gun:gun}).then(function(r){if(no!==istek)return;ciz(r);tm=setTimeout(cek,20000)},function(x){
+    if(no!==istek)return;if(!T.session()){location.replace('giris.html?r=tch');return}
+    if(/Yetki yok/.test(x.message)){mesaj('<h1>Bu sayfa yöneticiye özel</h1><p class="mu">İstatistikleri yalnızca süper yönetici hesabı görebilir.</p><a href="ogretmen.html">Öğretmen paneline dön</a>');return}
+    $('#wr').hidden=false;$('#wr').textContent='Veriler yenilenemedi, yeniden deneniyor. İnternet bağlantını kontrol et.';tm=setTimeout(cek,20000)});
+}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')clearTimeout(tm);else if($('#m'))cek()});
+var rz;addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(function(){if(ciz.P&&$('#ch'))grafik(ciz.P,'Ziyaretçi sayısı')},150)});
+if(!T.session())location.replace('giris.html?r=tch');else{iskelet();cek()}
+})();
+</script>
+</body>
+</html>
