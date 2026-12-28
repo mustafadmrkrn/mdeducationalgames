@@ -228,8 +228,10 @@
   var teacher = {
     session: tAuth,
     signUp: function (email, pw) { return http('POST', '/auth/v1/signup', { email: email, password: pw }).then(function (j) { if (j && j.access_token) { tStore(j); return { session: true }; } return { session: false }; }); },
-    signIn: function (email, pw) { return http('POST', '/auth/v1/token?grant_type=password', { email: email, password: pw }).then(function (j) { tStore(j); return true; }); },
+    /* '@' yoksa kullanıcı adıdır; içeride sabit bir adrese çevrilir */
+    signIn: function (email, pw) { if (email.indexOf('@') < 0) email = email.toLowerCase() + '@kullanici.mdeducationalgames.invalid'; return http('POST', '/auth/v1/token?grant_type=password', { email: email, password: pw }).then(function (j) { tStore(j); return true; }); },
     signOut: function () { _rem.call(localStorage, TCH); },
+    setPassword: function (pw) { return tJwt().then(function (jwt) { return http('PUT', '/auth/v1/user', { password: pw }, jwt); }); },
     rpc: function (name, args) { return tJwt().then(function (jwt) { return rpc(name, args, jwt); }); },
     get: function (path) { return tJwt().then(function (jwt) { return http('GET', '/rest/v1/' + path, undefined, jwt); }); },
     patch: function (path, body) { return tJwt().then(function (jwt) { return http('PATCH', '/rest/v1/' + path, body, jwt); }); },

@@ -68,6 +68,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:9px 10px;text-align:left
   <div><b>MD EDUCATION</b><h1>Öğretmen Paneli</h1></div>
   <span class="sp"></span><span class="who" id="who"></span>
   <a class="btn sm" href="index.html">🎮 Oyunlar</a>
+  <button class="btn sm" id="sf" hidden>🔒 Şifre</button>
   <button class="btn sm" id="out" hidden>Çıkış</button>
 </header>
 <main class="wrap" id="app"></main>
@@ -98,6 +99,7 @@ function qrSvg(text){try{var q=qrcode(0,'M');q.addData(text);q.make();return q.c
 function download(name,text){var b=new Blob(['\ufeff'+text],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}
 function csv(rows){return rows.map(function(r){return r.map(function(c){c=String(c==null?'':c);return/[;"\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(';')}).join('\r\n')}
 
+var SUPER=false;
 var st={cls:null,tab:'ogr',students:[],mods:[]};
 
 /* ---------- giriş / kayıt ---------- */
@@ -141,22 +143,38 @@ function boot(){
     return T.rpc('mdg_claim_teacher',{p_code:(pend&&pend.code)||'',p_name:(pend&&pend.name)||''}).then(function(ok){localStorage.removeItem('tch_pending');return ok});
     return false;
   }).then(function(is){if(!is){codeView();return}
-    $('#who').textContent=(s.user&&s.user.email)||'';$('#out').hidden=false;home();
+    return T.rpc('mdg_is_super',{}).then(function(su){SUPER=su===true;
+      $('#who').textContent=(SUPER?'👑 ':'')+((s.user&&s.user.email)||'').replace('@kullanici.mdeducationalgames.invalid','');$('#out').hidden=$('#sf').hidden=false;home()});
   }).catch(function(x){authView();var er=$('#er');if(er)er.textContent=fail(x)});
 }
 $('#out').onclick=function(){T.signOut();authView()};
+$('#sf').onclick=function(){
+  var o=modal('<h2>🔒 Şifre değiştir</h2><form id="pf"><label class="l" for="p1">YENİ ŞİFRE</label><input type="password" id="p1" minlength="10" required autocomplete="new-password"><label class="l" for="p2">YENİ ŞİFRE (TEKRAR)</label><input type="password" id="p2" required autocomplete="new-password"><p class="mu" style="font-size:13px">En az 10 karakter. Harf ve rakamı karıştır, sıralı sayı kullanma.</p><div class="row"><button class="btn" type="button" id="ca">Vazgeç</button><button class="btn pri" type="submit">Kaydet</button></div><div class="err" id="er"></div></form>');
+  $('#ca',o).onclick=function(){o.remove()};$('#p1',o).focus();
+  $('#pf',o).onsubmit=function(e){e.preventDefault();var a=$('#p1',o).value,er=$('#er',o);if(a!==$('#p2',o).value){er.textContent='İki şifre aynı değil';return}
+    T.setPassword(a).then(function(){o.remove();toast('Şifren değişti')},function(x){er.textContent=/different from the old/i.test(x.message)?'Yeni şifre eskisiyle aynı olamaz':fail(x)})};
+};
 
 /* ---------- sınıf listesi ---------- */
 function home(){
   st.cls=null;
-  app.innerHTML='<div class="row" style="justify-content:space-between;margin-bottom:14px"><h2 style="margin:0">Sınıflarım</h2><span class="row"><button class="btn" id="zy">📈 Ziyaretçiler</button><button class="btn pri" id="nc">➕ Yeni sınıf</button></span></div><div id="list" class="mu">Yükleniyor…</div>';
-  $('#nc').onclick=newClass;$('#zy').onclick=function(){visits(30)};
+  app.innerHTML='<div class="row" style="justify-content:space-between;margin-bottom:14px"><h2 style="margin:0">Sınıflarım</h2><span class="row">'+(SUPER?'<button class="btn" id="zy">📈 Ziyaretçiler</button><button class="btn" id="yn">👑 Yönetim</button>':'')+'<button class="btn pri" id="nc">➕ Yeni sınıf</button></span></div><div id="list" class="mu">Yükleniyor…</div>';
+  $('#nc').onclick=newClass;if(SUPER){$('#zy').onclick=function(){visits(30)};$('#yn').onclick=admin}
   T.get('mdg_classes?select=id,name,code,modules,created_at,mdg_students(count)&order=created_at.desc').then(function(rows){
     if(!rows.length){$('#list').innerHTML='<div class="card" style="text-align:center;padding:36px"><div style="font-size:54px">🏫</div><h3>İlk sınıfını oluştur</h3><p class="mu">Sınıf oluştur, öğrencilerini ekle, açmak istediğin oyunları seç ve tek bir link paylaş.</p><button class="btn pri" id="nc2">➕ Yeni sınıf</button></div>';$('#nc2').onclick=newClass;return}
     $('#list').className='grid';$('#list').innerHTML=rows.map(function(c){var n=c.mdg_students&&c.mdg_students[0]?c.mdg_students[0].count:0;
       return '<div class="card cls" data-id="'+c.id+'"><div class="nm">'+esc(c.name)+'</div><span class="cd">'+esc(c.code)+'</span><div class="chips"><span class="chip">👥 '+n+' öğrenci</span><span class="chip">🎮 '+c.modules.length+' modül</span></div></div>'}).join('');
     $$('.cls').forEach(function(e){e.onclick=function(){openClass(rows.filter(function(c){return c.id===e.dataset.id})[0])}});
   }).catch(function(x){$('#list').textContent=fail(x)});
+}
+/* ---------- süper yönetici ---------- */
+function admin(){
+  st.cls=null;app.innerHTML='<div class="row" style="margin-bottom:14px"><button class="btn sm" id="bk">← Sınıflar</button><h2 style="margin:0 0 0 6px">Yönetim</h2></div><div id="yz" class="mu">Yükleniyor…</div>';$('#bk').onclick=home;
+  T.rpc('mdg_admin_overview',{}).then(function(r){var v=$('#yz');if(!v)return;v.className='';
+    v.innerHTML='<div class="card" style="margin-bottom:14px"><h3>Öğretmen kaydı</h3><p class="mu">'+(r.acik?'Şu an <b style="color:var(--yl)">herkese açık</b>: siteye giren herkes öğretmen hesabı açabilir.':'Şu an <b style="color:var(--gn)">kodla</b>: yalnızca öğretmen kodunu bilenler hesap açabilir.')+'</p>'+(r.acik?'':'<div class="linkbox" style="margin-bottom:12px">'+esc(r.kod||'Kod tanımlı değil')+'</div>')+'<button class="btn '+(r.acik?'pri':'')+'" id="ka">'+(r.acik?'Kodla sınırla':'Herkese aç')+'</button></div>'+
+      '<div class="card"><h3>Öğretmenler</h3><div class="scroll"><table><thead><tr><th>Ad</th><th>Sınıf</th><th>Öğrenci</th><th>Kayıt</th></tr></thead><tbody>'+r.ogretmenler.map(function(t){return '<tr><td><b>'+esc(t.ad||'(adsız)')+'</b>'+(t['super']?' <span class="pill w">süper yönetici</span>':'')+'</td><td>'+t.sinif+'</td><td>'+t.ogrenci+'</td><td>'+rel(t.kayit)+'</td></tr>'}).join('')+'</tbody></table></div></div>';
+    $('#ka').onclick=function(){this.disabled=true;T.rpc('mdg_admin_set_signup',{p_acik:!r.acik}).then(admin,function(x){toast(fail(x));admin()})};
+  }).catch(function(x){var v=$('#yz');if(v)v.textContent=fail(x)});
 }
 /* ---------- ziyaretçi istatistiği ---------- */
 var SAYFA={ana:'Ana sayfa',mouse:'Fare Oyunları listesi',klavye:'Klavye Oyunları listesi',etk:'Etkileşimli Oyunlar listesi',lise:'Lise Oyunları listesi'},CIHAZ={telefon:'📱 Telefon',tablet:'📲 Tablet',bilgisayar:'💻 Bilgisayar / akıllı tahta'};

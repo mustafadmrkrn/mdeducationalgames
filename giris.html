@@ -56,7 +56,7 @@ button.go:disabled{opacity:.6;cursor:wait}
       if(stu)h+='<label for="u">KULLANICI ADI</label><input id="u" autocapitalize="off" autocorrect="off" spellcheck="false" required><label for="p">ŞİFRE</label><input id="p" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" required>'+(q.get('s')?'<input id="c" type="hidden" value="'+esc(q.get('s').toUpperCase())+'">':'');
       else{
         if(up)h+='<label for="nm">ADIN SOYADIN</label><input id="nm" required autocomplete="name">';
-        h+='<label for="em">E-POSTA</label><input id="em" type="email" required autocomplete="email"><label for="pw">ŞİFRE</label><input id="pw" type="password" minlength="6" required autocomplete="'+(up?'new-password':'current-password')+'">';
+        h+='<label for="em">'+(up?'E-POSTA':'E-POSTA YA DA KULLANICI ADI')+'</label><input id="em" type="'+(up?'email':'text')+'" autocapitalize="off" autocorrect="off" spellcheck="false" required autocomplete="'+(up?'email':'username')+'"><label for="pw">ŞİFRE</label><input id="pw" type="password" minlength="6" required autocomplete="'+(up?'new-password':'current-password')+'">';
       }
       h+='<button class="go" id="go" type="submit">'+(up?'Hesabı oluştur':'Giriş yap')+'</button><div class="err" id="err"></div></form>';
     }
@@ -80,7 +80,7 @@ button.go:disabled{opacity:.6;cursor:wait}
           go.disabled=false;go.textContent=old;er.className='ok err';er.textContent='Hesap oluşturuldu. E-postana gelen doğrulama bağlantısına tıkla, sonra Giriş yap sekmesinden gir.';
         });
       }
-      p.catch(function(ex){go.disabled=false;go.textContent=old;var m=fe(ex);if(/Invalid login/i.test(m))m='E-posta ya da şifre hatalı';if(/already registered/i.test(m))m='Bu e-posta zaten kayıtlı, Giriş yap sekmesini dene';er.textContent=m});
+      p.catch(function(ex){go.disabled=false;go.textContent=old;var m=fe(ex);if(/Invalid login/i.test(m))m='Kullanıcı adı, e-posta ya da şifre hatalı';if(/already registered/i.test(m))m='Bu e-posta zaten kayıtlı, Giriş yap sekmesini dene';er.textContent=m});
     };
   }
   if(A.student)me();else draw();
