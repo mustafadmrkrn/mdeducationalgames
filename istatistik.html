@@ -48,7 +48,7 @@ table{width:100%;border-collapse:collapse;min-width:560px}th{position:sticky;top
 .msg{max-width:460px;margin:12vh auto;text-align:center}.msg a{color:var(--bl);font-weight:800}
 .warn{background:#fff4d6;border:1px solid #efd58c;color:#6b4a00;border-radius:12px;padding:10px 14px;margin-bottom:14px;font-weight:700}
 @media(max-width:1080px){.top{grid-template-columns:repeat(4,minmax(0,1fr))}.live{grid-column:1/-1}}
-@media(max-width:760px){.w{padding:14px 12px 30px}.g2{grid-template-columns:minmax(0,1fr)}.seg{margin:0;width:100%}.seg button{flex:1;padding:10px 4px}h1{font-size:21px}.c{padding:16px}.tw{margin:0 -16px -16px}th,td{padding:10px 16px}.top{gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}.k{padding:13px 12px}.k .l{font-size:12.5px}.k .v{font-size:27px}.k .v small{font-size:14px}.k .sm{font-size:12px}}
+@media(max-width:760px){.w{padding:14px 12px 30px}.g2{grid-template-columns:minmax(0,1fr)}.seg{margin:0;width:100%}.seg button{flex:1;padding:10px 1px;font-size:13px}h1{font-size:21px}.c{padding:16px}.tw{margin:0 -16px -16px}th,td{padding:10px 16px}.top{gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}.k{padding:13px 12px}.k .l{font-size:12.5px}.k .v{font-size:27px}.k .v small{font-size:14px}.k .sm{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.dot{animation:none}}
 </style>
 </head>
@@ -70,11 +70,15 @@ function ad(s){return esc(AD[s]||s)}
 function kay(k){return k?esc(k):'Doğrudan giriş'}
 function say(n){return(+n||0).toLocaleString('tr-TR')}
 function saat(d){return new Date(d).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit',timeZone:TZ})}
-function gunad(d){return new Date(d).toLocaleDateString('tr-TR',{day:'numeric',month:'short',timeZone:TZ})}
+function yil(d){return gb(d).slice(0,4)}
+function gunad(d){return new Date(d).toLocaleDateString('tr-TR',{day:'numeric',month:'short',year:yil(d)===yil(Date.now())?undefined:'numeric',timeZone:TZ})}
+function ayad(d){return new Date(d).toLocaleDateString('tr-TR',{month:'long',year:'numeric',timeZone:TZ})}
+function ayki(d){return new Date(d).toLocaleDateString('tr-TR',{month:'short',timeZone:TZ})+(gb(d).slice(5,7)==='01'?' '+yil(d):'')}
+var GUN=864e5,AY=2592000,YIL=31536000;
 function sure(s){s=+s||0;return s<60?'1 dk altı':s<3600?Math.round(s/60)+' dk':Math.floor(s/3600)+' sa '+Math.round(s%3600/60)+' dk'}
 function gb(d){return new Date(d).toLocaleDateString('en-CA',{timeZone:TZ})}
-function aralik(a,b){a=+new Date(a);b=+new Date(b);if(b-a>=864e5-1000){var s=gunad(b-1000);return gunad(a)===s?s:gunad(a)+' – '+s}return gunad(a)+' '+saat(a)+' – '+(gb(a)===gb(b)?'':gunad(b)+' ')+saat(b)}
-function donem(){return sec?aralik(sec.a,sec.b):gun===1?'bugün':'son '+gun+' gün'}
+function aralik(a,b){a=+new Date(a);b=+new Date(b);if(b-a>=GUN-1000){if(gb(a).slice(8)==='01'&&gb(b).slice(8)==='01'&&b>a){var j=gb(a).slice(5,7)==='01'&&gb(b).slice(5,7)==='01',x=j?yil(a):ayad(a),y=j?yil(b-1000):ayad(b-1000);return x===y?x:x+' – '+y}var s=gunad(b-1000);return gunad(a)===s?s:gunad(a)+' – '+s}return gunad(a)+' '+saat(a)+' – '+(gb(a)===gb(b)?'':gunad(b)+' ')+saat(b)}
+function donem(){return sec?aralik(sec.a,sec.b):gun===1?'bugün':gun===0?'başlangıçtan bugüne':gun===-1?yil(Date.now())+' yılı':'son '+gun+' gün'}
 function git(f){gecmis.push([gun,sec,sayfa,cihaz]);f();cek(1)}
 function geri(){var x=gecmis.pop();if(x){gun=x[0];sec=x[1];sayfa=x[2];cihaz=x[3];sekme();cek(1)}}
 function sekme(){[].forEach.call(document.querySelectorAll('.seg button'),function(x){x.setAttribute('aria-pressed',+x.dataset.g===gun)})}
@@ -82,14 +86,14 @@ function mesaj(h){clearTimeout(tm);app.innerHTML='<div class="c msg">'+h+'</div>
 
 function iskelet(){
   app.innerHTML='<header><a class="bk" href="ogretmen.html" aria-label="Öğretmen paneline dön"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></a><div><h1>Site istatistikleri</h1><span class="mu sm" id="gc">Yükleniyor…</span></div><div class="seg" role="group" aria-label="Dönem">'+
-    [[1,'Bugün'],[7,'7 gün'],[30,'30 gün'],[90,'90 gün']].map(function(x){return '<button type="button" data-g="'+x[0]+'" aria-pressed="'+(x[0]===gun)+'">'+x[1]+'</button>'}).join('')+'</div></header><div class="warn" id="wr" role="status" hidden></div><div id="sb"></div><main id="m"></main>';
+    [[1,'Bugün'],[7,'7 gün'],[30,'30 gün'],[90,'90 gün'],[-1,'Bu yıl'],[0,'Tümü']].map(function(x){return '<button type="button" data-g="'+x[0]+'" aria-pressed="'+(x[0]===gun)+'">'+x[1]+'</button>'}).join('')+'</div></header><div class="warn" id="wr" role="status" hidden></div><div id="sb"></div><main id="m"></main>';
   [].forEach.call(document.querySelectorAll('.seg button'),function(b){b.onclick=function(){git(function(){gun=+b.dataset.g;sec=null});sekme()}});
 }
 function cubuk(l,top,tur,secili){return l.length?l.map(function(x){var ic='<b>'+x.a+'</b><span class="q">'+x.q+'</span><i style="--p:'+(x.v?Math.max(2,Math.round(x.v/top*100)):0)+'%"></i>';return tur?'<button type="button" class="b" data-'+tur+'="'+esc(x.id)+'" data-f="'+tur+esc(x.id)+'" aria-pressed="'+(x.id===secili)+'">'+ic+'</button>':'<div class="b">'+ic+'</div>'}).join(''):'<div class="em">Bu seçimde kayıt yok.</div>'}
 
 /* Grafik: çizgi ya da sütun. Sürükleyerek aralık, dokunarak tek dilim seçilir. */
 function grafik(r){
-  var k=$('#ch'),P=r.seri.map(function(p){var t=+new Date(p.t),g=r.adim===86400;return{t:t,k:p.k,l:g?gunad(t):saat(t),u:g?gunad(t):saat(t)+(r.adim>60?' – '+saat(t+r.adim*1000):''),e:p.k==null?'Sayaç henüz yoktu':g?say(p.a)+' sayfa açıldı':say(p.y)+' yeni giriş'}});
+  var k=$('#ch'),P=r.seri.map(function(p){var t=+new Date(p.t),g=r.adim>=86400,A=r.adim===AY,B=r.adim===YIL;return{t:t,b:p.b?+new Date(p.b):t+r.adim*1000,k:p.k,l:B?yil(t):A?ayki(t):g?gunad(t):saat(t),u:B?yil(t):A?ayad(t):g?gunad(t):saat(t)+(r.adim>60?' – '+saat(t+r.adim*1000):''),e:p.k==null?'Sayaç henüz yoktu':g?say(p.a)+' sayfa açıldı':say(p.y)+' yeni giriş'}});
   if(!P.length){k.innerHTML='<div class="em">Bu seçimde kayıt yok.</div>';return}
   var W=k.clientWidth,H=W<600?210:270,N=P.length,mx=Math.max.apply(0,P.map(function(p){return p.k||0})),adim=[1,2,5,10,20,25,50,100,200,250,500,1000,2500,5000].filter(function(a){return mx/a<=4})[0]||10000,ust=Math.max(adim,Math.ceil(mx/adim)*adim),L=34,Y0=H-26,Y=function(v){return Y0-(Y0-18)*v/ust},bw=(W-L)/N,w=Math.min(36,Math.max(2,bw-2)),X=function(i){return L+(i+.5)*bw},s='',v,her=Math.ceil(66/bw),mi=P.map(function(p){return p.k}).lastIndexOf(mx),yak=r.adim>60;
   for(v=0;v<=ust;v+=adim)s+='<line x1="'+L+'" x2="'+W+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="'+(v?'#e8ecf3':'#b9c1d0')+'"/><text x="'+(L-8)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+say(v)+'</text>';
@@ -106,11 +110,11 @@ function grafik(r){
   function kutu(a,b){br.setAttribute('x',L+Math.min(a,b)*bw);br.setAttribute('width',(Math.abs(a-b)+1)*bw);br.setAttribute('visibility','visible')}
   function goster(i,h){var p=P[i],a=Math.min(bi,i),b=Math.max(bi,i);son=i;
     im.setAttribute('visibility','visible');im.firstChild.setAttribute('x1',X(i));im.firstChild.setAttribute('x2',X(i));im.lastChild.setAttribute('cx',X(i));im.lastChild.setAttribute('cy',Y(p.k||0));
-    if(bi>=0&&a!==b){kutu(bi,i);tp.innerHTML='<b>'+aralik(P[a].t,P[b].t+r.adim*1000)+'</b>Bırakınca ayrıntısı açılır'}
+    if(bi>=0&&a!==b){kutu(bi,i);tp.innerHTML='<b>'+aralik(P[a].t,P[b].b)+'</b>Bırakınca ayrıntısı açılır'}
     else{br.setAttribute('visibility','hidden');tp.innerHTML='<b>'+(p.k==null?'Kayıt yok':say(p.k)+' kişi')+'</b>'+p.u+'<br>'+p.e+(yak&&p.k!=null?'<br><span style="opacity:.75">'+h+'</span>':'')}
     tp.hidden=false;var tw=tp.offsetWidth/2;tp.style.left=Math.max(tw,Math.min(W-tw,X(i)))+'px';tp.style.top=Math.max(tp.offsetHeight-34,Y(p.k||0)-12)+'px'}
   function kapat(){tp.hidden=true;im.setAttribute('visibility','hidden');br.setAttribute('visibility','hidden');bi=-1;suruk=false}
-  function sect(a,b){var A=P[Math.min(a,b)].t,B=P[Math.max(a,b)].t+r.adim*1000;if(B-A<3e5)B=A+3e5;kapat();git(function(){sec={a:new Date(A).toISOString(),b:new Date(B).toISOString()}})}
+  function sect(a,b){var A=P[Math.min(a,b)].t,B=P[Math.max(a,b)].b;if(B-A<3e5)B=A+3e5;kapat();git(function(){sec={a:new Date(A).toISOString(),b:new Date(B).toISOString()}})}
   sv.onpointerdown=function(e){if(e.button)return;bi=yer(e);suruk=true;try{sv.setPointerCapture(e.pointerId)}catch(x){}goster(bi,'Ayrıntı için tıkla')};
   sv.onpointermove=function(e){goster(yer(e),'Ayrıntı için tıkla')};
   sv.onpointerup=function(e){if(bi<0)return;var a=bi,i=yer(e);suruk=false;
@@ -138,34 +142,36 @@ function kart(b,v,a){return '<section class="c k"><div class="l">'+b+'</div><div
 var OK='<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2l4 4-4 4"/></svg>';
 
 function ciz(r){
-  ciz.r=r;var m=$('#m'),tw=$('.tw'),kx=tw?tw.scrollTop:0,od=document.activeElement&&document.activeElement.dataset.f,on=+r.online,n=+r.kisi,gn=r.adim===86400;
+  ciz.r=r;var m=$('#m'),tw=$('.tw'),kx=tw?tw.scrollTop:0,od=document.activeElement&&document.activeElement.dataset.f,on=+r.online,n=+r.kisi,gn=r.adim>=86400,bi=r.adim===YIL?2:r.adim===AY?1:0;
   $('#gc').textContent='Son güncelleme '+saat(r.simdi)+' · 20 saniyede bir yenilenir';$('#wr').hidden=true;
   // önceki dönemle karşılaştırma: yalnızca o dönemin tamamı ölçülmüşse
-  var bas=new Date(r.bugun+'T12:00:00Z').getTime()-(2*gun-1)*864e5,kar='';
+  var bas=gun<1?0:new Date(r.bugun+'T12:00:00Z').getTime()-(2*gun-1)*GUN,kar='';
   if(r.onceki!=null&&r.ilk_gun&&new Date(r.ilk_gun+'T12:00:00Z').getTime()<=bas){var f=n-r.onceki;kar=(gun===1?'Dün ':'Önceki '+gun+' gün ')+say(r.onceki)+(f?' ('+(f>0?'+':'−')+say(Math.abs(f))+')':'')}
-  var tepe=r.seri.reduce(function(a,p){return p.k!=null&&(!a||p.k>=a.k)?p:a},null),eski=new Date(r.bugun+'T12:00:00Z').getTime()-new Date(r.bas).getTime()>7*864e5;
+  var tepe=r.seri.reduce(function(a,p){return p.k!=null&&(!a||p.k>=a.k)?p:a},null);
   function pay(l,al,ad2){var t=l.reduce(function(s,x){return s+ +x[al]},0)||1;return[l.map(function(x){return ad2(x,Math.round(x[al]/t*100))}),t]}
   var ci=pay(r.cihazlar,'k',function(x,y){return{id:x.c,a:CH[x.c]||esc(x.c),v:+x.k,q:'%'+y}}),ka=pay(r.kaynaklar,'n',function(x,y){return{a:kay(x.k),v:+x.n,q:'%'+y}}),
-    SA=['1 dakikadan az','1 – 5 dakika','5 – 15 dakika','15 – 30 dakika','30 dakikadan çok'],st=Math.max.apply(0,r.sureler.concat(1)),yedi=eski?'<span class="mu sm">Son 7 gün</span>':'';
+    SA=['1 dakikadan az','1 – 5 dakika','5 – 15 dakika','15 – 30 dakika','30 dakikadan çok'],st=Math.max.apply(0,r.sureler.concat(1));
   var pl=r.sayfalar.slice(0,12);if(sayfa&&!pl.some(function(x){return x.s===sayfa}))pl=pl.concat(r.sayfalar.filter(function(x){return x.s===sayfa}));
   m.innerHTML='<div class="top"><section class="c live'+(on?'':' off')+'"><span class="n">'+say(on)+'</span><div><div class="t"><span class="dot"></span>Şu an sitede</div><div class="mu sm" style="margin-top:4px">'+(on?r.online_sayfa.slice(0,4).map(function(x){return '<div><b style="color:var(--tx)">'+ad(x.s)+'</b> · '+say(x.n)+'&nbsp;kişi</div>'}).join(''):'Şu anda kimse yok')+'</div></div></section>'+
     kart(r.tam?'Ziyaretçi':'Ziyaret',say(n),kar||(r.tam?(gn?'Günlük ziyaretçi toplamı':'O gün giren cihaz'):'Bu aralıkta sitede olan'))+
-    kart(gn?'En yoğun gün':'En yoğun an',tepe&&tepe.k?say(tepe.k):'–',tepe&&tepe.k?(gn?gunad(tepe.t):'Saat '+saat(tepe.t))+' · kişi':'Kayıt yok')+
+    kart(gn?['En yoğun gün','En yoğun ay','En yoğun yıl'][bi]:'En yoğun an',tepe&&tepe.k?say(tepe.k):'–',tepe&&tepe.k?(gn?[gunad,ayad,yil][bi](tepe.t):'Saat '+saat(tepe.t))+' · kişi':'Kayıt yok')+
     kart('Açılan sayfa',say(r.acilis),r.tam?'Yenilemeler dahil':'Bu aralıkta')+
-    kart('Ortalama süre',r.sure==null?'–':r.sure<60?'&lt;1<small> dk</small>':Math.round(r.sure/60)+'<small> dk</small>',eski?'Son 7 günün ziyaretleri':sayfa?'Bu sayfada kalınan':'Ziyaret başına')+'</div>'+
-    '<section class="c"><div class="hd" style="align-items:center"><div><h2>'+(gn?'Gün gün ziyaretçi':'Sitede kaç kişi vardı')+(sayfa?': '+ad(sayfa):'')+'</h2><span class="mu sm">'+donem()+' · '+(gn?'günlük':r.adim===3600?'saatlik':r.adim/60===1?'dakika dakika':r.adim/60+' dakikalık')+' · Ayrıntı için grafikte sürükleyip aralık seç</span></div><div class="tg" role="group" aria-label="Grafik türü"><button type="button" data-t="cizgi" data-f="tc" aria-pressed="'+(tip==='cizgi')+'"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 12l4-5 3.5 3 5.5-7"/></svg>Çizgi</button><button type="button" data-t="sutun" data-f="ts" aria-pressed="'+(tip!=='cizgi')+'"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="1" y="8" width="3.5" height="7" rx="1"/><rect x="6.25" y="2" width="3.5" height="13" rx="1"/><rect x="11.5" y="5" width="3.5" height="10" rx="1"/></svg>Sütun</button></div></div><div id="ch"></div></section>'+
+    kart('Ortalama süre',r.sure==null?'–':r.sure<60?'&lt;1<small> dk</small>':Math.round(r.sure/60)+'<small> dk</small>',sayfa?'Bu sayfada kalınan':'Ziyaret başına')+'</div>'+
+    '<section class="c"><div class="hd" style="align-items:center"><div><h2>'+(gn?['Gün gün','Ay ay','Yıl yıl'][bi]+' ziyaretçi':'Sitede kaç kişi vardı')+(sayfa?': '+ad(sayfa):'')+'</h2><span class="mu sm">'+donem()+' · '+(gn?['günlük','aylık','yıllık'][bi]:r.adim===3600?'saatlik':r.adim/60===1?'dakika dakika':r.adim/60+' dakikalık')+' · Ayrıntı için grafikte sürükleyip aralık seç</span></div><div class="tg" role="group" aria-label="Grafik türü"><button type="button" data-t="cizgi" data-f="tc" aria-pressed="'+(tip==='cizgi')+'"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 12l4-5 3.5 3 5.5-7"/></svg>Çizgi</button><button type="button" data-t="sutun" data-f="ts" aria-pressed="'+(tip!=='cizgi')+'"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="1" y="8" width="3.5" height="7" rx="1"/><rect x="6.25" y="2" width="3.5" height="13" rx="1"/><rect x="11.5" y="5" width="3.5" height="10" rx="1"/></svg>Sütun</button></div></div><div id="ch"></div></section>'+
     '<div class="g2"><div class="st"><section class="c"><div class="hd"><h2>Girilen sayfalar</h2><span class="mu sm">Birine dokun, yalnız onu gör</span></div>'+cubuk(pl.map(function(x){return{id:x.s,a:ad(x.s),v:+x.k,q:say(x.k)+' <span class="mu sm">kişi</span>'}}),Math.max.apply(0,r.sayfalar.map(function(x){return+x.k}).concat(1)),'s',sayfa)+'</section>'+
+    (gun<1&&r.yillar?'<section class="c"><div class="hd"><h2>Yıl yıl</h2><span class="mu sm">Birine dokun, o yılı aç</span></div>'+cubuk(r.yillar.map(function(x){return{id:String(x.y),a:x.y,v:+x.k,q:say(x.k)+' <span class="mu sm">kişi · '+say(x.a)+' sayfa</span>'}}),Math.max.apply(0,r.yillar.map(function(x){return+x.k}).concat(1)),'y',sec?aralik(sec.a,sec.b):gun===-1?yil(Date.now()):null)+'</section>':'')+
     '</div>'+
     '<div class="st">'+
-    '<section class="c"><div class="hd"><h2>'+(sayfa?'Bu sayfada ne kadar kaldılar':'Ne kadar kaldılar')+'</h2>'+yedi+'</div>'+cubuk(r.toplam?r.sureler.map(function(v,i){return{a:SA[i],v:v,q:say(v)+' <span class="mu sm">kişi</span>'}}):[],st)+'</section>'+
+    '<section class="c"><div class="hd"><h2>'+(sayfa?'Bu sayfada ne kadar kaldılar':'Ne kadar kaldılar')+'</h2></div>'+cubuk(r.toplam?r.sureler.map(function(v,i){return{a:SA[i],v:v,q:say(v)+' <span class="mu sm">kişi</span>'}}):[],st)+'</section>'+
     '<section class="c"><div class="hd"><h2>Cihaz</h2><span class="mu sm">Dokunup seçebilirsin</span></div>'+cubuk(ci[0],ci[1],'c',cihaz)+'</section>'+
-    '<section class="c"><div class="hd"><h2>Nereden geldiler</h2>'+yedi+'</div>'+cubuk(ka[0],ka[1])+'</section></div></div>'+
-    '<section class="c"><div class="hd"><h2>Ziyaretler</h2><span class="mu sm">'+(r.toplam>r.ziyaret.length?say(r.toplam)+' ziyaretin son '+r.ziyaret.length+' tanesi':say(r.toplam)+' ziyaret')+(eski?', en fazla 7 gün geriye':'')+' · Satıra dokun, gezdiği sayfaları gör</span></div>'+(r.ziyaret.length?'<div class="tw" tabindex="0" aria-label="Ziyaret listesi"><table><thead><tr><th>Giriş</th><th>Durum</th><th>Son sayfa</th><th>Süre</th><th>Cihaz</th><th>Nereden</th></tr></thead><tbody>'+
-      r.ziyaret.map(function(x){var y=x.yol||[],z=y[y.length-1]||{},a=!!acik[x.i];return '<tr class="z" data-i="'+x.i+'"><td><button type="button" class="ok" data-f="z'+x.i+'" aria-expanded="'+a+'">'+OK+(gb(x.i)===r.bugun?'':gunad(x.i)+' ')+saat(x.i)+'</button></td><td>'+(x.on?'<span class="on">Sitede</span>':'<span class="mu">Ayrıldı</span>')+'</td><td><b>'+ad(z.s)+'</b>'+(y.length>1?' <span class="mu sm">'+y.length+' sayfa gezdi</span>':'')+'</td><td>'+sure(x.sn)+'</td><td>'+(CH[x.c]||'').split(' /')[0]+'</td><td>'+kay(x.k)+'</td></tr><tr class="dt"'+(a?'':' hidden')+'><td colspan="6"><ol class="yl">'+y.map(function(q){return '<li><b>'+ad(q.s)+'</b> <span class="mu sm">'+saat(q.i)+' · '+sure(q.sn)+'</span></li>'}).join('')+'</ol></td></tr>'}).join('')+'</tbody></table></div>':'<div class="em">'+(eski?'Tek tek ziyaretler 7 gün saklanır, bu seçim için kayıt yok.':'Bu seçimde ziyaret yok.')+'</div>')+'</section>'+
-    '<p class="mu sm" style="margin:16px 4px 0">Bir ziyaretçi bir cihaz demektir: aynı bilgisayarı kullanan öğrenciler tek görünür, aynı kişi ertesi gün yeniden sayılır. Bir günün içinden aralık seçince ziyaretler sayılır; aynı cihaz iki kez girdiyse iki ziyarettir. Öğretmen hesabının açık olduğu cihaz sayılmaz. Ad ve IP adresi tutulmaz.</p>';
+    '<section class="c"><div class="hd"><h2>Nereden geldiler</h2></div>'+cubuk(ka[0],ka[1])+'</section></div></div>'+
+    '<section class="c"><div class="hd"><h2>Ziyaretler</h2><span class="mu sm">'+(r.toplam>r.ziyaret.length?say(r.toplam)+' ziyaretin son '+r.ziyaret.length+' tanesi':say(r.toplam)+' ziyaret')+' · Satıra dokun, gezdiği sayfaları gör</span></div>'+(r.ziyaret.length?'<div class="tw" tabindex="0" aria-label="Ziyaret listesi"><table><thead><tr><th>Giriş</th><th>Durum</th><th>Son sayfa</th><th>Süre</th><th>Cihaz</th><th>Nereden</th></tr></thead><tbody>'+
+      r.ziyaret.map(function(x){var y=x.yol||[],z=y[y.length-1]||{},a=!!acik[x.i];return '<tr class="z" data-i="'+x.i+'"><td><button type="button" class="ok" data-f="z'+x.i+'" aria-expanded="'+a+'">'+OK+(gb(x.i)===r.bugun?'':gunad(x.i)+' ')+saat(x.i)+'</button></td><td>'+(x.on?'<span class="on">Sitede</span>':'<span class="mu">Ayrıldı</span>')+'</td><td><b>'+ad(z.s)+'</b>'+(y.length>1?' <span class="mu sm">'+y.length+' sayfa gezdi</span>':'')+'</td><td>'+sure(x.sn)+'</td><td>'+(CH[x.c]||'').split(' /')[0]+'</td><td>'+kay(x.k)+'</td></tr><tr class="dt"'+(a?'':' hidden')+'><td colspan="6"><ol class="yl">'+y.map(function(q){return '<li><b>'+ad(q.s)+'</b> <span class="mu sm">'+saat(q.i)+' · '+sure(q.sn)+'</span></li>'}).join('')+'</ol></td></tr>'}).join('')+'</tbody></table></div>':'<div class="em">'+'Bu seçimde ziyaret yok.'+'</div>')+'</section>'+
+    '<p class="mu sm" style="margin:16px 4px 0">Bir ziyaretçi bir cihaz demektir: aynı bilgisayarı kullanan öğrenciler tek görünür, aynı kişi ertesi gün yeniden sayılır. Bir günün içinden aralık seçince ziyaretler sayılır; aynı cihaz iki kez girdiyse iki ziyarettir. Öğretmen hesabının açık olduğu cihaz sayılmaz. Ad ve IP adresi tutulmaz. Kayıtlar silinmez, yıllar sonra da buradan açılır.</p>';
   function her(q,f){[].forEach.call(m.querySelectorAll(q),f)}
   her('[data-s]',function(b){b.onclick=function(){git(function(){sayfa=sayfa===b.dataset.s?null:b.dataset.s})}});
   her('[data-c]',function(b){b.onclick=function(){git(function(){cihaz=cihaz===b.dataset.c?null:b.dataset.c})}});
+  her('[data-y]',function(b){b.onclick=function(){var y=+b.dataset.y;git(function(){gun=0;sec={a:y+'-01-01T00:00:00+03:00',b:(y+1)+'-01-01T00:00:00+03:00'}});sekme()}});
   her('[data-t]',function(b){b.onclick=function(){tip=b.dataset.t;try{localStorage.setItem('ist_tip',tip)}catch(e){}her('[data-t]',function(x){x.setAttribute('aria-pressed',x===b)});grafik(ciz.r)}});
   her('tr.z',function(t){t.onclick=function(){var i=t.dataset.i,a=acik[i]=!acik[i];t.nextSibling.hidden=!a;t.querySelector('.ok').setAttribute('aria-expanded',a)}});
   grafik(r);if($('.tw'))$('.tw').scrollTop=kx;
