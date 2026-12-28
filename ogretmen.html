@@ -178,10 +178,23 @@ function admin(){
 }
 /* ---------- ziyaretçi istatistiği ---------- */
 var SAYFA={ana:'Ana sayfa',mouse:'Fare Oyunları listesi',klavye:'Klavye Oyunları listesi',etk:'Etkileşimli Oyunlar listesi',lise:'Lise Oyunları listesi'},CIHAZ={telefon:'📱 Telefon',tablet:'📲 Tablet',bilgisayar:'💻 Bilgisayar / akıllı tahta'};
+function saat(d){d=new Date(d);var b=new Date(),t=d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});return d.toDateString()===b.toDateString()?t:d.toLocaleDateString('tr-TR',{day:'numeric',month:'short'})+' '+t}
+/* şu an sitede olanlar + son ziyaretler; ekran açıkken 20 sn'de bir yenilenir */
+function live(){
+  clearTimeout(live.t);var v=$('#cv');if(!v)return;
+  T.rpc('mdg_live_report',{}).then(function(r){
+    if(!v.isConnected)return;var kad=function(k){return k?esc(k):'Doğrudan'};
+    v.innerHTML='<div class="card" style="margin-bottom:14px"><div class="row" style="gap:14px"><b style="font-size:44px;line-height:1;color:'+(r.online?'var(--gn)':'var(--mu)')+'">'+ +r.online+'</b><div><h3 style="margin:0">Şu an sitede</h3><small class="mu">Kendiliğinden yenilenir</small></div></div></div>'+
+      '<div class="card" style="margin-bottom:14px"><h3>Son ziyaretler</h3>'+(r.son.length?'<div style="overflow:auto;max-height:380px"><table><thead><tr><th>Giriş</th><th>Bulunduğu sayfa</th><th>Cihaz</th><th>Nereden</th><th>Süre</th></tr></thead><tbody>'+r.son.map(function(x){return '<tr><td style="white-space:nowrap">'+saat(x.i)+(x.on?' <span class="pill g">sitede</span>':'')+'</td><td><b>'+esc(GN[x.s]||SAYFA[x.s]||x.s)+'</b>'+(x.n>1?' <span class="mu">· '+ +x.n+' sayfa</span>':'')+'</td><td>'+(CIHAZ[x.c]||'').replace(' / akıllı tahta','')+'</td><td>'+kad(x.k)+'</td><td style="white-space:nowrap">'+(x.sn<60?'1 dk altı':mins(x.sn))+'</td></tr>'}).join('')+'</tbody></table></div>':'<p class="mu" style="margin:0">Henüz ziyaret yok. Siteye biri girince burada görünür.</p>')+'</div>'+
+      (r.kaynaklar.length?'<div class="card" style="margin-bottom:14px"><h3>Nereden geldiler (son 7 gün)</h3><div class="chips">'+r.kaynaklar.map(function(x){return '<span class="chip" style="font-size:14px;padding:6px 12px">'+kad(x.k)+' · '+ +x.n+'</span>'}).join('')+'</div></div>':'');
+    live.t=setTimeout(live,20000);
+  }).catch(function(x){if(v.isConnected){if(!v.innerHTML)v.textContent=fail(x);live.t=setTimeout(live,60000)}});
+}
 function visits(n){
   st.cls=null;
-  app.innerHTML='<div class="row" style="margin-bottom:14px"><button class="btn sm" id="bk">← Sınıflar</button><h2 style="margin:0 0 0 6px">Ziyaretçiler</h2></div><div class="nav">'+[7,30,90].map(function(g){return '<button data-g="'+g+'"'+(g===n?' class="on"':'')+'>Son '+g+' gün</button>'}).join('')+'</div><div id="vz" class="mu">Yükleniyor…</div>';
+  app.innerHTML='<div class="row" style="margin-bottom:14px"><button class="btn sm" id="bk">← Sınıflar</button><h2 style="margin:0 0 0 6px">Ziyaretçiler</h2></div><div class="nav">'+[7,30,90].map(function(g){return '<button data-g="'+g+'"'+(g===n?' class="on"':'')+'>Son '+g+' gün</button>'}).join('')+'</div><div id="cv"></div><div id="vz" class="mu">Yükleniyor…</div>';
   $('#bk').onclick=home;$$('.nav button').forEach(function(b){b.onclick=function(){visits(+b.dataset.g)}});
+  live();
   T.rpc('mdg_visit_report',{p_gun:n}).then(function(r){
     var v=$('#vz');if(!v||!$('.nav .on')||+$('.nav .on').dataset.g!==n)return;
     var m={},gun=[],i,b=new Date(r.bugun+'T12:00:00Z'),son7=0,top=0,ac=0;r.gunler.forEach(function(x){m[x.g]=x});

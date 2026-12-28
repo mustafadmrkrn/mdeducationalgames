@@ -239,7 +239,8 @@
   };
 
   /* ---------------- ziyaret sayacı ----------------
-     Yalnızca günlük toplamları artırır; ad, IP ya da cihaz kimliği göndermez.
+     Günlük toplamları artırır; ayrıca sekme açıkken dakikada bir "buradayım" der (çevrimiçi sayısı için).
+     Oturum numarası rastgeledir ve sekmeyle birlikte silinir; ad, IP ya da cihaz kimliği göndermez.
      "Bugün geldi mi" bilgisi cihazın kendisinde durur. Öğretmen hesabı açık cihaz sayılmaz. */
   function visit() {
     if (location.protocol !== 'https:' || /^(localhost|127\.)/.test(location.hostname) || navigator.webdriver || tAuth()) return;
@@ -250,7 +251,16 @@
     var yeni = z.s.indexOf(k) < 0; if (yeni) z.s.push(k);
     try { _set.call(localStorage, 'zy_gun', JSON.stringify(z)); } catch (e) { }
     var kisa = Math.min(screen.width, screen.height), dok = root.matchMedia && matchMedia('(pointer:coarse)').matches;
-    rpc('mdg_visit', { p_sayfa: k, p_cihaz: !dok || kisa > 1024 ? 'bilgisayar' : kisa < 600 ? 'telefon' : 'tablet', p_yeni: ilk, p_yeni_sayfa: yeni }, null, true).catch(function () { });
+    var cihaz = !dok || kisa > 1024 ? 'bilgisayar' : kisa < 600 ? 'telefon' : 'tablet', ot = null, kay = null;
+    try { ot = sessionStorage.getItem('zy_ot'); } catch (e) { }
+    if (!ot) {
+      ot = 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, function () { return (crypto.getRandomValues(new Uint8Array(1))[0] & 15).toString(16); });
+      try { sessionStorage.setItem('zy_ot', ot); } catch (e) { }
+      try { var rf = new URL(document.referrer).hostname; if (rf !== location.hostname) kay = rf.replace(/^www\./, ''); } catch (e) { }
+    }
+    var ping = function () { if (document.visibilityState !== 'hidden') rpc('mdg_ping', { p_oturum: ot, p_sayfa: k, p_cihaz: cihaz, p_kaynak: kay }).catch(function () { }); };
+    ping(); setInterval(ping, 60000);
+    rpc('mdg_visit', { p_sayfa: k, p_cihaz: cihaz, p_yeni: ilk, p_yeni_sayfa: yeni }, null, true).catch(function () { });
   }
   visit();
 
