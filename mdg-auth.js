@@ -244,7 +244,7 @@
      "Bugün geldi mi" bilgisi cihazın kendisinde durur. Öğretmen hesabı açık cihaz sayılmaz. */
   function visit() {
     if (location.protocol !== 'https:' || /^(localhost|127\.)/.test(location.hostname) || navigator.webdriver || tAuth()) return;
-    var k = { 'index.html': 'ana', 'lise-oyunlari.html': 'lise' }[F] || HUBMOD[F] || pageKey();
+    var k = { 'index.html': 'ana', 'lise-oyunlari.html': 'lise', 'minik-oyunlar.html': 'minik' }[F] || HUBMOD[F] || pageKey();
     if (!k) return;
     var d = new Date(), g = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(), z = jget(localStorage, 'zy_gun'), ilk = !z || z.g !== g;
     if (ilk) z = { g: g, s: [] };
