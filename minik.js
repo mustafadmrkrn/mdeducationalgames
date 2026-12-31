@@ -151,8 +151,8 @@ function Oyun(d, r, i) {
   addEventListener('keydown', tus); addEventListener('keyup', tus); addEventListener('blur', birak);
 
   /* başlangıç kartı: yalnız bu çizimde olan renkler anlatılır */
-  var var2 = {}; par.forEach(function (p) { var2[p.r] = 1; }); if (d.y.length) var2[5] = 1; for (var q = 0; q < g2.length && !(var2[2] && var2[3]); q += 3) if (g2[q]) var2[g2[q]] = 1;
-  var LG = [[4, '#2a6fe0', 'Mavileri topla'], [5, '#ffc928', 'Yıldızları topla'], [2, '#e8413c', 'Kırmızıya değme'], [3, '#3dae4e', 'Yeşil zıplatır']].filter(function (l) { return var2[l[0]]; });
+  var var2 = {}; par.forEach(function (p) { var2[p.r] = 1; }); if (d.y.length && !(d.lt && /yıldız/.test(d.lt[1]))) var2[5] = 1; for (var q = 0; q < g2.length && !(var2[2] && var2[3]); q += 3) if (g2[q]) var2[g2[q]] = 1;
+  var LG = [d.lt ? [4].concat(d.lt) : [4, '#2a6fe0', 'Mavileri topla'], [5, '#ffc928', 'Yıldızları topla'], [2, '#e8413c', 'Kırmızıya değme'], [3, '#3dae4e', 'Yeşil zıplatır']].filter(function (l) { return var2[l[0]]; });
   pr.innerHTML = '<div class="krt"><h2>' + adi(x) + '</h2><p>' + (ANAHTAR === ACIK ? 'Bu haritayı bir anaokulu öğrencisi çizdi.' : 'Bu oyunu kendi elleriyle çizdi.') + '</p><ul class="lg">' + LG.map(function (l) { return '<li><i style="background:' + l[1] + '"></i>' + l[2] + '</li>'; }).join('') + '<li><i style="background:' + RENK[x[0]][0] + ';display:grid;place-items:center;color:' + RENK[x[0]][1] + '"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 2v16M4 3h12l-3 4 3 4H4" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg></i>Bayrağa ulaş</li></ul><button class="bb" id="oy">Oyna</button></div>';
   $('#oy').onclick = function () { sesAc(); pr.hidden = true; basladi = true; ilkKart = false; goster(); };
   if (!ilkKart) { pr.hidden = true; setTimeout(function () { if (oyun === me) basladi = true; }, az ? 0 : 1300); }
