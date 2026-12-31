@@ -4,7 +4,7 @@
 'use strict';
 var $ = function (s) { return document.querySelector(s); }, app = $('#app'), G = $('#g'), AL = $('#oy-al');
 var RENK = { mavi: ['#2a6fe0', '#fff', '#cfe3fb'], mor: ['#7b4fd0', '#fff', '#e4d9f8'], sari: ['#ffc928', '#1e2a44', '#fdf0c2'] };
-var LISTE = null, KEY = null, ANAHTAR = '', az = matchMedia('(prefers-reduced-motion:reduce)').matches;
+var LISTE = null, KEY = null, ANAHTAR = '', ACIK = '3OXqfklzt2VHGZpPRX98mw', PRE = '', /* ACIK: adsız, herkese açık sürüm */ az = matchMedia('(prefers-reduced-motion:reduce)').matches;
 function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
 var IK = {
   geri: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"/></svg>',
@@ -23,7 +23,7 @@ function b64(s) { s = atob(s.replace(/-/g, '+').replace(/_/g, '/')); var a = new
 function hex(b) { return [].map.call(new Uint8Array(b), function (x) { return (x + 256).toString(16).slice(1); }).join(''); }
 async function kimlik(ad) { var k = await crypto.subtle.importKey('raw', b64(ANAHTAR), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']); return hex(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(ad))).slice(0, 12); }
 async function indir(id) {
-  var r = await fetch('minik/' + id + '.bin'); if (!r.ok) throw new Error(r.status === 404 ? 'yok' : 'ag');
+  var r = await fetch('minik/' + (ANAHTAR === ACIK ? 'acik/' : '') + id + '.bin'); if (!r.ok) throw new Error(r.status === 404 ? 'yok' : 'ag');
   var b = await r.arrayBuffer(), v = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, KEY, b.slice(12));
   var n = new DataView(v).getUint32(0, true), js = JSON.parse(new TextDecoder().decode(new Uint8Array(v, 4, n))), o = 4 + n;
   js.v = js.u.map(function (u) { var q = new Uint8Array(v, o, u); o += u; return q; }); return js;
@@ -37,42 +37,48 @@ function mesaj(b, p, tekrar) {
   if (tekrar) app.querySelector('button').onclick = yol;
 }
 /* bağlantı yerine 6 haneli kod: akıllı tahtada dokunarak da yazılır */
-function kodEkrani() {
+var kodDinle = null;
+function kodEkrani(not) {
   var kod = '', bekle = false; AL.hidden = true;
-  app.innerHTML = '<div class="msg kod"><h1>Haritaları aç</h1><p class="lead" id="kd-y" role="status">Öğretmeninizin verdiği 6 haneli kodu yazın.</p><div class="hane" aria-hidden="true">' + '<span></span>'.repeat(6) + '</div><div class="tus">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, 'sil'].map(function (n) { return n === '' ? '<span></span>' : '<button data-n="' + n + '">' + (n === 'sil' ? 'Sil' : n) + '</button>'; }).join('') + '</div></div>';
+  app.innerHTML = '<div class="msg kod"><h1>Adlarla aç</h1><p class="lead" id="kd-y" role="status">' + (not || 'Çocukların adlarını görmek için öğretmenin verdiği 6 haneli kodu yazın.') + '</p><div class="hane" aria-hidden="true">' + '<span></span>'.repeat(6) + '</div><div class="tus">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, 'sil'].map(function (n) { return n === '' ? '<span></span>' : '<button data-n="' + n + '">' + (n === 'sil' ? 'Sil' : n) + '</button>'; }).join('') + '</div><button class="bb" id="kd-g">Kodsuz devam et</button></div>';
+  $('#kd-g').onclick = function () { if (location.hash) location.hash = ''; else yol(); };
   var H = app.querySelectorAll('.hane span'), Y = $('#kd-y');
   function yaz() { [].forEach.call(H, function (h, i) { h.textContent = kod[i] || ''; h.className = i === kod.length ? 'sira' : ''; }); }
   function bas(n) {
     if (bekle) return; if (n === 'sil') kod = kod.slice(0, -1); else if (kod.length < 6) kod += n; yaz(); if (kod.length < 6 || n === 'sil') return;
     bekle = true; Y.textContent = 'Açılıyor…';
     MDGAuth.rpc('mdg_harita_ac', { p_kod: kod }).then(function (r) {
-      if (r.d === 'ok') { document.removeEventListener('keydown', tus); var h = '#' + r.k; if (location.hash === h) yol(); else location.hash = h; return; }
+      if (r.d === 'ok') { var h = '#' + kod; if (location.hash === h) yol(); else location.hash = h; return; }
       bekle = false; kod = ''; yaz(); Y.textContent = r.d === 'bekle' ? 'Çok fazla yanlış deneme oldu. Biraz sonra yeniden deneyin.' : 'Kod yanlış. Yeniden yazın.';
     }).catch(function () { bekle = false; kod = ''; yaz(); Y.textContent = 'Bağlanılamadı. İnterneti kontrol edip yeniden yazın.'; });
   }
   function tus(e) { if (!app.contains(H[0])) return document.removeEventListener('keydown', tus); if (e.ctrlKey || e.metaKey) return; if (/^\d$/.test(e.key)) bas(e.key); else if (e.key === 'Backspace') bas('sil'); }
-  document.addEventListener('keydown', tus); [].forEach.call(app.querySelectorAll('[data-n]'), function (b) { b.onclick = function () { bas(b.dataset.n); }; }); yaz();
+  document.addEventListener('keydown', tus); kodDinle = function () { document.removeEventListener('keydown', tus); }; [].forEach.call(app.querySelectorAll('[data-n]'), function (b) { b.onclick = function () { bas(b.dataset.n); }; }); yaz();
 }
 var SIN = '', SEC = -1, ilkKart = true, YZ = {}; try { YZ = JSON.parse(depo('minik_yildiz') || '{}'); } catch (e) { }
-function adres() { history.replaceState(null, '', '#' + ANAHTAR + '.' + LISTE.l[SEC][0] + '.' + SEC); }
+function adres() { history.replaceState(null, '', '#' + PRE + '.' + LISTE.l[SEC][0] + '.' + SEC); }
 async function yol() {
-  var h = location.hash.slice(1).split('.'), a = h[0], kayitli = false;
-  if (!a) { a = depo('minik_k') || ''; kayitli = true; }
+  var h = location.hash.slice(1).split('.'), a = h[0], kayitli = false; if (kodDinle) { kodDinle(); kodDinle = null; } PRE = a;
+  if (/^\d{6}$/.test(a)) {  // kısa bağlantı: ...#123456
+    app.innerHTML = '<p class="lead">Haritalar geliyor…</p>'; AL.hidden = true;
+    try { var kr = await MDGAuth.rpc('mdg_harita_ac', { p_kod: a }); } catch (e) { return mesaj('İnternet yok gibi', 'Haritalar indirilemedi. Bağlantınızı kontrol edin.', 1); }
+    if (kr.d !== 'ok') return kodEkrani(kr.d === 'bekle' ? 'Çok fazla yanlış deneme oldu. Biraz sonra yeniden deneyin.' : 'Bağlantıdaki kod yanlış. Doğrusunu yazın.'); a = kr.k;
+  } else if (!a) { a = depo('minik_k') || ACIK; kayitli = true; }
   if (!/^[\w-]{22}$/.test(a)) return kodEkrani();
   if (!window.crypto || !crypto.subtle) return mesaj('Tarayıcı eski', 'Bu oyunlar için telefonunuzun tarayıcısını güncelleyin.');
   try {
     if (a !== ANAHTAR || !LISTE) {
       app.innerHTML = '<p class="lead">Çizimler geliyor…</p>'; ANAHTAR = a; LISTE = null;
       KEY = await crypto.subtle.importKey('raw', b64(a), 'AES-GCM', false, ['decrypt']);
-      var L = await indir(await kimlik('liste')); L.r = L.v.map(function (b) { return URL.createObjectURL(new Blob([b], { type: 'image/webp' })); }); LISTE = L; depo('minik_k', a);
+      var L = await indir(await kimlik('liste')); L.r = L.v.map(function (b) { return URL.createObjectURL(new Blob([b], { type: 'image/webp' })); }); LISTE = L; if (a !== ACIK) depo('minik_k', a);
     }
   } catch (e) { LISTE = null; if (e.message === 'yok' || e.name === 'OperationError') { if (kayitli) depo('minik_k', null); return kodEkrani(); } return mesaj('İnternet yok gibi', 'Çizimler indirilemedi. Bağlantınızı kontrol edin.', 1); }
-  app.innerHTML = ''; AL.hidden = false;
+  app.innerHTML = ''; AL.hidden = false; var acik = ANAHTAR === ACIK; $('#ac-y').textContent = acik ? 'Kutudan bir harita seçin ve oynayın. Hepsini anaokulu çocukları çizdi.' : 'Kutudan bir çocuk seçin, onun çizdiği harita açılsın.'; $('#ac-k').hidden = !acik; $('#ac-k').onclick = function () { if (oyun) { oyun.dur(); oyun = null; } kodEkrani(); };
   var i = h[2] && LISTE.l[+h[2]] ? +h[2] : -1, s = i >= 0 ? LISTE.l[i][0] : RENK[h[1]] ? h[1] : Object.keys(LISTE.s)[0];
   sinif(s); sec(i >= 0 ? i : sira(s)[0]);
 }
 function adi(x) { return esc(x[1]) + (x[2] ? ' ' + x[2] : ''); }
-function sira(s) { return LISTE.l.map(function (x, i) { return i; }).filter(function (i) { return LISTE.l[i][0] === s; }).sort(function (a, b) { a = LISTE.l[a]; b = LISTE.l[b]; return a[1].localeCompare(b[1], 'tr') || a[2] - b[2]; }); }
+function sira(s) { return LISTE.l.map(function (x, i) { return i; }).filter(function (i) { return LISTE.l[i][0] === s; }).sort(function (a, b) { a = LISTE.l[a]; b = LISTE.l[b]; return a[1].localeCompare(b[1], 'tr', { numeric: true }) || a[2] - b[2]; }); }
 function sinif(s) {
   SIN = s; AL.style.setProperty('--c', RENK[s][0]); AL.style.setProperty('--ci', RENK[s][1]);
   $('#sn').innerHTML = Object.keys(LISTE.s).map(function (q) { return '<button data-s="' + q + '" aria-pressed="' + (q === s) + '" style="--k:' + RENK[q][0] + ';--ki:' + RENK[q][1] + '">' + esc(LISTE.s[q]) + '<small>' + sira(q).length + ' oyun</small></button>'; }).join('');
@@ -126,7 +132,7 @@ function Oyun(d, r, i) {
   function sifirla() { Object.assign(P, { x: d.b[0], y: d.b[1], rx: 0, ry: 0, vx: 0, vy: 0, yer: 1, yon: 1, bek: 0, sik: 0, dok: 0, kal: 0, gx: d.b[0], gy: d.b[1], sg: 0, seri: 0, sonv: 0, kos: 0, hav: 9, tut: 0 }); topla.forEach(function (p) { p.al = 0; }); alinan = 0; bitti = false; toz.length = 0; sayac(); }
 
   /* arayüz */
-  G.innerHTML = '<canvas aria-label="' + adi(x) + ' adlı çocuğun çizdiği oyun"></canvas><div class="hud"><div class="et ad"><span>' + adi(x) + '</span></div><div class="et" style="margin-left:auto"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#2a6fe0"/><circle cx="9" cy="9" r="2.6" fill="#fff"/></svg><span id="sy"></span></div><button class="rb" id="bs" aria-label="Baştan başla">' + IK.bas + '</button><button class="rb" id="ss"></button><button class="rb" id="by" aria-label="Tam ekran">' + IK.buyut + '</button></div>' +
+  G.innerHTML = '<canvas aria-label="' + adi(x) + ' oyunu"></canvas><div class="hud"><div class="et ad"><span>' + adi(x) + '</span></div><div class="et" style="margin-left:auto"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#2a6fe0"/><circle cx="9" cy="9" r="2.6" fill="#fff"/></svg><span id="sy"></span></div><button class="rb" id="bs" aria-label="Baştan başla">' + IK.bas + '</button><button class="rb" id="ss"></button><button class="rb" id="by" aria-label="Tam ekran">' + IK.buyut + '</button></div>' +
     '<button class="pad" id="sol" aria-label="Sola">' + IK.geri + '</button><button class="pad" id="sag" aria-label="Sağa">' + IK.ileri + '</button><button class="pad" id="zip" aria-label="Zıpla">' + IK.yukari + '</button><div class="perde" id="pr"></div>';
   var C = G.querySelector('canvas'), K = C.getContext('2d'), pr = $('#pr');
   function sayac() { var e = $('#sy'); if (e) e.textContent = alinan + ' / ' + topla.length; }
@@ -147,7 +153,7 @@ function Oyun(d, r, i) {
   /* başlangıç kartı: yalnız bu çizimde olan renkler anlatılır */
   var var2 = {}; par.forEach(function (p) { var2[p.r] = 1; }); if (d.y.length) var2[5] = 1; for (var q = 0; q < g2.length && !(var2[2] && var2[3]); q += 3) if (g2[q]) var2[g2[q]] = 1;
   var LG = [[4, '#2a6fe0', 'Mavileri topla'], [5, '#ffc928', 'Yıldızları topla'], [2, '#e8413c', 'Kırmızıya değme'], [3, '#3dae4e', 'Yeşil zıplatır']].filter(function (l) { return var2[l[0]]; });
-  pr.innerHTML = '<div class="krt"><h2>' + adi(x) + '</h2><p>Bu oyunu kendi elleriyle çizdi.</p><ul class="lg">' + LG.map(function (l) { return '<li><i style="background:' + l[1] + '"></i>' + l[2] + '</li>'; }).join('') + '<li><i style="background:' + RENK[x[0]][0] + ';display:grid;place-items:center;color:' + RENK[x[0]][1] + '"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 2v16M4 3h12l-3 4 3 4H4" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg></i>Bayrağa ulaş</li></ul><button class="bb" id="oy">Oyna</button></div>';
+  pr.innerHTML = '<div class="krt"><h2>' + adi(x) + '</h2><p>' + (ANAHTAR === ACIK ? 'Bu haritayı bir anaokulu öğrencisi çizdi.' : 'Bu oyunu kendi elleriyle çizdi.') + '</p><ul class="lg">' + LG.map(function (l) { return '<li><i style="background:' + l[1] + '"></i>' + l[2] + '</li>'; }).join('') + '<li><i style="background:' + RENK[x[0]][0] + ';display:grid;place-items:center;color:' + RENK[x[0]][1] + '"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 2v16M4 3h12l-3 4 3 4H4" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg></i>Bayrağa ulaş</li></ul><button class="bb" id="oy">Oyna</button></div>';
   $('#oy').onclick = function () { sesAc(); pr.hidden = true; basladi = true; ilkKart = false; goster(); };
   if (!ilkKart) { pr.hidden = true; setTimeout(function () { if (oyun === me) basladi = true; }, az ? 0 : 1300); }
 
