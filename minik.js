@@ -36,12 +36,29 @@ function mesaj(b, p, tekrar) {
   AL.hidden = true; app.innerHTML = '<div class="msg"><h1>' + b + '</h1><p class="lead">' + p + '</p>' + (tekrar ? '<button class="bb">Yeniden dene</button>' : '<a class="bb" style="display:inline-grid;place-items:center" href="etkilesimli-oyunlar.html">Diğer oyunlara dön</a>') + '</div>';
   if (tekrar) app.querySelector('button').onclick = yol;
 }
+/* bağlantı yerine 6 haneli kod: akıllı tahtada dokunarak da yazılır */
+function kodEkrani() {
+  var kod = '', bekle = false; AL.hidden = true;
+  app.innerHTML = '<div class="msg kod"><h1>Haritaları aç</h1><p class="lead" id="kd-y" role="status">Öğretmeninizin verdiği 6 haneli kodu yazın.</p><div class="hane" aria-hidden="true">' + '<span></span>'.repeat(6) + '</div><div class="tus">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, 'sil'].map(function (n) { return n === '' ? '<span></span>' : '<button data-n="' + n + '">' + (n === 'sil' ? 'Sil' : n) + '</button>'; }).join('') + '</div></div>';
+  var H = app.querySelectorAll('.hane span'), Y = $('#kd-y');
+  function yaz() { [].forEach.call(H, function (h, i) { h.textContent = kod[i] || ''; h.className = i === kod.length ? 'sira' : ''; }); }
+  function bas(n) {
+    if (bekle) return; if (n === 'sil') kod = kod.slice(0, -1); else if (kod.length < 6) kod += n; yaz(); if (kod.length < 6 || n === 'sil') return;
+    bekle = true; Y.textContent = 'Açılıyor…';
+    MDGAuth.rpc('mdg_harita_ac', { p_kod: kod }).then(function (r) {
+      if (r.d === 'ok') { document.removeEventListener('keydown', tus); var h = '#' + r.k; if (location.hash === h) yol(); else location.hash = h; return; }
+      bekle = false; kod = ''; yaz(); Y.textContent = r.d === 'bekle' ? 'Çok fazla yanlış deneme oldu. Biraz sonra yeniden deneyin.' : 'Kod yanlış. Yeniden yazın.';
+    }).catch(function () { bekle = false; kod = ''; yaz(); Y.textContent = 'Bağlanılamadı. İnterneti kontrol edip yeniden yazın.'; });
+  }
+  function tus(e) { if (!app.contains(H[0])) return document.removeEventListener('keydown', tus); if (e.ctrlKey || e.metaKey) return; if (/^\d$/.test(e.key)) bas(e.key); else if (e.key === 'Backspace') bas('sil'); }
+  document.addEventListener('keydown', tus); [].forEach.call(app.querySelectorAll('[data-n]'), function (b) { b.onclick = function () { bas(b.dataset.n); }; }); yaz();
+}
 var SIN = '', SEC = -1, ilkKart = true, YZ = {}; try { YZ = JSON.parse(depo('minik_yildiz') || '{}'); } catch (e) { }
 function adres() { history.replaceState(null, '', '#' + ANAHTAR + '.' + LISTE.l[SEC][0] + '.' + SEC); }
 async function yol() {
   var h = location.hash.slice(1).split('.'), a = h[0], kayitli = false;
   if (!a) { a = depo('minik_k') || ''; kayitli = true; }
-  if (!/^[\w-]{22}$/.test(a)) return mesaj(h[0] ? 'Bağlantı hatalı' : 'Bağlantı eksik', 'Çocukların haritaları, okuldan gelen bağlantıyla açılır. Mesajdaki bağlantıya yeniden dokunun ya da öğretmeninizden isteyin.');
+  if (!/^[\w-]{22}$/.test(a)) return kodEkrani();
   if (!window.crypto || !crypto.subtle) return mesaj('Tarayıcı eski', 'Bu oyunlar için telefonunuzun tarayıcısını güncelleyin.');
   try {
     if (a !== ANAHTAR || !LISTE) {
@@ -49,7 +66,7 @@ async function yol() {
       KEY = await crypto.subtle.importKey('raw', b64(a), 'AES-GCM', false, ['decrypt']);
       var L = await indir(await kimlik('liste')); L.r = L.v.map(function (b) { return URL.createObjectURL(new Blob([b], { type: 'image/webp' })); }); LISTE = L; depo('minik_k', a);
     }
-  } catch (e) { LISTE = null; if (e.message === 'yok' || e.name === 'OperationError') { if (kayitli) depo('minik_k', null); return mesaj('Bağlantı hatalı', 'Bağlantının tamamı kopyalanmamış olabilir. Mesajdaki bağlantıya dokunarak açın.'); } return mesaj('İnternet yok gibi', 'Çizimler indirilemedi. Bağlantınızı kontrol edin.', 1); }
+  } catch (e) { LISTE = null; if (e.message === 'yok' || e.name === 'OperationError') { if (kayitli) depo('minik_k', null); return kodEkrani(); } return mesaj('İnternet yok gibi', 'Çizimler indirilemedi. Bağlantınızı kontrol edin.', 1); }
   app.innerHTML = ''; AL.hidden = false;
   var i = h[2] && LISTE.l[+h[2]] ? +h[2] : -1, s = i >= 0 ? LISTE.l[i][0] : RENK[h[1]] ? h[1] : Object.keys(LISTE.s)[0];
   sinif(s); sec(i >= 0 ? i : sira(s)[0]);
