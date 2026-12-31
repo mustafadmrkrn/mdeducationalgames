@@ -1,4 +1,4 @@
-/* Minik Tasarımcılar: çocukların kâğıda çizdiği bölümleri oynatır.
+/* Oyununu Çiz: çocukların kâğıda çizdiği bölümleri oynatır.
    Çizimler ve adlar şifrelidir; anahtar yalnızca velilere gönderilen bağlantının # bölümündedir ve sunucuya gitmez. */
 (function () {
 'use strict';
@@ -33,7 +33,7 @@ function resim(b) { return new Promise(function (ok, no) { var u = URL.createObj
 /* ---------- tek sayfa: sınıf düğmeleri, öğrenci kutuları, ortada harita ---------- */
 function depo(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { } return null; }
 function mesaj(b, p, tekrar) {
-  AL.hidden = true; app.innerHTML = '<div class="msg"><h1>' + b + '</h1><p class="lead">' + p + '</p>' + (tekrar ? '<button class="bb">Yeniden dene</button>' : '') + '</div>';
+  AL.hidden = true; app.innerHTML = '<div class="msg"><h1>' + b + '</h1><p class="lead">' + p + '</p>' + (tekrar ? '<button class="bb">Yeniden dene</button>' : '<a class="bb" style="display:inline-grid;place-items:center" href="etkilesimli-oyunlar.html">Diğer oyunlara dön</a>') + '</div>';
   if (tekrar) app.querySelector('button').onclick = yol;
 }
 var SIN = '', SEC = -1, ilkKart = true, YZ = {}; try { YZ = JSON.parse(depo('minik_yildiz') || '{}'); } catch (e) { }
@@ -41,7 +41,7 @@ function adres() { history.replaceState(null, '', '#' + ANAHTAR + '.' + LISTE.l[
 async function yol() {
   var h = location.hash.slice(1).split('.'), a = h[0], kayitli = false;
   if (!a) { a = depo('minik_k') || ''; kayitli = true; }
-  if (!/^[\w-]{22}$/.test(a)) return mesaj(h[0] ? 'Bağlantı hatalı' : 'Bağlantı eksik', 'Minik Tasarımcılar, okuldan gelen bağlantıyla açılır. Mesajdaki bağlantıya yeniden dokunun ya da öğretmeninizden isteyin.');
+  if (!/^[\w-]{22}$/.test(a)) return mesaj(h[0] ? 'Bağlantı hatalı' : 'Bağlantı eksik', 'Çocukların haritaları, okuldan gelen bağlantıyla açılır. Mesajdaki bağlantıya yeniden dokunun ya da öğretmeninizden isteyin.');
   if (!window.crypto || !crypto.subtle) return mesaj('Tarayıcı eski', 'Bu oyunlar için telefonunuzun tarayıcısını güncelleyin.');
   try {
     if (a !== ANAHTAR || !LISTE) {
